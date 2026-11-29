@@ -256,7 +256,7 @@ describe('runChatLoop', () => {
   it('tells the model where the user opens an HTML report', () => {
     const text = describeJobResults(jobResultAttachment())
     expect(text).toContain(
-      '--- File outputs/report.html (4500000 bytes, truncated. The user opens it with the "Open report.html" link on the job\'s card)'
+      '--- File outputs/report.html (4500000 bytes, truncated. The user opens it with the "Open the report" button on the job\'s card)'
     )
     expect(SYSTEM_PROMPT).toContain('Never write a link to it yourself')
   })

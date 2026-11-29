@@ -475,9 +475,26 @@ export default function IntentCard({
     if (read) onAskAboutResults(read.attachment, read.reports)
   }
 
-  async function showReports() {
+  /**
+   * Opens the job's first HTML report in a new tab. The tab is opened on the
+   * click itself, before the wallet signature and the download: a tab opened
+   * after them would be stopped by the browser's pop-up blocker.
+   */
+  async function openReport() {
     setWantsReports(true)
-    await loadResults()
+    const tab = results ? undefined : window.open('', '_blank')
+    const read = await loadResults()
+    const report = read?.reports[0]
+    if (!report) {
+      tab?.close()
+      return
+    }
+    if (tab) {
+      tab.opener = null
+      tab.location.href = report.url
+    } else {
+      window.open(report.url, '_blank', 'noopener,noreferrer')
+    }
   }
 
   async function run() {
@@ -786,13 +803,13 @@ export default function IntentCard({
                           Ask about the results
                         </Button>
                       )}
-                      {!results && (
+                      {(!results || results.reports.length > 0) && (
                         <Button
                           type="button"
                           style="ghost"
                           size="small"
                           disabled={!signer || isReadingResults}
-                          onClick={showReports}
+                          onClick={openReport}
                         >
                           Open the report
                         </Button>
@@ -816,7 +833,7 @@ export default function IntentCard({
                         You sign once in your wallet to read them. The assistant
                         can then explain them, and HTML reports open from here.
                       </p>
-                    ) : results.reports.length > 0 ? (
+                    ) : results.reports.length > 1 ? (
                       <ul className={styles.reports}>
                         {results.reports.map((report) => (
                           <li key={report.url}>
@@ -831,7 +848,8 @@ export default function IntentCard({
                         ))}
                       </ul>
                     ) : (
-                      wantsReports && (
+                      wantsReports &&
+                      results.reports.length === 0 && (
                         <p className={styles.muted}>
                           The results have no HTML report. Download them from
                           your compute jobs.

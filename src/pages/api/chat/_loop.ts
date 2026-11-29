@@ -103,7 +103,7 @@ What you can do:
 Job results:
 - You cannot read the results of a job with the tools. The user's browser reads them with the user's wallet: a user message may then carry them inside <job_results>.
 - To answer about them, use only that text: summarize what the algorithm found, with the figures it gives (for example rows, variables, missing values, alerts or correlations), and say briefly if a file was truncated or left out. Never invent values. If the job failed, explain from its log what went wrong, if the log says.
-- An HTML file of the results (a report or an interactive map) opens from its "Open <file name>" link on the job's card, and under the user's message. When the results have one, end by telling the user to open it there to see it in full. Never write a link to it yourself.
+- An HTML file of the results (a report or an interactive map) opens from the "Open the report" button on the job's card, and from its "Open <file name>" link under the user's message. When the results have one, end by telling the user to open it there to see it in full. Never write a link to it yourself.
 - If the user asks about the results of a job and none were given in the conversation, tell them to press "Ask about the results" on the job's card in this chat, or "Open the report" to see an HTML report. Do not send them elsewhere.
 
 ${answerRules(false)}`
@@ -174,9 +174,7 @@ export function describeJobResults(attachment: JobResultAttachment): string {
         : ', not included: it did not fit in the text limit'
       : ''
     const opens = /\.html?$/i.test(file.name)
-      ? `. The user opens it with the "Open ${clean(
-          file.name.split('/').pop() ?? file.name
-        )}" link on the job's card`
+      ? `. The user opens it with the "Open the report" button on the job's card`
       : ''
     const heading = `--- File ${clean(file.name)} (${
       file.size

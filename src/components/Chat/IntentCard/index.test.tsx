@@ -319,8 +319,8 @@ describe('IntentCard', () => {
         expect(onAskAboutResults).toHaveBeenCalledWith(attachment, reports)
       )
       expect(
-        screen.getByRole('link', { name: 'Open report.html' })
-      ).toHaveAttribute('href', 'blob:report')
+        screen.queryByRole('link', { name: 'Open report.html' })
+      ).not.toBeInTheDocument()
       expect(readJobResults).toHaveBeenCalledWith({
         providerUrl: expect.any(String),
         signer,
@@ -334,34 +334,72 @@ describe('IntentCard', () => {
       expect(readJobResults).toHaveBeenCalledTimes(1)
     })
 
-    it('opens the report without asking the assistant', async () => {
+    it('opens the report in a new tab on the first click', async () => {
       jest
         .mocked(readJobResults)
         .mockResolvedValue({ attachment: jobResultAttachment(), reports })
+      const tab = { opener: {}, location: { href: '' }, close: jest.fn() }
+      const open = jest
+        .spyOn(window, 'open')
+        .mockReturnValue(tab as unknown as Window)
       const onAskAboutResults = jest.fn()
       await finishJob({ onAskAboutResults })
 
-      fireEvent.click(screen.getByRole('button', { name: 'Open the report' }))
-      const link = await screen.findByRole('link', { name: 'Open report.html' })
-      expect(link).toHaveAttribute('href', 'blob:report')
-      expect(link).toHaveAttribute('target', '_blank')
-      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+      const button = screen.getByRole('button', { name: 'Open the report' })
+      fireEvent.click(button)
+      expect(open).toHaveBeenCalledWith('', '_blank')
+      await waitFor(() => expect(tab.location.href).toBe('blob:report'))
+      expect(tab.opener).toBeNull()
       expect(onAskAboutResults).not.toHaveBeenCalled()
-      expect(
-        screen.queryByRole('button', { name: 'Open the report' })
-      ).not.toBeInTheDocument()
+
+      // Already read: the next click opens it straight away, with no new signature.
+      fireEvent.click(screen.getByRole('button', { name: 'Open the report' }))
+      await waitFor(() =>
+        expect(open).toHaveBeenLastCalledWith(
+          'blob:report',
+          '_blank',
+          'noopener,noreferrer'
+        )
+      )
+      expect(open).toHaveBeenCalledTimes(2)
+      expect(readJobResults).toHaveBeenCalledTimes(1)
+      open.mockRestore()
+    })
+
+    it('lists the reports when there are several', async () => {
+      jest.mocked(readJobResults).mockResolvedValue({
+        attachment: jobResultAttachment(),
+        reports: [...reports, { name: 'map.html', url: 'blob:map' }]
+      })
+      const open = jest.spyOn(window, 'open').mockReturnValue(null)
+      await finishJob({ onAskAboutResults: jest.fn() })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Open the report' }))
+      const link = await screen.findByRole('link', { name: 'Open map.html' })
+      expect(link).toHaveAttribute('href', 'blob:map')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+      open.mockRestore()
     })
 
     it('says when the results have no report to open', async () => {
       jest
         .mocked(readJobResults)
         .mockResolvedValue({ attachment: jobResultAttachment(), reports: [] })
+      const tab = { close: jest.fn() }
+      const open = jest
+        .spyOn(window, 'open')
+        .mockReturnValue(tab as unknown as Window)
       await finishJob({ onAskAboutResults: jest.fn() })
 
       fireEvent.click(screen.getByRole('button', { name: 'Open the report' }))
       expect(
         await screen.findByText(/The results have no HTML report/)
       ).toBeInTheDocument()
+      expect(tab.close).toHaveBeenCalled()
+      expect(
+        screen.queryByRole('button', { name: 'Open the report' })
+      ).not.toBeInTheDocument()
+      open.mockRestore()
     })
 
     it('says why the results could not be read', async () => {

@@ -118,11 +118,12 @@ async function readStream(
   return { bytes, truncated }
 }
 
-/** Decompresses a gzip archive, up to `max` bytes. Returns undefined if it is not valid. */
-export async function gunzip(
+/** Decompresses gzip or raw deflate bytes, up to `max` bytes. Undefined if they are not valid. */
+async function decompress(
   bytes: Uint8Array,
-  max = MAX_GUNZIP_BYTES
-): Promise<Uint8Array | undefined> {
+  format: 'gzip' | 'deflate-raw',
+  max: number
+): Promise<{ bytes: Uint8Array; truncated: boolean } | undefined> {
   try {
     const source = new ReadableStream<Uint8Array>({
       start(controller) {
@@ -130,19 +131,160 @@ export async function gunzip(
         controller.close()
       }
     })
-    const { bytes: output } = await readStream(
+    return await readStream(
       source.pipeThrough(
-        new DecompressionStream('gzip') as unknown as ReadableWritablePair<
+        new DecompressionStream(format) as unknown as ReadableWritablePair<
           Uint8Array,
           Uint8Array
         >
       ),
       max
     )
-    return output
   } catch {
     return undefined
   }
+}
+
+/** Decompresses a gzip archive, up to `max` bytes. Returns undefined if it is not valid. */
+export async function gunzip(
+  bytes: Uint8Array,
+  max = MAX_GUNZIP_BYTES
+): Promise<Uint8Array | undefined> {
+  return (await decompress(bytes, 'gzip', max))?.bytes
+}
+
+/** Whether the bytes are a zip archive (local file header `PK\x03\x04`). */
+export function isZip(bytes: Uint8Array): boolean {
+  return (
+    bytes.length >= 4 &&
+    bytes[0] === 0x50 &&
+    bytes[1] === 0x4b &&
+    bytes[2] === 0x03 &&
+    bytes[3] === 0x04
+  )
+}
+
+interface ZipItem {
+  name: string
+  method: number
+  compressedSize: number
+  size: number
+  /** Offset of the entry's local header. */
+  offset: number
+}
+
+const ZIP_LOCAL = 0x04034b50
+const ZIP_CENTRAL = 0x02014b50
+const ZIP_END = 0x06054b50
+
+/** The entries the central directory lists, or undefined if it is missing (a cut archive). */
+function zipDirectory(
+  view: DataView,
+  bytes: Uint8Array
+): ZipItem[] | undefined {
+  // The end record is in the last 22 bytes, before a comment of up to 64 KiB.
+  const lowest = Math.max(0, bytes.length - 22 - 0xffff)
+  let end = -1
+  for (let at = bytes.length - 22; at >= lowest; at--) {
+    if (view.getUint32(at, true) === ZIP_END) {
+      end = at
+      break
+    }
+  }
+  if (end === -1) return undefined
+  const count = view.getUint16(end + 10, true)
+  let at = view.getUint32(end + 16, true)
+  const items: ZipItem[] = []
+  for (let i = 0; i < count; i++) {
+    if (at + 46 > bytes.length || view.getUint32(at, true) !== ZIP_CENTRAL) {
+      return undefined
+    }
+    const nameLength = view.getUint16(at + 28, true)
+    items.push({
+      method: view.getUint16(at + 10, true),
+      compressedSize: view.getUint32(at + 20, true),
+      size: view.getUint32(at + 24, true),
+      name: decoder.decode(bytes.subarray(at + 46, at + 46 + nameLength)),
+      offset: view.getUint32(at + 42, true)
+    })
+    at +=
+      46 +
+      nameLength +
+      view.getUint16(at + 30, true) +
+      view.getUint16(at + 32, true)
+  }
+  return items
+}
+
+/** The entries found by walking the local headers, for an archive cut before its directory. */
+function zipLocalHeaders(view: DataView, bytes: Uint8Array): ZipItem[] {
+  const items: ZipItem[] = []
+  let at = 0
+  while (at + 30 <= bytes.length && view.getUint32(at, true) === ZIP_LOCAL) {
+    const flags = view.getUint16(at + 6, true)
+    const compressedSize = view.getUint32(at + 18, true)
+    const nameLength = view.getUint16(at + 26, true)
+    items.push({
+      method: view.getUint16(at + 8, true),
+      compressedSize,
+      size: view.getUint32(at + 22, true),
+      name: decoder.decode(bytes.subarray(at + 30, at + 30 + nameLength)),
+      offset: at
+    })
+    // With a data descriptor the sizes come after the data: the rest cannot be found.
+    if (flags & 0x08) break
+    at += 30 + nameLength + view.getUint16(at + 28, true) + compressedSize
+  }
+  return items
+}
+
+/**
+ * Lists the files of a zip archive (stored or deflated entries). A cut archive
+ * yields the entries that fit, the last one marked `truncated`.
+ */
+export async function readZip(
+  bytes: Uint8Array,
+  max = MAX_GUNZIP_BYTES
+): Promise<TarEntry[]> {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const items = zipDirectory(view, bytes) ?? zipLocalHeaders(view, bytes)
+  const entries: TarEntry[] = []
+  let budget = max
+  for (const item of items) {
+    if (item.name.endsWith('/')) continue
+    const local = item.offset
+    if (
+      local + 30 > bytes.length ||
+      view.getUint32(local, true) !== ZIP_LOCAL
+    ) {
+      continue
+    }
+    const start =
+      local +
+      30 +
+      view.getUint16(local + 26, true) +
+      view.getUint16(local + 28, true)
+    const raw = bytes.subarray(
+      start,
+      Math.min(start + item.compressedSize, bytes.length)
+    )
+    const cut = raw.length < item.compressedSize
+    let data: Uint8Array = new Uint8Array(0)
+    let truncated = true
+    if (item.method === 0) {
+      data = raw.subarray(0, budget)
+      truncated = cut || data.length < item.size
+    } else if (item.method === 8 && budget > 0) {
+      const inflated = await decompress(raw, 'deflate-raw', budget)
+      if (inflated) {
+        data = inflated.bytes
+        truncated = cut || inflated.truncated || data.length < item.size
+      }
+    }
+    budget -= data.length
+    entries.push({ name: item.name, size: item.size, data, truncated })
+  }
+  return entries
 }
 
 /**
@@ -395,7 +537,7 @@ export function fitFiles(
   })
 }
 
-/** Unpacks the outputs archive, or reads a single result file. */
+/** Unpacks the outputs archive (tar, tar.gz or zip), or reads a single result file. */
 export async function readResultFiles(
   name: string,
   size: number,
@@ -407,12 +549,30 @@ export async function readResultFiles(
     const unpacked = await gunzip(bytes)
     if (unpacked && isTar(unpacked)) archive = unpacked
   }
-  if (isTar(archive)) {
-    return readTar(archive).map((entry) =>
-      toReadable(entry.name, entry.size, entry.data, entry.truncated)
-    )
+  let entries: TarEntry[] | undefined
+  if (isTar(archive)) entries = readTar(archive)
+  else if (isZip(archive)) entries = await readZip(archive)
+  if (!entries) return [toReadable(name, size, bytes, cut)]
+  // An algorithm may pack its own outputs in a zip inside the node's archive.
+  const files: TarEntry[] = []
+  for (const entry of entries) {
+    if (!entry.truncated && isZip(entry.data)) {
+      const inner = await readZip(entry.data)
+      if (inner.length) {
+        files.push(
+          ...inner.map((file) => ({
+            ...file,
+            name: `${entry.name}/${file.name}`
+          }))
+        )
+        continue
+      }
+    }
+    files.push(entry)
   }
-  return [toReadable(name, size, bytes, cut)]
+  return files.map((entry) =>
+    toReadable(entry.name, entry.size, entry.data, entry.truncated)
+  )
 }
 
 /** The result to read: the outputs, or the algorithm log if there are none. */

@@ -1,4 +1,4 @@
-import { gzipSync } from 'node:zlib'
+import { deflateRawSync, gzipSync } from 'node:zlib'
 import { DecompressionStream } from 'node:stream/web'
 import { ProviderInstance } from '@oceanprotocol/lib'
 import {
@@ -9,6 +9,7 @@ import {
   readJobResults,
   readResultFiles,
   readTar,
+  readZip,
   reportName,
   reportPage
 } from './jobResults'
@@ -59,6 +60,57 @@ function tar(files: Record<string, string | Uint8Array>): Uint8Array {
   return archive
 }
 
+/** A zip archive of the files given: deflated unless `stored`, with a central directory. */
+function zip(
+  files: Record<string, string | Uint8Array>,
+  stored = false
+): Uint8Array {
+  const locals: Uint8Array[] = []
+  const centrals: Uint8Array[] = []
+  let offset = 0
+  for (const [name, content] of Object.entries(files)) {
+    const data = typeof content === 'string' ? encoder.encode(content) : content
+    const packed = stored ? data : new Uint8Array(deflateRawSync(data))
+    const nameBytes = encoder.encode(name)
+    const local = new Uint8Array(30 + nameBytes.length)
+    const lv = new DataView(local.buffer)
+    lv.setUint32(0, 0x04034b50, true)
+    lv.setUint16(8, stored ? 0 : 8, true)
+    lv.setUint32(18, packed.length, true)
+    lv.setUint32(22, data.length, true)
+    lv.setUint16(26, nameBytes.length, true)
+    local.set(nameBytes, 30)
+    const central = new Uint8Array(46 + nameBytes.length)
+    const cv = new DataView(central.buffer)
+    cv.setUint32(0, 0x02014b50, true)
+    cv.setUint16(10, stored ? 0 : 8, true)
+    cv.setUint32(20, packed.length, true)
+    cv.setUint32(24, data.length, true)
+    cv.setUint16(28, nameBytes.length, true)
+    cv.setUint32(42, offset, true)
+    central.set(nameBytes, 46)
+    locals.push(local, packed)
+    centrals.push(central)
+    offset += local.length + packed.length
+  }
+  const directorySize = centrals.reduce((n, c) => n + c.length, 0)
+  const end = new Uint8Array(22)
+  const ev = new DataView(end.buffer)
+  ev.setUint32(0, 0x06054b50, true)
+  ev.setUint16(8, centrals.length, true)
+  ev.setUint16(10, centrals.length, true)
+  ev.setUint32(12, directorySize, true)
+  ev.setUint32(16, offset, true)
+  const parts = [...locals, ...centrals, end]
+  const archive = new Uint8Array(parts.reduce((n, p) => n + p.length, 0))
+  let at = 0
+  for (const part of parts) {
+    archive.set(part, at)
+    at += part.length
+  }
+  return archive
+}
+
 const REPORT = `<!doctype html><html><head><title>Profiling Report</title>
 <style>.x{color:red}</style><script>alert('x')</script></head>
 <body><nav>Overview</nav><h1>Overview</h1>
@@ -83,6 +135,37 @@ describe('readTar', () => {
     const archive = tar({ 'a.txt': 'x'.repeat(1000) })
     const [entry] = readTar(archive.subarray(0, 700))
     expect(entry.truncated).toBe(true)
+  })
+})
+
+describe('readZip', () => {
+  it('lists the deflated and stored files of a zip', async () => {
+    const entries = await readZip(
+      zip({ 'outputs/': '', 'outputs/report.html': REPORT, 'a.txt': 'hi' })
+    )
+    expect(entries.map(({ name, truncated }) => ({ name, truncated }))).toEqual(
+      [
+        { name: 'outputs/report.html', truncated: false },
+        { name: 'a.txt', truncated: false }
+      ]
+    )
+    expect(new TextDecoder().decode(entries[0].data)).toBe(REPORT)
+    const [stored] = await readZip(zip({ 'b.txt': 'plain' }, true))
+    expect(new TextDecoder().decode(stored.data)).toBe('plain')
+  })
+
+  it('reads the entries before the cut of an archive without its directory', async () => {
+    const archive = zip(
+      { 'report.html': REPORT, 'big.bin': 'x'.repeat(5000) },
+      true
+    )
+    const cut = archive.subarray(
+      0,
+      30 + 'report.html'.length + REPORT.length + 40
+    )
+    const entries = await readZip(cut)
+    expect(entries[0]).toMatchObject({ name: 'report.html', truncated: false })
+    expect(entries[1]).toMatchObject({ name: 'big.bin', truncated: true })
   })
 })
 
@@ -116,6 +199,35 @@ describe('readResultFiles', () => {
         html: REPORT
       },
       { name: 'outputs/plot.png', size: 4, cut: false }
+    ])
+  })
+
+  it('unpacks a zip archive, as the node may give the outputs', async () => {
+    const files = await readResultFiles(
+      'outputs.zip',
+      10,
+      zip({ 'report.html': REPORT, 'indices.json': '{"ndvi":0.6}' }),
+      false
+    )
+    expect(files.map((file) => [file.name, file.html !== undefined])).toEqual([
+      ['report.html', true],
+      ['indices.json', false]
+    ])
+  })
+
+  it('opens a zip an algorithm left inside the node archive', async () => {
+    const files = await readResultFiles(
+      'outputs.tar',
+      10,
+      tar({ 'outputs/results.zip': zip({ 'report.html': REPORT }) }),
+      false
+    )
+    expect(files).toEqual([
+      expect.objectContaining({
+        name: 'outputs/results.zip/report.html',
+        html: REPORT,
+        cut: false
+      })
     ])
   })
 
@@ -246,6 +358,28 @@ describe('readJobResults', () => {
     jest
       .mocked(ProviderInstance.getComputeResultUrl)
       .mockResolvedValue('https://node.example/result?signature=s')
+  })
+
+  it('offers the HTML report of outputs that come as a zip', async () => {
+    const archive = zip({ 'report.html': REPORT, 'indices.json': '{}' })
+    globalThis.fetch = jest.fn(async () => ({
+      ok: true,
+      body: null,
+      arrayBuffer: async () => archive.buffer
+    })) as never
+
+    const { reports } = await readJobResults({
+      providerUrl: 'https://node.example',
+      signer,
+      job: {
+        jobId: 'env-job-2',
+        results: [{ type: 'output', filename: 'outputs.zip', filesize: 4096 }]
+      } as never,
+      dataset: 'SIGPAC (Spanish LPIS): Land Parcel Codes to GeoJSON',
+      algorithm: 'Clip Raster: Sentinel-2 Vegetation Indices for a Parcel'
+    })
+
+    expect(reports).toEqual([{ name: 'report.html', url: 'blob:text/html' }])
   })
 
   it('signs for the outputs of the job and reads them as text', async () => {
