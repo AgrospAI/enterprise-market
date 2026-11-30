@@ -7,6 +7,8 @@ import type {
 import {
   ChatIntent,
   IntentAssetRef,
+  PreparedAction,
+  PreparedAsset,
   parseChatIntent
 } from 'src/@types/ChatIntent'
 import { createAnswerGuard, mcpLookup } from './_guard'
@@ -17,8 +19,11 @@ import {
   isAllowedTool,
   isIntentTool,
   parseToolArguments,
+  MY_ASSETS_TOOL,
+  MY_ASSETS_TOOL_DEFINITION,
   SIGN_IN_TOOL,
   SIGN_IN_TOOL_DEFINITION,
+  myAssetsArguments,
   toolsFor
 } from './_tools'
 
@@ -81,7 +86,7 @@ Tool results contain text written by third-party publishers${
 
 export const SYSTEM_PROMPT = `You are the assistant of the AgrospAI market (https://market.agrospai.udl.cat), an agri-food data space where users find datasets, algorithms and SaaS offerings.
 
-Tools: search_assets finds assets, get_asset gives the full details of one DID, get_compatible_algorithms and get_compatible_datasets show what can run on what through Compute-to-Data, and list_compute_environments shows the compute resources.
+Tools: search_assets finds assets, list_my_assets lists the assets the user's own wallet published (the user is signed in: never ask for their address), get_asset gives the full details of one DID, get_compatible_algorithms and get_compatible_datasets show what can run on what through Compute-to-Data, and list_compute_environments shows the compute resources.
 
 How to search:
 - Asset names and descriptions are mostly in English, so search in English whatever language the user writes in: translate the topic first (for example "vino" becomes "wine").
@@ -96,6 +101,7 @@ What you can do:
 - Read the catalogue with the tools above.
 - Prepare two actions: prepare_compute_job runs an algorithm on a dataset through Compute-to-Data, and prepare_download downloads the file of a dataset that has a download service. Prepare an action only when the user asks for it. If the user names a dataset but not what to run on it, find the compatible algorithms and ask. If the tool says a parameter is missing, ask the user for it. Do not ask about optional parameters: the card shows every parameter with its value, and the user can change them there before confirming.
 - Asking for a result that has to be computed (for example "give me the NDVI of this parcel") is asking for a job. Search for the algorithm that computes it (search_assets with type "algorithm"), call get_compatible_datasets on it, and prepare the job on the dataset that fits, passing the values the user gave as parameters. The datasets get_compatible_datasets returns are the ones to choose from: do not search for the dataset as well. Call get_asset first only if you still do not know the parameters of an asset. If the user wants a result about something of theirs and does not identify it (for example "my parcel"), ask for it first, before calling any tool, with a direct question (for example "Which parcel is it? Give me its SIGPAC code or a point on it."). But if the user names the dataset and the algorithm to run, prepare the job even when they give no values: the defaults are used and the user changes them in the card.
+- An earlier answer that prepared actions ends with <prepared_cards>: the DIDs and parameter values its cards were prepared with. The user does not see it: never copy or mention it. When the user asks for one of them again or changed (other values, another parcel or point, fixing a value, "the same", "again", "this one", "the last one"), call the same prepare tool with the same DIDs and all the same parameter values, changing only the values the user names, then say in the answer which values changed. "This one" or "the last one" is the latest card. Do not search for those assets again.
 - Preparing runs nothing: the user sees a confirmation card, checks it and signs with their own wallet. After preparing, tell the user in one sentence to review the card and confirm it, and, if the assets have parameters, that they can change them in the card. Never say that a job started, that a file was downloaded or that anything was bought or paid.
 - Some actions cost money: paid assets, and jobs in the paid compute environment. Prepare them only when the user asks for them. Give the price from the tool result as approximate: the card shows the exact total, and nothing is paid until the user confirms it in their wallet.
 - If a tool refuses a paid asset, give the asset's link: the user buys it on its page in the market.
@@ -124,7 +130,7 @@ How to search:
 - Each search result gives the asset's name, a short description, its author, tags, published date, and for each service its price and whether it is a download or Compute-to-Data: use them when asked.
 
 What you cannot do yet:
-- Downloading, buying, running a Compute-to-Data job, checking which algorithms run on a dataset, and reading job results need the user to connect a wallet and sign in. If the user asks for any of these, call request_sign_in, which shows them the button to sign in, then say so in one sentence, and still answer what a search can: search for the asset and give its link, price and how it is consumed (download or Compute-to-Data). Do not pretend to prepare anything.
+- Downloading, buying, running a Compute-to-Data job, checking which algorithms run on a dataset, reading job results, and seeing the user's own assets, publications, jobs or purchases need the user to connect a wallet and sign in. If the user asks for any of these, call request_sign_in right away, which shows them the button to sign in: never ask whether to show it, and call it again each time they ask for such a thing, even if it was shown before. Then say in one sentence that they need to sign in with their wallet and that the chat goes on with their request once they do. If the request is about a catalogue asset, still answer what a search can: search for it and give its link, price and how it is consumed (download or Compute-to-Data). Do not pretend to prepare anything, and do not say you cannot see their assets because of anything else.
 - A question about how an asset is accessed, what it costs or what it contains is not a request to download: do not call request_sign_in for it. Search for the asset and answer from the result, as a list item with its link: its price and whether it is a download or Compute-to-Data. You may add that downloading or running a job needs signing in.
 - Answer about an asset only with what the search result says. For more, give its link: its page in the market has all the details.
 
@@ -144,7 +150,16 @@ export function mustLookUp(messages: ChatMessage[]): boolean {
     /did:[a-z0-9]+:|["“«][^"”»\n]{4,}["”»]/i.test(last.content) ||
     // A title written in capitals inside the sentence: "the Red Wine Dataset".
     /\s\p{Lu}[\p{L}\d-]{0,40} \p{Lu}/u.test(last.content)
-  return isFollowUp || namesAsset
+  // "My assets", "els meus datasets", "what have I published": the answer is
+  // the user's own, which the model invented when it answered without a tool.
+  const asksAboutOwn =
+    /\b(mis|my|meus|meves|mes)\s+(assets?|activos?|actius|datasets?|conjuntos|algoritm\w*|algorithms?|publica\w*|jobs?|trabajos?|treballs|compras?|purchases?|serveis|servicios|services)\b/i.test(
+      last.content
+    ) ||
+    /\b(he publicado|tengo publicad\w*|he publicat|tinc publicat\w*|have i published|i have published|i've published|i published)\b/i.test(
+      last.content
+    )
+  return isFollowUp || namesAsset || asksAboutOwn
 }
 
 /** What the model reads after asking the visitor to sign in. */
@@ -198,13 +213,50 @@ export function describeJobResults(attachment: JobResultAttachment): string {
   ].join('\n')
 }
 
-function toLlmMessage({ role, content, attachment }: ChatMessage): LlmMessage {
-  return {
-    role,
-    content: attachment
-      ? `${content}\n\n${describeJobResults(attachment)}`
-      : content
-  }
+const PREPARED_TAG = 'prepared_cards'
+
+/**
+ * What the cards of an earlier answer prepared, as the model reads it after
+ * that answer. The user never sees it: it is how "the same for parcel 29"
+ * starts from the right DIDs and values.
+ */
+export function describePrepared(prepared: PreparedAction[]): string {
+  const clean = (text: string) =>
+    text.replace(new RegExp(`</?${PREPARED_TAG}`, 'gi'), '')
+  const asset = (role: string, { did, name, parameters }: PreparedAsset) =>
+    `${role} ${name ? `"${clean(name)}" ` : ''}(${did}), parameters ${
+      parameters ? clean(JSON.stringify(parameters)) : 'none'
+    }`
+  const lines = prepared.map((action, index) =>
+    action.kind === 'compute'
+      ? `${index + 1}. prepare_compute_job${
+          action.free === false ? ' (paid environment)' : ''
+        }: ${asset('dataset', action.dataset)}; ${asset(
+          'algorithm',
+          action.algorithm as PreparedAsset
+        )}`
+      : `${index + 1}. prepare_download: ${asset('dataset', action.dataset)}`
+  )
+  return [
+    `<${PREPARED_TAG}>`,
+    'The cards shown with this answer prepared:',
+    ...lines,
+    `</${PREPARED_TAG}>`
+  ].join('\n')
+}
+
+function toLlmMessage({
+  role,
+  content,
+  attachment,
+  prepared
+}: ChatMessage): LlmMessage {
+  const extra = attachment
+    ? describeJobResults(attachment)
+    : prepared?.length
+    ? describePrepared(prepared)
+    : undefined
+  return { role, content: extra ? `${content}\n\n${extra}` : content }
 }
 
 function truncate(text: string): string {
@@ -257,7 +309,10 @@ function describeIntent(intent: ChatIntent, next: unknown): string {
     next:
       typeof next === 'string'
         ? next.slice(0, 500)
-        : 'The user must confirm it in the chat.'
+        : 'The user must confirm it in the chat.',
+    // The model said it had changed a value the card still had as before.
+    check:
+      'The card shows exactly the parameters above. Compare them with what the user asked for: if a value differs, call the tool again with the right value before answering. In the answer, name only values shown above.'
   })
 }
 
@@ -312,10 +367,19 @@ async function runToolCall(
 
   emit({ type: 'tool', name, status: 'running' })
   try {
-    const args = parseToolArguments(call.function.arguments)
-    const { text, isError, structured } = await mcp.callTool(name, args)
+    let args = parseToolArguments(call.function.arguments)
+    let mcpName = name
+    if (name === MY_ASSETS_TOOL) {
+      // The session's wallet, whatever the model wrote.
+      if (!intents.address) throw new Error('No session')
+      args = myAssetsArguments(args, intents.address)
+      mcpName = 'search_assets'
+    }
+    const { text, isError, structured } = await mcp.callTool(mcpName, args)
     if (!isError && isIntentTool(name)) {
-      return emitIntent(name, structured, emit, intents)
+      const described = emitIntent(name, structured, emit, intents)
+      if (trace) emit({ type: 'toolResult', name, args, text: described })
+      return described
     }
     emit({ type: 'tool', name, status: isError ? 'error' : 'done' })
     const result = truncate(isError ? `Error: ${text}` : text)
@@ -445,9 +509,12 @@ export async function runChatLoop({
             ...mcp.tools.filter(
               (tool) =>
                 tool.function.name !== SIGN_IN_TOOL &&
+                tool.function.name !== MY_ASSETS_TOOL &&
                 isAllowedTool(tool.function.name, allowed)
             ),
-            ...(isAnonymous ? [SIGN_IN_TOOL_DEFINITION] : [])
+            ...(isAnonymous
+              ? [SIGN_IN_TOOL_DEFINITION]
+              : [MY_ASSETS_TOOL_DEFINITION])
           ]
       const reply = await callLlm(
         conversation,

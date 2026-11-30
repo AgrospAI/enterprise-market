@@ -11,6 +11,7 @@ import {
   computeIntent,
   jobResultAttachment
 } from '../../../.jest/__fixtures__/chatIntents'
+import { preparedAction } from 'src/@types/ChatIntent'
 
 jest.mock('wagmi', () => ({
   useAccount: jest.fn(),
@@ -78,6 +79,7 @@ function setSession(overrides = {}) {
     requiredChainId: 11155420,
     anonymousSearch: false,
     isOnRequiredChain: true,
+    isSessionChecked: true,
     canSign: true,
     error: undefined,
     signIn,
@@ -547,7 +549,11 @@ describe('Chat', () => {
       ).toHaveAttribute('href', 'blob:report')
       expect(JSON.parse(fetchMock.mock.calls[1][1].body).messages).toEqual([
         { role: 'user', content: 'run it' },
-        { role: 'assistant', content: 'Review the card.' },
+        {
+          role: 'assistant',
+          content: 'Review the card.',
+          prepared: [preparedAction(computeIntent())]
+        },
         {
           role: 'user',
           content: 'What do the results of this job show?',
@@ -770,18 +776,22 @@ function renderOnHome() {
       </>
     )
   }
-  return render(
+  const tree = () => (
     <ChatPanelProvider>
       <AssistantButton />
       <Page />
       <Chat />
     </ChatPanelProvider>
   )
+  const view = render(tree())
+  // Renders again after a mock changed, as a new wallet or session state would.
+  return { ...view, update: () => view.rerender(tree()) }
 }
 
 describe('Chat on the home page', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    fetchMock.mockReset()
     window.localStorage.clear()
     global.fetch = fetchMock
     window.HTMLElement.prototype.scrollIntoView = jest.fn()
@@ -946,6 +956,137 @@ describe('Chat on the home page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
       expect(signIn).toHaveBeenCalled()
       expect(screen.getByLabelText('Message')).toBeInTheDocument()
+    })
+
+    it('keeps the sign-in button when a later answer forgets to show it', async () => {
+      jest.mocked(useAccount).mockReturnValue({ isConnected: false } as any)
+      fetchMock
+        .mockResolvedValueOnce(
+          streamResponse([
+            { type: 'signIn' },
+            { type: 'text', delta: 'Sign in to see your assets.' },
+            { type: 'done' }
+          ])
+        )
+        .mockResolvedValueOnce(
+          streamResponse([
+            { type: 'text', delta: 'I showed you the button.' },
+            { type: 'done' }
+          ])
+        )
+      renderOnHome()
+      sendMessage('list my assets')
+      await screen.findByText('Sign in to see your assets.')
+      sendMessage('list my assets')
+      await screen.findByText('I showed you the button.')
+      expect(screen.getByText(SIGN_IN_FOR_MORE)).toBeInTheDocument()
+    })
+
+    it('asks for the signature as soon as the wallet connects', async () => {
+      jest.mocked(useAccount).mockReturnValue({ isConnected: false } as any)
+      fetchMock.mockResolvedValue(
+        streamResponse([
+          { type: 'signIn' },
+          { type: 'text', delta: 'Sign in to see your assets.' },
+          { type: 'done' }
+        ])
+      )
+      const { update } = renderOnHome()
+      sendMessage('list my assets')
+      await screen.findByText('Sign in to see your assets.')
+      expect(signIn).not.toHaveBeenCalled()
+
+      // Connected from the header's wallet menu, not from the chat.
+      jest.mocked(useAccount).mockReturnValue({ isConnected: true } as any)
+      update()
+      await waitFor(() => expect(signIn).toHaveBeenCalledTimes(1))
+    })
+
+    it('uses the session the wallet already has, with no signature', async () => {
+      jest.mocked(useAccount).mockReturnValue({ isConnected: false } as any)
+      fetchMock
+        .mockResolvedValueOnce(
+          streamResponse([
+            { type: 'signIn' },
+            { type: 'text', delta: 'Sign in to see your assets.' },
+            { type: 'done' }
+          ])
+        )
+        .mockResolvedValueOnce(
+          streamResponse([
+            { type: 'text', delta: 'You published 2 assets.' },
+            { type: 'done' }
+          ])
+        )
+      const { update } = renderOnHome()
+      sendMessage('lista mis assets')
+      await screen.findByText('Sign in to see your assets.')
+
+      // Connected from the header: the session is read again first.
+      jest.mocked(useAccount).mockReturnValue({ isConnected: true } as any)
+      setSession({ anonymousSearch: true, isSessionChecked: false })
+      update()
+      expect(signIn).not.toHaveBeenCalled()
+      setSession({
+        status: 'signedIn',
+        sessionAddress: ADDRESS,
+        anonymousSearch: true
+      })
+      update()
+
+      expect(
+        await screen.findByText('You published 2 assets.')
+      ).toBeInTheDocument()
+      expect(signIn).not.toHaveBeenCalled()
+    })
+
+    it('asks for no signature when the wallet connects with nothing waiting', async () => {
+      jest.mocked(useAccount).mockReturnValue({ isConnected: false } as any)
+      const { update } = renderOnHome()
+      jest.mocked(useAccount).mockReturnValue({ isConnected: true } as any)
+      update()
+      expect(signIn).not.toHaveBeenCalled()
+    })
+
+    it('answers the request that asked to sign in once signed in', async () => {
+      fetchMock
+        .mockResolvedValueOnce(
+          streamResponse([
+            { type: 'signIn' },
+            { type: 'text', delta: 'Sign in to see your assets.' },
+            { type: 'done' }
+          ])
+        )
+        .mockResolvedValueOnce(
+          streamResponse([
+            { type: 'text', delta: 'You published 2 assets.' },
+            { type: 'done' }
+          ])
+        )
+      const { update } = renderOnHome()
+      sendMessage('lista mis assets')
+      await screen.findByText('Sign in to see your assets.')
+
+      setSession({ status: 'signingIn', anonymousSearch: true })
+      update()
+      setSession({
+        status: 'signedIn',
+        sessionAddress: ADDRESS,
+        anonymousSearch: true
+      })
+      update()
+
+      expect(
+        await screen.findByText('You published 2 assets.')
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByText('Sign in to see your assets.')
+      ).not.toBeInTheDocument()
+      expect(screen.getAllByText('lista mis assets')).toHaveLength(1)
+      const body = JSON.parse(fetchMock.mock.calls[1][1].body)
+      expect(body.messages).toEqual([
+        { role: 'user', content: 'lista mis assets' }
+      ])
     })
 
     it('goes on in the side panel when the user leaves the page', async () => {

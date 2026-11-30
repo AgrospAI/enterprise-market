@@ -89,6 +89,22 @@ describe('useSiweSession', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it('reads the session again when the wallet connects, before saying it is checked', async () => {
+    setWallet(undefined, 'disconnected')
+    sessionResponse(WALLET_A)
+    const { result, rerender } = renderHook(() => useSiweSession())
+    await waitFor(() => expect(result.current.isSessionChecked).toBe(true))
+    expect(result.current.status).toBe('signedOut')
+
+    // Connected from the header: the stored session is found, no signature.
+    setWallet(WALLET_A)
+    rerender()
+    expect(result.current.isSessionChecked).toBe(false)
+    await waitFor(() => expect(result.current.status).toBe('signedIn'))
+    expect(result.current.isSessionChecked).toBe(true)
+    expect(signMessage).not.toHaveBeenCalled()
+  })
+
   it('restores an existing session of the same wallet', async () => {
     sessionResponse(WALLET_A)
     const { result } = renderHook(() => useSiweSession())

@@ -1,4 +1,4 @@
-import type { ChatIntent } from './ChatIntent'
+import type { ChatIntent, PreparedAction } from './ChatIntent'
 
 export type ChatRole = 'user' | 'assistant'
 
@@ -39,6 +39,11 @@ export interface ChatMessage {
   steps?: ChatStep[]
   /** Actions prepared for the user, shown as confirmation cards. */
   intents?: ChatIntent[]
+  /**
+   * What those cards prepared, as the browser sends it back (assistant
+   * messages only): the model starts a follow-up from it.
+   */
+  prepared?: PreparedAction[]
   /** Results of a job the user asked about (user messages only). */
   attachment?: JobResultAttachment
   /**
@@ -170,12 +175,15 @@ export function parseJobResultAttachment(
  * count only when they are sent: only the latest ones are.
  */
 export function contextChars(
-  message: Pick<ChatMessage, 'content' | 'attachment'>,
+  message: Pick<ChatMessage, 'content' | 'attachment' | 'prepared'>,
   withAttachment = !!message.attachment
 ): number {
   const files = withAttachment ? message.attachment?.files ?? [] : []
+  const prepared = message.prepared
+    ? JSON.stringify(message.prepared).length
+    : 0
   return files.reduce(
     (chars, file) => chars + file.name.length + (file.text?.length ?? 0),
-    message.content.length
+    message.content.length + prepared
   )
 }

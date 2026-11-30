@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within
+} from '@testing-library/react'
 import { useAccount, useSwitchChain } from 'wagmi'
 import { useEthersSigner } from '@hooks/useEthersSigner'
 import { useSsiWallet } from '@context/SsiWallet'
@@ -934,6 +940,112 @@ describe('IntentCard', () => {
       expect(
         await screen.findByText(/download has started/)
       ).toBeInTheDocument()
+    })
+  })
+
+  describe('a second card in the same conversation', () => {
+    const first = computeIntent()
+    const second = computeIntent({
+      dataset: { ...computeIntent().dataset, parameters: { province: '26' } }
+    })
+    const cards = () =>
+      screen.getAllByRole('region', { name: 'Free Compute-to-Data job' })
+
+    async function run(card: HTMLElement) {
+      const button = await within(card).findByRole('button', {
+        name: 'Run the job'
+      })
+      fireEvent.click(
+        within(card).getByRole('checkbox', { name: /Terms and Conditions/ })
+      )
+      fireEvent.click(
+        within(card).getByRole('checkbox', { name: /license terms/ })
+      )
+      fireEvent.click(button)
+      await within(card).findByText(/Job started/)
+    }
+
+    beforeEach(() => {
+      jest.mocked(verifyComputeIntent).mockImplementation(
+        async (intent) =>
+          ({
+            plan: computePlan({
+              dataset: verified('Checked dataset', {
+                parameters: intent.dataset.parameters,
+                initialParameters: intent.dataset.parameters,
+                declaredParameters: datasetParameters
+              })
+            })
+          } as never)
+      )
+      jest
+        .mocked(startComputeJob)
+        .mockResolvedValueOnce({
+          jobId: 'job-1',
+          statusText: 'Running'
+        } as never)
+        .mockResolvedValueOnce({
+          jobId: 'job-2',
+          statusText: 'Queued'
+        } as never)
+    })
+
+    it('runs its own job and leaves the first one as it was', async () => {
+      const { rerender } = render(
+        <>
+          <IntentCard intent={first} live />
+        </>
+      )
+      await run(cards()[0])
+
+      rerender(
+        <>
+          <IntentCard intent={first} live />
+          <IntentCard intent={second} live />
+        </>
+      )
+      // The first card is not checked again: its job stays on it.
+      expect(
+        within(cards()[0]).getByText(/Status: Running/)
+      ).toBeInTheDocument()
+      await run(cards()[1])
+
+      expect(verifyComputeIntent).toHaveBeenCalledTimes(2)
+      expect(jest.mocked(verifyComputeIntent).mock.calls[1][0]).toBe(second)
+      expect(startComputeJob).toHaveBeenCalledTimes(2)
+      const plans = jest
+        .mocked(startComputeJob)
+        .mock.calls.map(([plan]) => plan)
+      expect(plans[0].dataset.parameters).toEqual({ province: '25' })
+      expect(plans[1].dataset.parameters).toEqual({ province: '26' })
+      expect(
+        within(cards()[0]).getByText(/Status: Running/)
+      ).toBeInTheDocument()
+      expect(within(cards()[1]).getByText(/Status: Queued/)).toBeInTheDocument()
+    })
+
+    it('keeps the edits of each card to itself', async () => {
+      render(
+        <>
+          <IntentCard intent={first} live />
+          <IntentCard intent={second} live />
+        </>
+      )
+      await within(cards()[0]).findByRole('button', { name: 'Run the job' })
+      await within(cards()[1]).findByRole('button', { name: 'Run the job' })
+      fireEvent.click(
+        within(cards()[1]).getAllByRole('button', { name: /parameters/i })[0]
+      )
+      const province = within(cards()[1]).getByLabelText(/Province/)
+      fireEvent.change(province, { target: { value: '30' } })
+      await run(cards()[1])
+      await run(cards()[0])
+
+      const plans = jest
+        .mocked(startComputeJob)
+        .mock.calls.map(([plan]) => plan)
+      expect(plans[0].dataset.parameters).toEqual({ province: '30' })
+      expect(plans[1].dataset.parameters).toEqual({ province: '25' })
     })
   })
 })

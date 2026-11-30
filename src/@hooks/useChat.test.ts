@@ -1,5 +1,6 @@
 import { RESULTS_QUESTION, planContext, toRequestMessages } from './useChat'
 import { CHAT_MAX_CONTEXT_CHARS, ChatMessage } from 'src/@types/Chat'
+import { preparedAction } from 'src/@types/ChatIntent'
 import {
   computeIntent,
   jobResultAttachment
@@ -28,10 +29,39 @@ describe('toRequestMessages', () => {
 
     expect(toRequestMessages(history)).toEqual([
       { role: 'user', content: RESULTS_QUESTION },
-      { role: 'assistant', content: 'It has 1599 rows.' },
+      {
+        role: 'assistant',
+        content: 'It has 1599 rows.',
+        prepared: [preparedAction(computeIntent())]
+      },
       { role: 'user', content: RESULTS_QUESTION, attachment: latest },
       { role: 'assistant', content: 'No duplicates.' },
       { role: 'user', content: 'And the alerts?' }
+    ])
+  })
+
+  it('sends back what the cards prepared, DIDs and parameters', () => {
+    const intent = computeIntent()
+    const [, answer] = toRequestMessages([
+      { role: 'user', content: 'Run Clip Raster on parcel 3' },
+      { role: 'assistant', content: 'Review the card.', intents: [intent] },
+      { role: 'user', content: 'The same for polygon 4' }
+    ])
+    expect(answer.prepared).toEqual([
+      {
+        kind: 'compute',
+        dataset: {
+          did: intent.dataset.did,
+          name: 'SIGPAC (Compute-to-Data)',
+          parameters: { province: '25', polygon: '3' }
+        },
+        algorithm: {
+          did: intent.algorithm.did,
+          name: 'Clip Raster',
+          parameters: { lookbackDays: 45 }
+        },
+        free: true
+      }
     ])
   })
 

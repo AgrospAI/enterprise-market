@@ -416,10 +416,19 @@ function Conversation({
   isInline,
   onSessionLost,
   onSignOut,
-  signInGate
+  signInGate,
+  onSignInWanted,
+  resumesRequest
 }: {
   /** The session's wallet, or ANONYMOUS_CHAT for a visitor without one. */
   address: string
+  /** Told whether the conversation is waiting for the visitor to sign in. */
+  onSignInWanted?: (wanted: boolean) => void
+  /**
+   * The visitor signed in on this page: the request that asked for it is
+   * answered now, without asking again.
+   */
+  resumesRequest?: boolean
   suggestions: Suggestion[]
   header: (actions: ReactNode) => ReactElement
   /** On the home page, which shows its own suggestions around it. */
@@ -442,6 +451,7 @@ function Conversation({
     error,
     send,
     askAboutResults,
+    resumeAfterSignIn,
     stop,
     clear,
     previous,
@@ -514,9 +524,15 @@ function Conversation({
   )
 
   const hasConversation = messages.length > 0 || isStreaming
-  const latest = messages[messages.length - 1]
+  // Once an answer asked to sign in, the button stays until the visitor does:
+  // a later answer may forget to show it again.
   const asksToSignIn =
-    isSearchOnly && latest?.role === 'assistant' && !!latest.asksToSignIn
+    isSearchOnly &&
+    messages.some((m) => m.role === 'assistant' && m.asksToSignIn)
+  useEffect(() => {
+    onSignInWanted?.(asksToSignIn)
+  }, [asksToSignIn, onSignInWanted])
+  useEffect(() => () => onSignInWanted?.(false), [onSignInWanted])
   useEffect(() => setChatting(hasConversation), [hasConversation, setChatting])
   useEffect(() => () => setChatting(false), [setChatting])
 
@@ -524,6 +540,17 @@ function Conversation({
   // saved conversation it continues is only loaded by then.
   const [isLoaded, setLoaded] = useState(false)
   useEffect(() => setLoaded(true), [])
+  const hasResumed = useRef(false)
+  useEffect(() => {
+    if (!isLoaded || !resumesRequest || hasResumed.current || isSearchOnly)
+      return
+    hasResumed.current = true
+    if (resumeAfterSignIn()) {
+      followsLatest.current = true
+      setIsAtBottom(true)
+    }
+  }, [isLoaded, resumesRequest, isSearchOnly, resumeAfterSignIn])
+
   useEffect(() => {
     if (!isLoaded || !isSendPending) return
     setSendPending(false)
@@ -730,6 +757,7 @@ export default function Chat(): ReactElement | null {
     requiredChainId,
     anonymousSearch,
     isOnRequiredChain,
+    isSessionChecked,
     canSign,
     error,
     signIn,
@@ -760,6 +788,48 @@ export default function Chat(): ReactElement | null {
   const anchorRef = useRef<HTMLDivElement>(null)
   const isInline = isAvailable && Boolean(inlineHost)
   const wasInline = useRef(false)
+
+  // A search-only conversation that asked to sign in, and whether the visitor
+  // then signed in on this page: their request is then answered right away.
+  const [isSignInWanted, setSignInWanted] = useState(false)
+  const [signedInHere, setSignedInHere] = useState(false)
+  // The wallet was connected to sign in: the signature is asked for next, with
+  // no second click, whether it was connected from the chat or the header.
+  const [signsWhenConnected, setSignsWhenConnected] = useState(false)
+  const wasConnected = useRef(isConnected)
+  const previousStatus = useRef(status)
+
+  useEffect(() => {
+    const justConnected = isConnected && !wasConnected.current
+    wasConnected.current = isConnected
+    if (justConnected && isSignInWanted) setSignsWhenConnected(true)
+    if (!isConnected) setSignsWhenConnected(false)
+  }, [isConnected, isSignInWanted])
+
+  useEffect(() => {
+    if (!signsWhenConnected || status !== 'signedOut') return
+    // A session the wallet already has is used as it is: no signature.
+    if (!isSessionChecked || !isOnRequiredChain || !canSign) return
+    setSignsWhenConnected(false)
+    signIn()
+  }, [
+    signsWhenConnected,
+    status,
+    isSessionChecked,
+    isOnRequiredChain,
+    canSign,
+    signIn
+  ])
+
+  useEffect(() => {
+    // Signed in now, by signing or with a session the wallet already had.
+    const wasSignedOut =
+      previousStatus.current === 'signingIn' ||
+      (previousStatus.current === 'signedOut' && isSignInWanted)
+    if (status === 'signedIn' && wasSignedOut) setSignedInHere(true)
+    if (status === 'signedIn') setSignsWhenConnected(false)
+    previousStatus.current = status
+  }, [status, isSignInWanted])
 
   const pathname = router?.pathname ?? ''
   const isConfigured = status !== 'loading' && status !== 'disabled'
@@ -877,7 +947,11 @@ export default function Chat(): ReactElement | null {
         type="button"
         style="primary"
         size={isSmall ? 'small' : undefined}
-        onClick={openWalletMenu}
+        onClick={() => {
+          // Connecting from the chat is to sign in: the signature follows.
+          setSignsWhenConnected(true)
+          openWalletMenu()
+        }}
       >
         Connect wallet
       </Button>
@@ -959,6 +1033,7 @@ export default function Chat(): ReactElement | null {
           isInline={isInline}
           onSessionLost={markSignedOut}
           onSignOut={signOut}
+          resumesRequest={signedInHere}
         />
       ) : isSearchOnly ? (
         <>
@@ -969,6 +1044,7 @@ export default function Chat(): ReactElement | null {
             isInline={isInline}
             onSessionLost={markSignedOut}
             onSignOut={markSignedOut}
+            onSignInWanted={setSignInWanted}
             signInGate={
               <ComposerGate text={SIGN_IN_FOR_MORE}>
                 {signInButton(true)}

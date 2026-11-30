@@ -18,7 +18,11 @@ import {
   JobResultAttachment,
   contextChars
 } from 'src/@types/Chat'
-import type { ChatIntent } from 'src/@types/ChatIntent'
+import {
+  type ChatIntent,
+  MAX_PREPARED,
+  preparedAction
+} from 'src/@types/ChatIntent'
 
 /** What the user asks when they send a job's results from its card. */
 export const RESULTS_QUESTION = 'What do the results of this job show?'
@@ -43,11 +47,16 @@ export function planContext(history: ChatMessage[]): ChatContext {
   let chars = 0
   let firstSent = history.length
   for (let index = history.length - 1; index >= 0; index--) {
-    const { role, content: full, attachment } = history[index]
+    const { role, content: full, attachment, intents } = history[index]
     if (!full.trim()) continue
     const content = full.slice(0, CHAT_MAX_MESSAGE_CHARS)
     const sendsResults = !!attachment && index === latestResults
-    const size = contextChars({ content, attachment }, sendsResults)
+    // What the answer's cards prepared, so "the same for parcel 29" starts from it.
+    const prepared =
+      role === 'assistant' && intents?.length
+        ? intents.slice(-MAX_PREPARED).map(preparedAction)
+        : undefined
+    const size = contextChars({ content, attachment, prepared }, sendsResults)
     if (
       messages.length &&
       (chars + size > CHAT_MAX_CONTEXT_CHARS ||
@@ -55,7 +64,12 @@ export function planContext(history: ChatMessage[]): ChatContext {
     ) {
       break
     }
-    messages.unshift({ role, content, ...(sendsResults ? { attachment } : {}) })
+    messages.unshift({
+      role,
+      content,
+      ...(sendsResults ? { attachment } : {}),
+      ...(prepared ? { prepared } : {})
+    })
     chars += size
     firstSent = index
   }
@@ -128,7 +142,12 @@ export function useChat(
   useEffect(() => () => abortRef.current?.abort(), [])
 
   const send = useCallback(
-    async (text: string, attachment?: JobResultAttachment) => {
+    async (
+      text: string,
+      attachment?: JobResultAttachment,
+      /** The conversation the message continues: the one shown, by default. */
+      before: ChatMessage[] = messages
+    ) => {
       const content = text.trim()
       if (!address || !content || isStreaming) return
       if (content.length > CHAT_MAX_MESSAGE_CHARS) {
@@ -137,7 +156,7 @@ export function useChat(
       }
 
       const history: ChatMessage[] = [
-        ...messages,
+        ...before,
         { role: 'user', content, ...(attachment ? { attachment } : {}) }
       ]
       setMessages(history)
@@ -241,6 +260,26 @@ export function useChat(
     [send]
   )
 
+  /**
+   * Just signed in: the request that asked for it is answered now. The answer
+   * that only asked to sign in is replaced, so the user does not ask again.
+   * Returns whether there was such a request.
+   */
+  const resumeAfterSignIn = useCallback((): boolean => {
+    const latest = messages[messages.length - 1]
+    const request = messages[messages.length - 2]
+    if (
+      latest?.role !== 'assistant' ||
+      !latest.asksToSignIn ||
+      request?.role !== 'user' ||
+      request.attachment
+    ) {
+      return false
+    }
+    send(request.content, undefined, messages.slice(0, -2))
+    return true
+  }, [messages, send])
+
   const stop = useCallback(() => abortRef.current?.abort(), [])
 
   /** Deletes the conversation. It can be brought back until a new message. */
@@ -278,6 +317,7 @@ export function useChat(
     error,
     send,
     askAboutResults,
+    resumeAfterSignIn,
     stop,
     clear,
     previous,

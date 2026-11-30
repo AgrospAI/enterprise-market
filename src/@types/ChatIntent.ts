@@ -334,3 +334,109 @@ export function parseChatIntent(value: unknown): ChatIntent | undefined {
   if (value.kind === 'download') return parseDownload(value)
   return undefined
 }
+
+/**
+ * What a card prepared, sent back with the answer that showed it. Tool results
+ * are not kept between messages, so without it a follow-up such as "the same
+ * for parcel 29" or "fix the polygon" makes the model rebuild the earlier
+ * action from the answer's text, and it got the values wrong.
+ */
+export interface PreparedAsset {
+  did: string
+  name?: string
+  parameters?: IntentParameters
+}
+
+export interface PreparedAction {
+  kind: 'compute' | 'download'
+  dataset: PreparedAsset
+  algorithm?: PreparedAsset
+  /** Compute only: whether the job runs in the free environment. */
+  free?: boolean
+}
+
+/** Cards of one answer sent back, at most. */
+export const MAX_PREPARED = 3
+const MAX_PREPARED_VALUE = 300
+
+function preparedAsset({ did, name, parameters }: IntentAssetRef) {
+  const values = parameters
+    ? Object.fromEntries(
+        Object.entries(parameters).map(([key, value]) => [
+          key,
+          typeof value === 'string' ? value.slice(0, MAX_PREPARED_VALUE) : value
+        ])
+      )
+    : undefined
+  return {
+    did,
+    ...(name ? { name: name.slice(0, MAX_NAME) } : {}),
+    ...(values && Object.keys(values).length ? { parameters: values } : {})
+  }
+}
+
+/** What the browser sends back about a card it showed. */
+export function preparedAction(intent: ChatIntent): PreparedAction {
+  return intent.kind === 'compute'
+    ? {
+        kind: 'compute',
+        dataset: preparedAsset(intent.dataset),
+        algorithm: preparedAsset(intent.algorithm),
+        free: intent.environment.free
+      }
+    : { kind: 'download', dataset: preparedAsset(intent.asset) }
+}
+
+function parsePreparedAsset(value: unknown): PreparedAsset | undefined {
+  if (!isObject(value)) return undefined
+  const { did, name } = value
+  if (typeof did !== 'string' || !DID.test(did)) return undefined
+  if (
+    name !== undefined &&
+    (typeof name !== 'string' || name.length > MAX_NAME)
+  )
+    return undefined
+  const parameters = parseParameters(value.parameters)
+  if (parameters === null) return undefined
+  if (
+    Object.values(parameters ?? {}).some(
+      (v) => typeof v === 'string' && v.length > MAX_PREPARED_VALUE
+    )
+  ) {
+    return undefined
+  }
+  return {
+    did,
+    ...(typeof name === 'string' && name ? { name } : {}),
+    ...(parameters ? { parameters } : {})
+  }
+}
+
+/** Validates what the browser sent back; anything unexpected gives `undefined`. */
+export function parsePreparedActions(
+  value: unknown
+): PreparedAction[] | undefined {
+  if (!Array.isArray(value) || !value.length || value.length > MAX_PREPARED)
+    return undefined
+  const actions: PreparedAction[] = []
+  for (const item of value) {
+    if (!isObject(item)) return undefined
+    const dataset = parsePreparedAsset(item.dataset)
+    if (!dataset) return undefined
+    if (item.kind === 'download') {
+      actions.push({ kind: 'download', dataset })
+      continue
+    }
+    const algorithm = parsePreparedAsset(item.algorithm)
+    if (item.kind !== 'compute' || !algorithm) return undefined
+    if (item.free !== undefined && typeof item.free !== 'boolean')
+      return undefined
+    actions.push({
+      kind: 'compute',
+      dataset,
+      algorithm,
+      ...(typeof item.free === 'boolean' ? { free: item.free } : {})
+    })
+  }
+  return actions
+}

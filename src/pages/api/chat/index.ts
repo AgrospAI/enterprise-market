@@ -14,6 +14,7 @@ import {
   isTrustedOrigin,
   methodNotAllowed
 } from '../siwe/_session'
+import { parsePreparedActions } from 'src/@types/ChatIntent'
 import { getChatConfig } from './_config'
 import { createLlmCaller } from './_llm'
 import { runChatLoop } from './_loop'
@@ -78,7 +79,12 @@ export function parseMessages(body: unknown): ChatMessage[] | undefined {
     ) {
       return undefined
     }
-    if (message.attachment === undefined) {
+    if (message.prepared !== undefined) {
+      // What the cards of an earlier answer prepared: a follow-up starts from it.
+      const prepared = parsePreparedActions(message.prepared)
+      if (role !== 'assistant' || !prepared) return undefined
+      parsed.push({ role, content, prepared })
+    } else if (message.attachment === undefined) {
       parsed.push({ role, content })
     } else {
       // One set of results per request keeps the model's context bounded.

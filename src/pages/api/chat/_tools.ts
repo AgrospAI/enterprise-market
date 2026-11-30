@@ -13,6 +13,7 @@ export const INTENT_TOOLS: readonly string[] = [
  */
 export const ALLOWED_TOOLS: readonly string[] = [
   'search_assets',
+  'list_my_assets',
   'get_asset',
   'get_compatible_algorithms',
   'get_compatible_datasets',
@@ -34,9 +35,60 @@ export const SIGN_IN_TOOL_DEFINITION: LlmTool = {
   function: {
     name: SIGN_IN_TOOL,
     description:
-      'Shows the user the button to connect a wallet and sign in. Call it when the user asks to download, buy, run a Compute-to-Data job, check which algorithms run on a dataset or read job results.',
+      'Shows the user the button to connect a wallet and sign in. Call it, without asking first, when the user asks for anything that needs their wallet: to download, buy, run a Compute-to-Data job, check which algorithms run on a dataset, read job results, or see their own assets, jobs or purchases.',
     parameters: { type: 'object', properties: {} }
   }
+}
+
+/**
+ * Answered by the chat, not the MCP server: search_assets for the assets the
+ * signed-in wallet published. The address comes from the session, never from
+ * the model, so a user only lists their own.
+ */
+export const MY_ASSETS_TOOL = 'list_my_assets'
+
+export const MY_ASSETS_TOOL_DEFINITION: LlmTool = {
+  type: 'function',
+  function: {
+    name: MY_ASSETS_TOOL,
+    description:
+      "Lists the assets the user's wallet published in the market (datasets, algorithms and SaaS offerings), newest first, with the same summaries as search_assets. Call it when the user asks for their own assets or publications.",
+    parameters: {
+      type: 'object',
+      properties: {
+        text: {
+          type: 'string',
+          description: 'Optional words to narrow the list'
+        },
+        type: {
+          type: 'string',
+          enum: ['dataset', 'algorithm', 'saas'],
+          description: 'Only one type of asset'
+        },
+        page: { type: 'integer', minimum: 1, description: 'Page, 10 per page' }
+      }
+    }
+  }
+}
+
+/** search_assets arguments for list_my_assets: only those listed, and the session's wallet. */
+export function myAssetsArguments(
+  args: Record<string, unknown>,
+  address: string
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { publisher: address, pageSize: 10 }
+  if (typeof args.text === 'string' && args.text.trim())
+    out.text = args.text.trim().slice(0, 200)
+  if (
+    args.type === 'dataset' ||
+    args.type === 'algorithm' ||
+    args.type === 'saas'
+  )
+    out.type = args.type
+  if (Number.isInteger(args.page) && (args.page as number) >= 1)
+    out.page = Math.min(args.page as number, 1000)
+  if (!out.text) out.sort = 'published'
+  return out
 }
 
 /**

@@ -123,6 +123,23 @@ describe('mustLookUp', () => {
       ])
     ).toBe(true)
   })
+  it.each([
+    'lista mis assets',
+    'Which algorithms have I published?',
+    'quins datasets tinc publicats?',
+    'show my datasets'
+  ])('is required when the user asks about their own: %s', (content) => {
+    expect(mustLookUp([{ role: 'user', content }])).toBe(true)
+  })
+  it.each([
+    'datasets de vino',
+    'hola',
+    'what can you do?',
+    // Asked for first, before any tool: which parcel it is.
+    'dame el NDVI de mi parcela'
+  ])('is not required for a first message that is not: %s', (content) => {
+    expect(mustLookUp([{ role: 'user', content }])).toBe(false)
+  })
   it('is not required for a message carrying job results', () => {
     expect(
       mustLookUp([
