@@ -7,27 +7,27 @@ if ! node_modules/.bin/pretty-quick --staged; then
   exit 1
 fi
 
-echo "Extracting translation messages..."
-if ! npm run lingui:extract; then
-  echo "Commit blocked: translation extraction failed. Fix the errors above, then run npm run lingui:extract and retry."
-  exit 1
+# Extraction rewrites source files and catalogs across the working tree. Run
+# npm run lingui:extract explicitly and stage its output before committing it.
+# Only catalog/config commits need translation validation here.
+if git diff --cached --quiet -- src/locales 'lingui.config.*'; then
+  echo "No staged translation catalogs or Lingui configuration; skipping translation validation."
+  exit 0
 fi
 
-echo "Checking translations (all configured languages must be complete)..."
-if ! npm run lingui:compile; then
-  echo "Commit blocked: translation validation failed."
-  echo "For each missing translation listed above, fill in msgstr for its msgid in the indicated src/locales/<locale>/messages.po file."
-  echo "Fix any other catalog errors shown above, then run npm run lingui:compile to verify."
-  echo "Review and stage the updated catalogs with git add src/locales, then retry the commit."
-  exit 1
-fi
+# Validate exactly what is being committed, including partially staged catalogs.
+# Keep generated messages.ts files and unrelated unstaged edits out of the check.
+repo_root=$(git rev-parse --show-toplevel)
+staged_tree=$(mktemp -d)
+trap 'rm -rf "$staged_tree"' EXIT
+trap 'exit 1' HUP INT TERM
+git checkout-index --all --prefix="$staged_tree/"
+ln -s "$repo_root/node_modules" "$staged_tree/node_modules"
 
-# Generated catalogs must be included in the commit.
-if ! git diff --quiet -- src/locales ||
-  [ -n "$(git ls-files --others --exclude-standard -- src/locales)" ]; then
-  echo "Commit blocked: translation extraction generated catalog changes that are not staged."
-  git diff --name-only -- src/locales
-  git ls-files --others --exclude-standard -- src/locales
-  echo "Review these files, run git add src/locales, then retry the commit."
+echo "Checking staged translations (all configured languages must be complete)..."
+if ! (cd "$staged_tree" && npm run lingui:compile); then
+  echo "Commit blocked: staged translation validation failed."
+  echo "Fix the catalog errors above in src/locales/<locale>/messages.po."
+  echo "Run npm run lingui:compile to verify, stage the corrected catalogs, then retry."
   exit 1
 fi
