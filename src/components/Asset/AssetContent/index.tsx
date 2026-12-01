@@ -72,7 +72,8 @@ export default function AssetContent({
       ?.map((service, index) => ({ service, index }))
       .filter(
         ({ service }) =>
-          service.state === 0 && isAddressWhitelisted(asset, accountId, service)
+          service.state === 0 &&
+          (isOwner || isAddressWhitelisted(asset, accountId, service))
       ) || []
   const requestService = asset.credentialSubject?.services?.find(
     (service) =>
