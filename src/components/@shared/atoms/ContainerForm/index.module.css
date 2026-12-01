@@ -55,7 +55,7 @@
 
 /* Select arrows */
 .container.accent select {
-  background-image: url('../../../../@images/chevron_down.svg');
+  background-image: url('/icons/chevron_down.svg');
   border: 1px solid var(--input);
   border-radius: var(--radius-lg);
   background-position: calc(100% - 14px) center;

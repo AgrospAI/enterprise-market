@@ -6,7 +6,9 @@
   "homepage": "https://github.com/AgrospAI/enterprise-market",
   "type": "module",
   "scripts": {
-    "start": "npm run lingui:compile && npm run pregenerate && next dev -p 8008",
+    "start": "npm run lingui:compile && npm run pregenerate && next dev --turbopack -p 8008",
+    "start:webpack": "npm run lingui:compile && npm run pregenerate && next dev -p 8008",
+    "profile:hmr": "node scripts/profile-hmr.mjs",
     "start-docker": "next start -p 8008",
     "build": "npm run lingui:compile && npm run pregenerate && next build",
     "build:static": "npm run build && next export",

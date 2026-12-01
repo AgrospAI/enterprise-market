@@ -36,13 +36,27 @@ function getNoindexHeaders() {
 
 const nextConfig = {
   output: 'standalone',
+  // Isolate benchmark servers from an existing development server's cache.
+  distDir:
+    process.env.NODE_ENV === 'development'
+      ? process.env.NEXT_DEV_DIST_DIR || '.next'
+      : '.next',
+  turbopack: {
+    rules: {
+      '*.svg': {
+        loaders: [{ loader: '@svgr/webpack', options: { icon: true } }],
+        as: '*.js'
+      }
+    }
+  },
   // the markdown pages are read at request time, so they must survive tracing
   outputFileTracingIncludes: {
     '/*': ['./content/pages/**/*']
   },
   serverExternalPackages: ['wagmi', 'viem', 'connectkit'],
   experimental: {
-    esmExternals: 'loose'
+    // Turbopack rejects loose ESM externals; retain Webpack's existing behavior.
+    ...(process.env.TURBOPACK ? {} : { esmExternals: 'loose' })
   },
   webpack: (config, options) => {
     const { isServer } = options

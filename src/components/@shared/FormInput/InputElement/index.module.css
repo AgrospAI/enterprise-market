@@ -182,7 +182,7 @@ body .accentSelect {
   line-height: var(--text-line-base);
   color: var(--deck-blue);
   appearance: none;
-  background-image: url('../../../../@images/chevron_down.svg') !important;
+  background-image: url('/icons/chevron_down.svg') !important;
   padding-right: 36px;
   background-position: calc(100% - 15px) center !important;
   background-size: 12px 12px !important;
