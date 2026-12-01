@@ -719,6 +719,7 @@ describe('runChatLoop', () => {
     expect(callTool).toHaveBeenCalledWith('search_assets', {
       publisher: USER,
       pageSize: 10,
+      states: ['active', 'temporarily_disabled'],
       type: 'dataset',
       sort: 'published'
     })

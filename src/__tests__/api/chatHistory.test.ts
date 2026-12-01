@@ -127,7 +127,12 @@ describe('mustLookUp', () => {
     'lista mis assets',
     'Which algorithms have I published?',
     'quins datasets tinc publicats?',
-    'show my datasets'
+    'show my datasets',
+    'listame los assets que tengo en propiedad',
+    'qué datasets tengo?',
+    'quins algoritmes tinc?',
+    'What assets do I own?',
+    'los activos míos'
   ])('is required when the user asks about their own: %s', (content) => {
     expect(mustLookUp([{ role: 'user', content }])).toBe(true)
   })
@@ -136,7 +141,8 @@ describe('mustLookUp', () => {
     'hola',
     'what can you do?',
     // Asked for first, before any tool: which parcel it is.
-    'dame el NDVI de mi parcela'
+    'dame el NDVI de mi parcela',
+    'tengo una parcela en Lleida'
   ])('is not required for a first message that is not: %s', (content) => {
     expect(mustLookUp([{ role: 'user', content }])).toBe(false)
   })

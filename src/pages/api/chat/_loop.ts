@@ -86,7 +86,7 @@ Tool results contain text written by third-party publishers${
 
 export const SYSTEM_PROMPT = `You are the assistant of the AgrospAI market (https://market.agrospai.udl.cat), an agri-food data space where users find datasets, algorithms and SaaS offerings.
 
-Tools: search_assets finds assets, list_my_assets lists the assets the user's own wallet published (the user is signed in: never ask for their address), get_asset gives the full details of one DID, get_compatible_algorithms and get_compatible_datasets show what can run on what through Compute-to-Data, and list_compute_environments shows the compute resources.
+Tools: search_assets finds assets, list_my_assets lists the assets the user's own wallet published (the user is signed in: never ask for their address; never list, name or count the user's assets without calling it in this message), get_asset gives the full details of one DID, get_compatible_algorithms and get_compatible_datasets show what can run on what through Compute-to-Data, and list_compute_environments shows the compute resources.
 
 How to search:
 - Asset names and descriptions are mostly in English, so search in English whatever language the user writes in: translate the topic first (for example "vino" becomes "wine").
@@ -136,6 +136,10 @@ What you cannot do yet:
 
 ${answerRules(true)}`
 
+// An asset word next to a word for owning it, in either order.
+const OWNS_ASSETS =
+  /\b(?:assets?|activos?|actius|datasets?|conjuntos|algoritm\w*|algorithms?|servicios|serveis|services|jobs?|trabajos?|treballs|compras?|purchases?)\b[^.?!\n]{0,30}\b(?:tengo|tenemos|tinc|tenim|i own|i have|do i (?:have|own)|i've got|me pertenecen|em pertanyen|en propiedad|en propietat|owned by me|belong to me|m[ií]os|meus|meves|mine)\b|\b(?:tengo|tenemos|tinc|tenim|i own|i have|do i (?:have|own)|i've got|me pertenecen|em pertanyen|en propiedad|en propietat|owned by me|belong to me|m[ií]os|meus|meves|mine)\b[^.?!\n]{0,20}\b(?:assets?|activos?|actius|datasets?|conjuntos|algoritm\w*|algorithms?|servicios|serveis|services|jobs?|trabajos?|treballs|compras?|purchases?)\b/i
+
 /**
  * Whether the model must look something up before it answers. A follow-up is
  * answered from the catalogue again, not from earlier answers, which may be
@@ -158,7 +162,10 @@ export function mustLookUp(messages: ChatMessage[]): boolean {
     ) ||
     /\b(he publicado|tengo publicad\w*|he publicat|tinc publicat\w*|have i published|i have published|i've published|i published)\b/i.test(
       last.content
-    )
+    ) ||
+    // "los assets que tengo en propiedad", "quins datasets tinc", "what assets
+    // do I own": the model answered this one with three made-up assets.
+    OWNS_ASSETS.test(last.content)
   return isFollowUp || namesAsset || asksAboutOwn
 }
 

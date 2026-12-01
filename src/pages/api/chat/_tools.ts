@@ -52,7 +52,7 @@ export const MY_ASSETS_TOOL_DEFINITION: LlmTool = {
   function: {
     name: MY_ASSETS_TOOL,
     description:
-      "Lists the assets the user's wallet published in the market (datasets, algorithms and SaaS offerings), newest first, with the same summaries as search_assets. Call it when the user asks for their own assets or publications.",
+      "Lists the assets the user's wallet published in the market (datasets, algorithms and SaaS offerings), newest first, with the same summaries as search_assets. Its total counts the listed ones: unlisted assets are left out, while the user's profile page counts them. Call it when the user asks for their own assets or publications.",
     parameters: {
       type: 'object',
       properties: {
@@ -76,7 +76,12 @@ export function myAssetsArguments(
   args: Record<string, unknown>,
   address: string
 ): Record<string, unknown> {
-  const out: Record<string, unknown> = { publisher: address, pageSize: 10 }
+  const out: Record<string, unknown> = {
+    publisher: address,
+    pageSize: 10,
+    // The owner also sees the ones they disabled for now, as on their profile.
+    states: ['active', 'temporarily_disabled']
+  }
   if (typeof args.text === 'string' && args.text.trim())
     out.text = args.text.trim().slice(0, 200)
   if (
