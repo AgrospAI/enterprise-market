@@ -2,6 +2,11 @@ msgid ""
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Dismiss all notifications?"
+msgstr "Alle Benachrichtigungen als gelesen markieren?"
+
+#. js-lingui-explicit-id
 #: src/components/Privacy/PrivacyHeader.tsx
 #: src/i18n/contentMessages.ts
 #: src/pages/[slug].tsx
@@ -9902,6 +9907,7 @@ msgstr "Verbinden Sie sich mit dem Netzwerk des Assets, um Änderungen zu überm
 
 #. js-lingui-explicit-id
 #: src/components/@shared/DfnsRegistrationModal/index.tsx
+#: src/components/AccessRequests/DismissAll.tsx
 #: src/components/Asset/AssetActions/DidSelector/index.tsx
 #: src/components/Asset/Edit/FormActions.tsx
 msgid "Cancel"
@@ -10817,6 +10823,21 @@ msgstr "Zugriffsdauer"
 #: src/components/AccessRequests/AccessTermsFields.tsx
 msgid "Custom duration (seconds)"
 msgstr "Benutzerdefinierte Dauer (Sekunden)"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Dismiss all"
+msgstr "Alle als gelesen markieren"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Could not dismiss all notifications. Please try again."
+msgstr "Nicht alle Benachrichtigungen konnten als gelesen markiert werden. Bitte versuche es erneut."
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Dismissing…"
+msgstr "Wird als gelesen markiert…"
 
 #. js-lingui-explicit-id
 #: src/components/AccessRequests/Identifier.tsx
@@ -13409,3 +13430,18 @@ msgstr "Herausgeberadresse: {value0}"
 #: src/@context/Profile/index.tsx
 msgid "Request cancelled."
 msgstr "Anfrage abgebrochen."
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+#~ msgid "Dismiss notifications?"
+#~ msgstr "Benachrichtigungen als gelesen markieren?"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+#~ msgid "Dismiss all notifications for the received requests in this table?"
+#~ msgstr "Alle Benachrichtigungen für die empfangenen Anfragen in dieser Tabelle als gelesen markieren?"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+#~ msgid "Dismiss all notifications for the sent requests in this table?"
+#~ msgstr "Alle Benachrichtigungen für die gesendeten Anfragen in dieser Tabelle als gelesen markieren?"

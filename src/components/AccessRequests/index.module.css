@@ -1,3 +1,36 @@
+.reviewHeading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dismissIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem;
+  border: 0;
+  border-radius: var(--border-radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.dismissIcon:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+.dismissIcon:focus-visible {
+  outline: 2px solid var(--deck-blue);
+  outline-offset: 2px;
+}
+
+.dismissIcon:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
 .panel {
   margin-block: var(--spacer);
   padding: var(--spacer);

@@ -2,6 +2,11 @@ msgid ""
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Dismiss all notifications?"
+msgstr "¿Descartar todas las notificaciones?"
+
+#. js-lingui-explicit-id
 #: src/components/Privacy/PrivacyHeader.tsx
 #: src/i18n/contentMessages.ts
 #: src/pages/[slug].tsx
@@ -9902,6 +9907,7 @@ msgstr "Conéctese a la red del activo para enviar los cambios."
 
 #. js-lingui-explicit-id
 #: src/components/@shared/DfnsRegistrationModal/index.tsx
+#: src/components/AccessRequests/DismissAll.tsx
 #: src/components/Asset/AssetActions/DidSelector/index.tsx
 #: src/components/Asset/Edit/FormActions.tsx
 msgid "Cancel"
@@ -10817,6 +10823,21 @@ msgstr "Duración del acceso"
 #: src/components/AccessRequests/AccessTermsFields.tsx
 msgid "Custom duration (seconds)"
 msgstr "Duración personalizada (segundos)"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Dismiss all"
+msgstr "Descartar todas"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Could not dismiss all notifications. Please try again."
+msgstr "No se han podido descartar todas las notificaciones. Inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Dismissing…"
+msgstr "Descartando…"
 
 #. js-lingui-explicit-id
 #: src/components/AccessRequests/Identifier.tsx
@@ -13409,3 +13430,18 @@ msgstr "Dirección del editor: {value0}"
 #: src/@context/Profile/index.tsx
 msgid "Request cancelled."
 msgstr "Solicitud cancelada."
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+#~ msgid "Dismiss notifications?"
+#~ msgstr "¿Descartar las notificaciones?"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+#~ msgid "Dismiss all notifications for the received requests in this table?"
+#~ msgstr "¿Descartar todas las notificaciones de las solicitudes recibidas de esta tabla?"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+#~ msgid "Dismiss all notifications for the sent requests in this table?"
+#~ msgstr "¿Descartar todas las notificaciones de las solicitudes enviadas de esta tabla?"

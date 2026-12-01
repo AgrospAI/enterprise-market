@@ -8,6 +8,11 @@ msgstr ""
 "Language: en\n"
 
 #. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Dismiss all notifications?"
+msgstr "Dismiss all notifications?"
+
+#. js-lingui-explicit-id
 #: src/components/Privacy/PrivacyHeader.tsx
 #: src/i18n/contentMessages.ts
 #: src/pages/[slug].tsx
@@ -9922,6 +9927,7 @@ msgstr "Connect to the asset network to submit changes."
 
 #. js-lingui-explicit-id
 #: src/components/@shared/DfnsRegistrationModal/index.tsx
+#: src/components/AccessRequests/DismissAll.tsx
 #: src/components/Asset/AssetActions/DidSelector/index.tsx
 #: src/components/Asset/Edit/FormActions.tsx
 msgid "Cancel"
@@ -10837,6 +10843,21 @@ msgstr "Access duration"
 #: src/components/AccessRequests/AccessTermsFields.tsx
 msgid "Custom duration (seconds)"
 msgstr "Custom duration (seconds)"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Dismiss all"
+msgstr "Dismiss all"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Could not dismiss all notifications. Please try again."
+msgstr "Could not dismiss all notifications. Please try again."
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Dismissing…"
+msgstr "Dismissing…"
 
 #. js-lingui-explicit-id
 #: src/components/AccessRequests/Identifier.tsx
@@ -13438,3 +13459,18 @@ msgstr ""
 #: src/@context/Profile/index.tsx
 msgid "Request cancelled."
 msgstr "Request cancelled."
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+#~ msgid "Dismiss notifications?"
+#~ msgstr "Dismiss notifications?"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+#~ msgid "Dismiss all notifications for the received requests in this table?"
+#~ msgstr "Dismiss all notifications for the received requests in this table?"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+#~ msgid "Dismiss all notifications for the sent requests in this table?"
+#~ msgstr "Dismiss all notifications for the sent requests in this table?"
