@@ -1,3 +1,5 @@
+import { Trans, useLingui } from '@lingui/react'
+import { i18n } from '../../i18n/index'
 import { ReactElement, useEffect, useState } from 'react'
 import { useChatPanel } from '@context/ChatPanel'
 import { CloseIcon, SparkleIcon } from './icons'
@@ -27,6 +29,8 @@ function markIntroSeen(): void {
  * on the home page, where the assistant is the page itself.
  */
 export default function AssistantButton(): ReactElement | null {
+  useLingui()
+
   const { isAvailable, isOpen, inlineHost, toggle } = useChatPanel()
   // Read after mounting, so the server and the first render agree.
   const [showIntro, setShowIntro] = useState(false)
@@ -55,24 +59,28 @@ export default function AssistantButton(): ReactElement | null {
         className={styles.button}
         aria-expanded={isOpen}
         aria-controls="market-assistant"
-        aria-label="AI Assistant"
+        aria-label={i18n._('AI Assistant')}
         aria-describedby={showIntro ? 'assistant-intro' : undefined}
-        title={`Open the AgrospAI Assistant (${shortcutLabel()})`}
+        title={i18n._('Open the AgrospAI Assistant ({value0})', {
+          value0: shortcutLabel()
+        })}
         onClick={toggle}
       >
         <SparkleIcon className={styles.icon} />
-        <span className={styles.text}>AI Assistant</span>
+        <span className={styles.text}>{i18n._('AI Assistant')}</span>
       </button>
       {showIntro && (
         <span id="assistant-intro" className={styles.intro} role="note">
           <span>
-            <strong>New:</strong> find, buy and download data, or run
-            Compute-to-Data jobs, by chat.
+            <Trans
+              id="<0>New:</0> find, buy and download data, or run Compute-to-Data jobs, by chat."
+              components={{ 0: <strong /> }}
+            />
           </span>
           <button
             type="button"
             className={styles.introClose}
-            aria-label="Dismiss"
+            aria-label={i18n._('Dismiss')}
             onClick={dismissIntro}
           >
             <CloseIcon />

@@ -1,3 +1,5 @@
+import { useLingui } from '@lingui/react'
+import { i18n } from '../../i18n/index'
 import {
   Fragment,
   KeyboardEvent,
@@ -50,16 +52,6 @@ import { isToggleShortcut } from './shortcut'
 import { openWalletMenu } from './openWalletMenu'
 import styles from './index.module.css'
 
-const TOOL_LABELS: Record<string, string> = {
-  search_assets: 'Searched the catalogue',
-  get_asset: 'Read the details of an asset',
-  get_compatible_algorithms: 'Checked compatible algorithms',
-  get_compatible_datasets: 'Checked compatible datasets',
-  list_compute_environments: 'Listed the compute environments',
-  prepare_compute_job: 'Prepared a job',
-  prepare_download: 'Prepared a download'
-}
-
 function Steps({
   steps,
   isRunning
@@ -68,6 +60,17 @@ function Steps({
   /** The answer they belong to is still being written. */
   isRunning: boolean
 }): ReactElement {
+  useLingui()
+
+  const TOOL_LABELS: Record<string, string> = {
+    search_assets: i18n._('Searched the catalogue'),
+    get_asset: i18n._('Read the details of an asset'),
+    get_compatible_algorithms: i18n._('Checked compatible algorithms'),
+    get_compatible_datasets: i18n._('Checked compatible datasets'),
+    list_compute_environments: i18n._('Listed the compute environments'),
+    prepare_compute_job: i18n._('Prepared a job'),
+    prepare_download: i18n._('Prepared a download')
+  }
   const toolCount = steps.filter((step) => step.type === 'tool').length
   return (
     <details className={styles.steps}>
@@ -78,14 +81,14 @@ function Steps({
           <CheckIcon className={styles.stepsDone} />
         )}
         {toolCount === 1
-          ? 'Checked the market'
-          : `Checked the market (${toolCount})`}
+          ? i18n._('Checked the market')
+          : i18n._('Checked the market ({value0})', { value0: toolCount })}
       </summary>
       <ul>
         {steps.map((step, index) => (
           <li key={index}>
             {step.type === 'tool'
-              ? TOOL_LABELS[step.name] ?? 'Consulted the market'
+              ? TOOL_LABELS[step.name] ?? i18n._('Consulted the market')
               : step.text}
           </li>
         ))}
@@ -116,6 +119,8 @@ function Message({
   /** Links to the reports of a job read in this page; none after a reload. */
   reportsOf: (jobId: string) => JobReport[]
 }): ReactElement {
+  useLingui()
+
   if (message.role === 'user') {
     const { attachment } = message
     return (
@@ -123,13 +128,20 @@ function Message({
         <p>{message.content}</p>
         {attachment && (
           <p className={styles.attachment}>
-            {attachment.succeeded ? 'Results' : 'Log'} of {attachment.algorithm}{' '}
-            on {attachment.dataset}
+            {attachment.succeeded
+              ? i18n._('Results of {algorithm} on {dataset}', {
+                  algorithm: attachment.algorithm,
+                  dataset: attachment.dataset
+                })
+              : i18n._('Log of {algorithm} on {dataset}', {
+                  algorithm: attachment.algorithm,
+                  dataset: attachment.dataset
+                })}
             {reportsOf(attachment.jobId).map((report) => (
               <Fragment key={report.url}>
                 {' · '}
                 <a href={report.url} target="_blank" rel="noopener noreferrer">
-                  Open {report.name}
+                  {i18n._('Open {name}', { name: report.name })}
                 </a>
               </Fragment>
             ))}
@@ -183,6 +195,8 @@ function IconButton({
   onClick: () => void
   disabled?: boolean
 }): ReactElement {
+  useLingui()
+
   return (
     <button
       type="button"
@@ -210,21 +224,23 @@ function PanelHeader({
   onClose?: () => void
   children?: ReactNode
 }): ReactElement {
+  useLingui()
+
   return (
     <header className={styles.header}>
       <h2 className={styles.title}>
         <SparkleIcon className={styles.titleIcon} />
         <span>
           {/* Only on a wide panel: next to "New chat", it would wrap. */}
-          <span className={styles.titleBrand}>AgrospAI </span>
-          Assistant
+          <span className={styles.titleBrand}>{i18n._('AgrospAI ')}</span>
+          {i18n._('Assistant')}
         </span>
       </h2>
       <div className={styles.headerActions}>
         {children}
         {onToggleExpanded && (
           <IconButton
-            label={isExpanded ? 'Make narrower' : 'Make wider'}
+            label={isExpanded ? i18n._('Make narrower') : i18n._('Make wider')}
             className={styles.expandButton}
             onClick={onToggleExpanded}
           >
@@ -232,7 +248,7 @@ function PanelHeader({
           </IconButton>
         )}
         {onClose && (
-          <IconButton label="Close" onClick={onClose}>
+          <IconButton label={i18n._('Close')} onClick={onClose}>
             <CloseIcon />
           </IconButton>
         )}
@@ -252,8 +268,8 @@ export const SIGN_IN_FOR_MORE =
 const BOTTOM_SLACK_PX = 32
 
 function formatSavedAt(updatedAt?: number): string {
-  if (!updatedAt) return 'an earlier visit'
-  return new Date(updatedAt).toLocaleString(undefined, {
+  if (!updatedAt) return i18n._('an earlier visit')
+  return new Date(updatedAt).toLocaleString(i18n.locale, {
     dateStyle: 'medium',
     timeStyle: 'short'
   })
@@ -267,17 +283,20 @@ function PreviousNotice({
   previous: PreviousChat
   onRestore: () => void
 }): ReactElement {
+  useLingui()
+
   return (
     <p className={styles.previous}>
       <span>
         {previous.reason === 'deleted'
-          ? 'Conversation deleted.'
-          : `Your last conversation is from ${formatSavedAt(
-              previous.updatedAt
-            )}. A new one starts here.`}
+          ? i18n._('Conversation deleted.')
+          : i18n._(
+              'Your last conversation is from {value0}. A new one starts here.',
+              { value0: formatSavedAt(previous.updatedAt) }
+            )}
       </span>
       <button type="button" className={styles.linkButton} onClick={onRestore}>
-        {previous.reason === 'deleted' ? 'Undo' : 'Continue it'}
+        {previous.reason === 'deleted' ? i18n._('Undo') : i18n._('Continue it')}
       </button>
     </p>
   )
@@ -302,20 +321,31 @@ export function ContextMeter({
   context: ChatContext
   usage?: ChatUsage
 }): ReactElement {
+  useLingui()
+
   const forgets = context.firstSent > 0
   const share = forgets
     ? 1
     : Math.min(1, context.chars / CHAT_MAX_CONTEXT_CHARS)
   const percent = Math.round(share * 100)
   const memory = forgets
-    ? `Memory full: the assistant reads only the last ${context.messages.length} messages. Start a new chat to begin fresh.`
-    : `Memory ${percent}% used. Past 100%, the assistant stops reading the oldest messages.`
+    ? i18n._(
+        'Memory full: the assistant reads only the last {value0} messages. Start a new chat to begin fresh.',
+        { value0: context.messages.length }
+      )
+    : i18n._(
+        'Memory {value0}% used. Past 100%, the assistant stops reading the oldest messages.',
+        { value0: percent }
+      )
   const tokens = usage
-    ? ` Last answer: ${formatTokens(
-        usage.promptTokens + usage.completionTokens
-      )}${
-        usage.contextTokens ? ` of ${formatTokens(usage.contextTokens)}` : ''
-      } tokens.`
+    ? i18n._(' Last answer: {value0}{value1} tokens.', {
+        value0: formatTokens(usage.promptTokens + usage.completionTokens),
+        value1: usage.contextTokens
+          ? i18n._(' of {tokens}', {
+              tokens: formatTokens(usage.contextTokens)
+            })
+          : ''
+      })
     : ''
   const label = `${memory}${tokens}`
   // A circle of circumference 100, so the dash is the percentage.
@@ -353,6 +383,8 @@ function MoreMenu({
   onSignOut: () => void
   isBusy: boolean
 }): ReactElement {
+  useLingui()
+
   const [isOpen, setIsOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -380,8 +412,8 @@ function MoreMenu({
       <button
         type="button"
         className={styles.iconButton}
-        aria-label="More options"
-        title="More options"
+        aria-label={i18n._('More options')}
+        title={i18n._('More options')}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
@@ -395,13 +427,13 @@ function MoreMenu({
             role="menuitem"
             className={styles.menuItem}
             disabled={isBusy}
-            title={isBusy ? BUSY_REASON : undefined}
+            title={isBusy ? i18n._(BUSY_REASON) : undefined}
             onClick={() => {
               setIsOpen(false)
               onSignOut()
             }}
           >
-            Sign out and delete conversation
+            {i18n._('Sign out and delete conversation')}
           </button>
         </div>
       )}
@@ -432,6 +464,8 @@ function Conversation({
    */
   signInGate?: ReactNode
 }): ReactElement {
+  useLingui()
+
   const isSearchOnly = address === ANONYMOUS_CHAT
   const {
     messages,
@@ -566,13 +600,17 @@ function Conversation({
             <button
               type="button"
               className={styles.newChat}
-              aria-label="New chat"
-              title={isBusy ? BUSY_REASON : 'Start a new conversation'}
+              aria-label={i18n._('New chat')}
+              title={
+                isBusy
+                  ? i18n._(BUSY_REASON)
+                  : i18n._('Start a new conversation')
+              }
               disabled={isBusy || (messages.length === 0 && !isStreaming)}
               onClick={startOver}
             >
               <NewChatIcon />
-              <span className={styles.newChatLabel}>New chat</span>
+              <span className={styles.newChatLabel}>{i18n._('New chat')}</span>
             </button>
             {!isSearchOnly && (
               <MoreMenu onSignOut={signOutAndDelete} isBusy={isBusy} />
@@ -595,27 +633,32 @@ function Conversation({
           <div className={styles.welcome}>
             {isSearchOnly ? (
               <>
-                <p className={styles.welcomeTitle}>Find data by chat</p>
+                <p className={styles.welcomeTitle}>
+                  {i18n._('Find data by chat')}
+                </p>
                 <p className={styles.hint}>
-                  Say what you are looking for, in your own words, and I search
-                  the catalogue. Sign in with your wallet to also download
-                  datasets or run Compute-to-Data jobs.
+                  {i18n._(
+                    'Say what you are looking for, in your own words, and I search the catalogue. Sign in with your wallet to also download datasets or run Compute-to-Data jobs.'
+                  )}
                 </p>
               </>
             ) : (
               <>
                 <p className={styles.welcomeTitle}>
-                  Find, buy and use data by chat
+                  {i18n._('Find, buy and use data by chat')}
                 </p>
                 <p className={styles.hint}>
-                  Search the catalogue, download datasets or run Compute-to-Data
-                  jobs: just say what you need. I prepare each action, and you
-                  check it and sign it in your wallet.
+                  {i18n._(
+                    'Search the catalogue, download datasets or run Compute-to-Data jobs: just say what you need. I prepare each action, and you check it and sign it in your wallet.'
+                  )}
                 </p>
-                <ul className={styles.capabilities} aria-label="What I can do">
-                  <li>Search the catalogue</li>
-                  <li>Buy and download</li>
-                  <li>Run Compute-to-Data jobs</li>
+                <ul
+                  className={styles.capabilities}
+                  aria-label={i18n._('What I can do')}
+                >
+                  <li>{i18n._('Search the catalogue')}</li>
+                  <li>{i18n._('Buy and download')}</li>
+                  <li>{i18n._('Run Compute-to-Data jobs')}</li>
                 </ul>
               </>
             )}
@@ -638,7 +681,7 @@ function Conversation({
           <Fragment key={index}>
             {index > 0 && index === context.firstSent && (
               <p className={styles.contextCut} role="note">
-                The assistant no longer reads the messages above.
+                {i18n._('The assistant no longer reads the messages above.')}
               </p>
             )}
             <Message
@@ -655,7 +698,11 @@ function Conversation({
         {isStreaming && (
           <div className={styles.status}>
             <Loader />
-            <span>{activeTool ? 'Searching the market…' : 'Thinking…'}</span>
+            <span>
+              {activeTool
+                ? i18n._('Searching the market…')
+                : i18n._('Thinking…')}
+            </span>
           </div>
         )}
         {error && <Alert state="error" text={error} />}
@@ -666,7 +713,9 @@ function Conversation({
             onClick={jumpToLatest}
           >
             <ArrowDownIcon />
-            {isStreaming ? 'Follow the answer' : 'Jump to latest'}
+            {isStreaming
+              ? i18n._('Follow the answer')
+              : i18n._('Jump to latest')}
           </button>
         )}
         <div ref={endRef} />
@@ -682,12 +731,14 @@ function Conversation({
           onStop={stop}
           isLarge={isInline}
           leading={isInline ? <AssistantMark /> : undefined}
-          placeholder={isInline ? ASSISTANT_PLACEHOLDER : undefined}
+          placeholder={isInline ? i18n._(ASSISTANT_PLACEHOLDER) : undefined}
         >
           {asksToSignIn && signInGate}
         </Composer>
         <p className={styles.disclaimer}>
-          AI answers can be wrong. Nothing is paid without your confirmation.
+          {i18n._(
+            'AI answers can be wrong. Nothing is paid without your confirmation.'
+          )}
         </p>
       </div>
     </>
@@ -700,6 +751,8 @@ function InlineSignIn({
 }: {
   gate: (text: string) => ReactElement
 }): ReactElement {
+  useLingui()
+
   const { draft, setDraft, isSendPending, setSendPending } = useChatPanel()
   const inputRef = useRef<HTMLTextAreaElement>(null)
   return (
@@ -711,7 +764,7 @@ function InlineSignIn({
         inputRef={inputRef}
         isLarge
         leading={<AssistantMark />}
-        placeholder={ASSISTANT_PLACEHOLDER}
+        placeholder={i18n._(ASSISTANT_PLACEHOLDER)}
       >
         {isSendPending &&
           gate('Sign a message with your wallet to send. It costs no gas.')}
@@ -721,6 +774,8 @@ function InlineSignIn({
 }
 
 export default function Chat(): ReactElement | null {
+  useLingui()
+
   const router = useRouter()
   const { isConnected } = useAccount()
   const { switchChain, isPending: isSwitching } = useSwitchChain()
@@ -879,7 +934,7 @@ export default function Chat(): ReactElement | null {
         size={isSmall ? 'small' : undefined}
         onClick={openWalletMenu}
       >
-        Connect wallet
+        {i18n._('Connect wallet')}
       </Button>
     ) : isOnRequiredChain ? (
       <Button
@@ -889,7 +944,9 @@ export default function Chat(): ReactElement | null {
         disabled={!canSign || status === 'signingIn'}
         onClick={signIn}
       >
-        {status === 'signingIn' ? 'Waiting for signature…' : 'Sign in'}
+        {status === 'signingIn'
+          ? i18n._('Waiting for signature…')
+          : i18n._('Sign in')}
       </Button>
     ) : (
       <Button
@@ -899,7 +956,7 @@ export default function Chat(): ReactElement | null {
         disabled={isSwitching}
         onClick={() => switchChain({ chainId: requiredChainId })}
       >
-        Switch network
+        {i18n._('Switch network')}
       </Button>
     )
   const signInAction = signInButton(isInline)
@@ -922,8 +979,9 @@ export default function Chat(): ReactElement | null {
         {header()}
         <div className={styles.signIn} data-autofocus-within>
           <p>
-            Sign a message with your wallet to use the assistant. It costs no
-            gas and authorizes no transaction.
+            {i18n._(
+              'Sign a message with your wallet to use the assistant. It costs no gas and authorizes no transaction.'
+            )}
           </p>
           {error && <Alert state="error" text={error} />}
           {signInAction}
@@ -947,7 +1005,7 @@ export default function Chat(): ReactElement | null {
               isExpanded ? styles.expanded : ''
             ].join(' ')
       }
-      aria-label="AgrospAI Assistant"
+      aria-label={i18n._('AgrospAI Assistant')}
       aria-hidden={!isInline && !isOpen}
       onKeyDown={handleKeyDown}
     >
@@ -970,7 +1028,7 @@ export default function Chat(): ReactElement | null {
             onSessionLost={markSignedOut}
             onSignOut={markSignedOut}
             signInGate={
-              <ComposerGate text={SIGN_IN_FOR_MORE}>
+              <ComposerGate text={i18n._(SIGN_IN_FOR_MORE)}>
                 {signInButton(true)}
               </ComposerGate>
             }

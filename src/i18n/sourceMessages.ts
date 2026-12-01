@@ -30,7 +30,6 @@ export const sourceMessages = [
   /* i18n */ { id: 'Add optional group (Any of)' },
   /* i18n */ { id: 'AgroPortal API error: {value0}' },
   /* i18n */ { id: 'Algorithm serviceId not found.' },
-  /* i18n */ { id: 'Algorithms for satellite images' },
   /* i18n */ {
     id: 'All requested credential types are necessary for verification'
   },
@@ -179,20 +178,12 @@ export const sourceMessages = [
     id: 'Failed to start compute job, check console for more details.'
   },
   /* i18n */ {
-    id: 'Find a free dataset I can download, and prepare the download for me.'
-  },
-  /* i18n */ { id: 'Find datasets about soil or crops' },
-  /* i18n */ {
     id: 'Fixed rate exchange is not registered for this datatoken.'
   },
   /* i18n */ { id: 'Forbidden' },
   /* i18n */ { id: 'Forever' },
-  /* i18n */ { id: 'Free datasets I can download' },
   /* i18n */ { id: 'GPU' },
   /* i18n */ { id: 'Gateway timeout' },
-  /* i18n */ {
-    id: 'Help me run a Compute-to-Data job: suggest a dataset and a compatible algorithm, then prepare the job.'
-  },
   /* i18n */ {
     id: 'I could not finish this in the steps I am allowed. Ask again naming the dataset or the algorithm to use.'
   },

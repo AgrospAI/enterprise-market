@@ -1,3 +1,4 @@
+import { i18n } from '../../i18n/index'
 import { Trans, useLingui } from '@lingui/react'
 import { ReactElement } from 'react'
 import { useRouter } from 'next/router'
@@ -22,7 +23,10 @@ export default function Footer(): ReactElement {
     return (
       <footer className={`${styles.footer} ${styles.oneLine}`}>
         <div className={styles.container}>
-          <span>{copyright} · Powered by Ocean Enterprise</span>
+          <span>
+            {copyright}
+            {i18n._(' · Powered by Ocean Enterprise')}
+          </span>
           <Links isInline />
         </div>
       </footer>

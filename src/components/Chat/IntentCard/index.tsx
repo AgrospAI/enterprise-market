@@ -1,3 +1,6 @@
+import { translate } from '../../../i18n/translate'
+import { Trans, useLingui } from '@lingui/react'
+import { i18n } from '../../../i18n/index'
 import {
   ReactElement,
   ReactNode,
@@ -65,22 +68,23 @@ function isRejected(error: unknown): boolean {
   )
 }
 
-// Errors of the compute node that are not the user's to fix.
-const NODE_ERRORS: [RegExp, string][] = [
-  [
-    /insufficient gas funds/i,
-    'The compute node has no gas to start paid jobs right now. Nothing was charged for the job: your deposit stays in your escrow. Try again later, or tell the market operator.'
-  ]
-]
-
 function errorText(error: unknown): string {
-  if (isRejected(error)) return 'You cancelled it in your wallet.'
+  // Errors of the compute node that are not the user's to fix.
+  const NODE_ERRORS: [RegExp, string][] = [
+    [
+      /insufficient gas funds/i,
+      i18n._(
+        'The compute node has no gas to start paid jobs right now. Nothing was charged for the job: your deposit stays in your escrow. Try again later, or tell the market operator.'
+      )
+    ]
+  ]
+  if (isRejected(error)) return i18n._('You cancelled it in your wallet.')
   const message = (error as Error)?.message ?? ''
   const known = NODE_ERRORS.find(([pattern]) => pattern.test(message))
   if (known) return known[1]
   return message.length > 0 && message.length < 200
     ? message
-    : 'It could not be completed. Please try again.'
+    : i18n._('It could not be completed. Please try again.')
 }
 
 function assetsOf(plan: Plan): VerifiedAsset[] {
@@ -107,8 +111,8 @@ function amountOf(wei: bigint, payment: Payment): string {
 }
 
 function priceLabel({ accessDetails, order }: VerifiedAsset): string {
-  if (accessDetails.type !== 'fixed') return 'Free'
-  if (accessDetails.validOrderTx) return 'Already bought'
+  if (accessDetails.type !== 'fixed') return i18n._('Free')
+  if (accessDetails.validOrderTx) return i18n._('Already bought')
   const { decimals, symbol } = accessDetails.baseToken
   return `${formatTokenAmount(order?.costWei ?? BigInt(0), decimals)} ${symbol}`
 }
@@ -117,14 +121,22 @@ function stepText(step: ComputeStep): string {
   switch (step.step) {
     case 'order':
       return step.amount
-        ? `Confirm the purchase of ${step.asset} (${step.amount}) in your wallet: approve, then buy…`
-        : `Confirm the free order of ${step.asset} in your wallet (you pay gas)…`
+        ? i18n._(
+            'Confirm the purchase of {value0} ({value1}) in your wallet: approve, then buy…',
+            { value0: step.asset, value1: step.amount }
+          )
+        : i18n._(
+            'Confirm the free order of {value0} in your wallet (you pay gas)…',
+            { value0: step.asset }
+          )
     case 'deposit':
-      return 'Confirm the escrow deposit in your wallet: approve, then deposit…'
+      return i18n._(
+        'Confirm the escrow deposit in your wallet: approve, then deposit…'
+      )
     case 'authorize':
-      return 'Confirm the escrow authorization in your wallet…'
+      return i18n._('Confirm the escrow authorization in your wallet…')
     default:
-      return 'Sign the job in your wallet…'
+      return i18n._('Sign the job in your wallet…')
   }
 }
 
@@ -138,6 +150,8 @@ function AssetRow({
   /** Its parameters, if it declares any. */
   children?: ReactNode
 }): ReactElement {
+  useLingui()
+
   return (
     <div className={styles.row}>
       <span className={styles.label}>{label}</span>
@@ -192,39 +206,40 @@ function PaymentRows({
   plan: Plan
   payment: Payment
 }): ReactElement {
+  useLingui()
+
   const { escrow } = payment
   return (
     <>
       {escrow && (
         <div className={styles.row}>
-          <span className={styles.label}>Escrow</span>
+          <span className={styles.label}>{i18n._('Escrow')}</span>
           <span>
             {escrow.depositWei > BigInt(0)
-              ? `The job costs ${amountOf(
-                  escrow.jobCostWei,
-                  payment
-                )}: you deposit ${amountOf(escrow.depositWei, payment)}${
-                  escrow.availableWei > BigInt(0)
-                    ? ` and use ${amountOf(
-                        escrow.availableWei,
-                        payment
-                      )} you already have in escrow`
-                    : ''
-                }`
-              : `The job costs ${amountOf(
-                  escrow.jobCostWei,
-                  payment
-                )}, paid from your escrow funds`}
-            . The node takes what the job uses; the rest stays in your escrow
-            and can be withdrawn in your profile.
+              ? i18n._('The job costs {value0}: you deposit {value1}{value2}', {
+                  value0: amountOf(escrow.jobCostWei, payment),
+                  value1: amountOf(escrow.depositWei, payment),
+                  value2:
+                    escrow.availableWei > BigInt(0)
+                      ? i18n._(' and use {amount} you already have in escrow', {
+                          amount: amountOf(escrow.availableWei, payment)
+                        })
+                      : ''
+                })
+              : i18n._('The job costs {value0}, paid from your escrow funds', {
+                  value0: amountOf(escrow.jobCostWei, payment)
+                })}
+            {i18n._(
+              '. The node takes what the job uses; the rest stays in your escrow and can be withdrawn in your profile.'
+            )}
           </span>
         </div>
       )}
       <div className={styles.row}>
-        <span className={styles.label}>Total</span>
+        <span className={styles.label}>{i18n._('Total')}</span>
         <strong>
           {amountOf(payment.totalWei, payment)}
-          {plan.kind === 'compute' && escrow ? ' now' : ''}
+          {plan.kind === 'compute' && escrow ? i18n._(' now') : ''}
         </strong>
       </div>
     </>
@@ -255,6 +270,8 @@ export default function IntentCard({
   /** False while the assistant is answering: a new question would be dropped. */
   canAsk?: boolean
 }): ReactElement {
+  useLingui()
+
   const { address, chainId } = useAccount()
   const { switchChain, isPending: isSwitching } = useSwitchChain()
   const signer = useEthersSigner()
@@ -286,13 +303,13 @@ export default function IntentCard({
 
   const isPaid = isPaidIntent(intent)
   const title =
-    intent.kind === 'compute'
+    intent.kind === i18n._('compute')
       ? isPaid
-        ? 'Compute-to-Data job'
-        : 'Free Compute-to-Data job'
+        ? i18n._('Compute-to-Data job')
+        : i18n._('Free Compute-to-Data job')
       : isPaid
-      ? 'Dataset purchase'
-      : 'Free dataset download'
+      ? i18n._('Dataset purchase')
+      : i18n._('Free dataset download')
   const isOwnWallet =
     address?.toLowerCase() === intent.consumerAddress.toLowerCase()
   const isRightChain = chainId === intent.chainId
@@ -440,7 +457,11 @@ export default function IntentCard({
           throw new Error(`Check the credentials of ${asset.name}`)
         return sessionId
       }
-      setProgress(`Sign the access check for ${asset.name} in your wallet…`)
+      setProgress(
+        i18n._('Sign the access check for {value0} in your wallet…', {
+          value0: asset.name
+        })
+      )
       return openPolicySession(asset.asset, asset.service.id, address, signer)
     },
     [address, lookupVerifierSessionId, signer]
@@ -521,11 +542,16 @@ export default function IntentCard({
         await runDownload(planToRun, signer, address, sessionId, () =>
           setProgress(
             planToRun.payment
-              ? `Confirm the purchase (${amountOf(
-                  planToRun.payment.totalWei,
-                  planToRun.payment
-                )}) in your wallet: approve, then buy…`
-              : 'Confirm the free order in your wallet (you pay gas)…'
+              ? i18n._(
+                  'Confirm the purchase ({value0}) in your wallet: approve, then buy…',
+                  {
+                    value0: amountOf(
+                      planToRun.payment.totalWei,
+                      planToRun.payment
+                    )
+                  }
+                )
+              : i18n._('Confirm the free order in your wallet (you pay gas)…')
           )
         )
       }
@@ -546,7 +572,7 @@ export default function IntentCard({
           {refsOf(intent)
             .map((ref) => ref.name ?? ref.did)
             .join(' + ')}
-          . Prepared earlier: ask again to run it.
+          {i18n._('. Prepared earlier: ask again to run it.')}
         </p>
       </section>
     )
@@ -556,21 +582,15 @@ export default function IntentCard({
     ? assetsOf(plan).filter((a) => a.needsSession && !a.requiresSsi).length + 1
     : 0
   const payment = plan?.payment
-  const plural = (n: number, word: string) =>
-    `${n} ${word}${n === 1 ? '' : 's'}`
   const consent = payment
     ? payment.totalWei > BigInt(0)
-      ? `I agree to pay ${amountOf(payment.totalWei, payment)}`
-      : `I agree that ${amountOf(
-          payment.escrow?.jobCostWei ?? BigInt(0),
-          payment
-        )} of my escrow funds pay for the job`
+      ? i18n._('I agree to pay {value0}', {
+          value0: amountOf(payment.totalWei, payment)
+        })
+      : i18n._('I agree that {value0} of my escrow funds pay for the job', {
+          value0: amountOf(payment.escrow?.jobCostWei ?? BigInt(0), payment)
+        })
     : undefined
-  const pay =
-    payment && payment.totalWei > BigInt(0)
-      ? `Pay ${amountOf(payment.totalWei, payment)} and `
-      : ''
-
   return (
     <section className={styles.card} aria-label={title}>
       <h3 className={styles.title}>{title}</h3>
@@ -578,7 +598,9 @@ export default function IntentCard({
       {!isOwnWallet ? (
         <Alert
           state="error"
-          text="This was prepared for another wallet. Ask again with the connected one."
+          text={i18n._(
+            'This was prepared for another wallet. Ask again with the connected one.'
+          )}
         />
       ) : !isRightChain ? (
         <Button
@@ -588,52 +610,67 @@ export default function IntentCard({
           disabled={isSwitching}
           onClick={() => switchChain({ chainId: intent.chainId })}
         >
-          Switch network
+          {i18n._('Switch network')}
         </Button>
       ) : phase === 'checking' ? (
         <div className={styles.status}>
           <Loader />
-          <span>Checking it with the market…</span>
+          <span>{i18n._('Checking it with the market…')}</span>
         </div>
       ) : phase === 'blocked' ? (
         <Alert
           state="error"
-          text={`It cannot run from the chat: ${problems.join('; ')}.`}
+          text={i18n._('It cannot run from the chat: {value0}.', {
+            value0: problems.join('; ')
+          })}
         />
       ) : (
         plan && (
           <>
             {plan.kind === 'compute' ? (
               <>
-                <AssetRow label="Dataset" asset={plan.dataset}>
+                <AssetRow label={i18n._('Dataset')} asset={plan.dataset}>
                   {parameterForm('dataset', plan.dataset)}
                 </AssetRow>
-                <AssetRow label="Algorithm" asset={plan.algorithm}>
+                <AssetRow label={i18n._('Algorithm')} asset={plan.algorithm}>
                   {parameterForm('algorithm', plan.algorithm)}
                 </AssetRow>
                 <div className={styles.row}>
-                  <span className={styles.label}>Runs</span>
+                  <span className={styles.label}>{i18n._('Runs')}</span>
                   <span>
                     {plan.mode === 'paid'
-                      ? `In the paid environment with ${plan.resources.cpu} CPU, ${plan.resources.ram} GB RAM and ${plan.resources.disk} GB disk`
-                      : 'In the free environment'}
-                    , for up to {Math.round(plan.maxJobDurationSeconds / 60)}{' '}
-                    minutes
+                      ? i18n._(
+                          'In the paid environment with {cpu} CPU, {ram} GB RAM and {disk} GB disk, for up to {minutes} minutes',
+                          {
+                            cpu: plan.resources.cpu,
+                            ram: plan.resources.ram,
+                            disk: plan.resources.disk,
+                            minutes: Math.round(plan.maxJobDurationSeconds / 60)
+                          }
+                        )
+                      : i18n._(
+                          'In the free environment, for up to {minutes} minutes',
+                          {
+                            minutes: Math.round(plan.maxJobDurationSeconds / 60)
+                          }
+                        )}
                   </span>
                 </div>
               </>
             ) : (
               <>
-                <AssetRow label="Dataset" asset={plan.asset}>
+                <AssetRow label={i18n._('Dataset')} asset={plan.asset}>
                   {parameterForm('asset', plan.asset)}
                 </AssetRow>
                 {!payment && (
                   <div className={styles.row}>
-                    <span className={styles.label}>Order</span>
+                    <span className={styles.label}>{i18n._('Order')}</span>
                     <span>
                       {plan.asset.accessDetails.validOrderTx
-                        ? 'Already ordered: no transaction'
-                        : 'A free order on the network: you pay a little gas'}
+                        ? i18n._('Already ordered: no transaction')
+                        : i18n._(
+                            'A free order on the network: you pay a little gas'
+                          )}
                     </span>
                   </div>
                 )}
@@ -644,7 +681,11 @@ export default function IntentCard({
 
             {pendingCredentials.length > 0 && phase === 'ready' && (
               <div className={styles.credentials}>
-                <p>These assets ask for credentials from your SSI wallet:</p>
+                <p>
+                  {i18n._(
+                    'These assets ask for credentials from your SSI wallet:'
+                  )}
+                </p>
                 {pendingCredentials.map((asset) => (
                   <CredentialDialogProvider key={asset.asset.id}>
                     <AssetActionCheckCredentials
@@ -666,10 +707,12 @@ export default function IntentCard({
                     onChange={(event) => setAcceptsTerms(event.target.checked)}
                   />
                   <span>
-                    I agree to the{' '}
-                    <Link href="/privacy/terms" target="_blank">
-                      Terms and Conditions
-                    </Link>
+                    <Trans
+                      id="I agree to the <0>Terms and Conditions</0>"
+                      components={{
+                        0: <Link href="/privacy/terms" target="_blank" />
+                      }}
+                    />
                   </span>
                 </label>
                 <label className={styles.consent}>
@@ -681,27 +724,35 @@ export default function IntentCard({
                     }
                   />
                   <span>
-                    I agree to the license terms under which{' '}
-                    {assetsOf(plan).map((asset, index) => {
-                      const license = getLicenseLink(asset.asset)
-                      return (
-                        <span key={asset.asset.id}>
-                          {index > 0 && ' and '}
-                          {license ? (
-                            <a
-                              href={license}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              {asset.name}
-                            </a>
-                          ) : (
-                            asset.name
-                          )}
-                        </span>
-                      )
-                    })}{' '}
-                    {assetsOf(plan).length > 1 ? 'were' : 'was'} made available
+                    <Trans
+                      id="I agree to the license terms under which <0/> {count, plural, one {was} other {were}} made available"
+                      values={{ count: assetsOf(plan).length }}
+                      components={{
+                        0: (
+                          <span>
+                            {assetsOf(plan).map((asset, index) => {
+                              const license = getLicenseLink(asset.asset)
+                              return (
+                                <span key={asset.asset.id}>
+                                  {index > 0 && i18n._(' and ')}
+                                  {license ? (
+                                    <a
+                                      href={license}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      {asset.name}
+                                    </a>
+                                  ) : (
+                                    asset.name
+                                  )}
+                                </span>
+                              )
+                            })}
+                          </span>
+                        )
+                      }}
+                    />
                   </span>
                 </label>
                 {consent && (
@@ -718,16 +769,18 @@ export default function IntentCard({
                 )}
                 <p className={styles.muted}>
                   {payment
-                    ? `Your wallet asks for up to ${plural(
-                        payment.transactions,
-                        'transaction'
-                      )} and ${plural(signatures, 'signature')}.`
+                    ? i18n._(
+                        'Your wallet asks for up to {transactions, plural, one {# transaction} other {# transactions}} and {signatures, plural, one {# signature} other {# signatures}}.',
+                        { transactions: payment.transactions, signatures }
+                      )
                     : plan.kind === 'compute'
-                    ? `Free: nothing is paid and no transaction is sent. You sign ${plural(
-                        signatures,
-                        'message'
-                      )} in your wallet.`
-                    : 'Nothing is paid to the publisher. You sign in your wallet to download.'}
+                    ? i18n._(
+                        'Free: nothing is paid and no transaction is sent. You sign {signatures, plural, one {# message} other {# messages}} in your wallet.',
+                        { signatures }
+                      )
+                    : i18n._(
+                        'Nothing is paid to the publisher. You sign in your wallet to download.'
+                      )}
                 </p>
                 <Button
                   type="button"
@@ -743,9 +796,17 @@ export default function IntentCard({
                   }
                   onClick={run}
                 >
-                  {plan.kind === 'compute'
-                    ? `${pay}${pay ? 'run' : 'Run'} the job`
-                    : `${pay}${pay ? 'download' : 'Download'}`}
+                  {payment && payment.totalWei > BigInt(0)
+                    ? plan.kind === 'compute'
+                      ? i18n._('Pay {amount} and run the job', {
+                          amount: amountOf(payment.totalWei, payment)
+                        })
+                      : i18n._('Pay {amount} and download', {
+                          amount: amountOf(payment.totalWei, payment)
+                        })
+                    : plan.kind === 'compute'
+                    ? i18n._('Run the job')
+                    : i18n._('Download')}
                 </Button>
               </>
             )}
@@ -753,18 +814,19 @@ export default function IntentCard({
             {phase === 'running' && (
               <div className={styles.status}>
                 <Loader />
-                <span>{progress ?? 'Working…'}</span>
+                <span>{progress ?? i18n._('Working…')}</span>
               </div>
             )}
 
             {phase === 'failed' && (
               <>
-                <Alert state="error" text={error} />
+                <Alert state="error" text={translate(error)} />
                 {payment && (
                   <p className={styles.muted}>
-                    What was already bought stays yours: trying again checks it
-                    and does not buy it twice. Escrow funds can be withdrawn in{' '}
-                    <Link href="/profile">your profile</Link>.
+                    <Trans
+                      id="What was already bought stays yours: trying again checks it and does not buy it twice. Escrow funds can be withdrawn in <0>your profile</0>."
+                      components={{ 0: <Link href="/profile" /> }}
+                    />
                   </p>
                 )}
                 <Button
@@ -773,7 +835,7 @@ export default function IntentCard({
                   size="small"
                   onClick={payment ? () => setChecks((n) => n + 1) : run}
                 >
-                  Try again
+                  {i18n._('Try again')}
                 </Button>
               </>
             )}
@@ -782,12 +844,14 @@ export default function IntentCard({
               <div className={styles.result}>
                 <p>
                   {resultsReady
-                    ? 'The job is done and its results are ready.'
-                    : `Job started. ${
-                        job.statusText
-                          ? `Status: ${job.statusText.trim()}.`
-                          : 'Waiting for its status…'
-                      }`}
+                    ? i18n._('The job is done and its results are ready.')
+                    : i18n._('Job started. {value0}', {
+                        value0: job.statusText
+                          ? i18n._('Status: {status}.', {
+                              status: job.statusText.trim()
+                            })
+                          : i18n._('Waiting for its status…')
+                      })}
                 </p>
                 {resultsReady && (
                   <>
@@ -800,7 +864,7 @@ export default function IntentCard({
                           disabled={!signer || !canAsk || isReadingResults}
                           onClick={askAboutResults}
                         >
-                          Ask about the results
+                          {i18n._('Ask about the results')}
                         </Button>
                       )}
                       {(!results || results.reports.length > 0) && (
@@ -811,7 +875,7 @@ export default function IntentCard({
                           disabled={!signer || isReadingResults}
                           onClick={openReport}
                         >
-                          Open the report
+                          {i18n._('Open the report')}
                         </Button>
                       )}
                     </div>
@@ -819,19 +883,24 @@ export default function IntentCard({
                       <div className={styles.status}>
                         <Loader />
                         <span>
-                          Sign in your wallet to read the results, then wait
-                          while they download…
+                          {i18n._(
+                            'Sign in your wallet to read the results, then wait while they download…'
+                          )}
                         </span>
                       </div>
                     ) : resultsError ? (
                       <Alert
                         state="error"
-                        text={`The results could not be read: ${resultsError}`}
+                        text={i18n._(
+                          'The results could not be read: {value0}',
+                          { value0: resultsError }
+                        )}
                       />
                     ) : !results ? (
                       <p className={styles.muted}>
-                        You sign once in your wallet to read them. The assistant
-                        can then explain them, and HTML reports open from here.
+                        {i18n._(
+                          'You sign once in your wallet to read them. The assistant can then explain them, and HTML reports open from here.'
+                        )}
                       </p>
                     ) : results.reports.length > 1 ? (
                       <ul className={styles.reports}>
@@ -842,7 +911,7 @@ export default function IntentCard({
                               target="_blank"
                               rel="noopener noreferrer"
                             >
-                              Open {report.name}
+                              {i18n._('Open {name}', { name: report.name })}
                             </a>
                           </li>
                         ))}
@@ -851,22 +920,23 @@ export default function IntentCard({
                       wantsReports &&
                       results.reports.length === 0 && (
                         <p className={styles.muted}>
-                          The results have no HTML report. Download them from
-                          your compute jobs.
+                          {i18n._(
+                            'The results have no HTML report. Download them from your compute jobs.'
+                          )}
                         </p>
                       )
                     )}
                   </>
                 )}
                 <Link href="/profile?defaultTab=computeJobs">
-                  See it and its results in your compute jobs
+                  {i18n._('See it and its results in your compute jobs')}
                 </Link>
               </div>
             )}
 
             {phase === 'done' && plan.kind === 'download' && (
               <p className={styles.result}>
-                The download has started in your browser.
+                {i18n._('The download has started in your browser.')}
               </p>
             )}
           </>

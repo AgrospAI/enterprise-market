@@ -2,6 +2,21 @@ msgid ""
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/components/Profile/History/ComputeJobs/Results.tsx
+msgid "ALGORITHM LOGS"
+msgstr "ALGORITHMUS-PROTOKOLLE"
+
+#. js-lingui-explicit-id
+#: src/components/Profile/History/ComputeJobs/Results.tsx
+msgid "CONFIGURATION LOGS"
+msgstr "KONFIGURATIONSPROTOKOLLE"
+
+#. js-lingui-explicit-id
+#: src/components/Profile/History/ComputeJobs/Results.tsx
+msgid "PUBLISH LOGS"
+msgstr "PROTOKOLLE VERÖFFENTLICHEN"
+
+#. js-lingui-explicit-id
 #: src/components/Privacy/PrivacyHeader.tsx
 #: src/i18n/contentMessages.ts
 #: src/pages/[slug].tsx
@@ -61,6 +76,7 @@ msgstr "Benutzerkonto erstellen"
 
 #. js-lingui-explicit-id
 #: src/components/Auth/constants.ts
+#: src/components/Chat/index.tsx
 #: src/pages/auth/login/index.tsx
 msgid "Sign in"
 msgstr "anmelden"
@@ -247,6 +263,7 @@ msgstr "Airbus Defence and Space"
 #. js-lingui-explicit-id
 #: src/components/@shared/AssetType/index.tsx
 #: src/components/Asset/AssetActions/CheckCredentials/checkCredentialsAlgo.tsx
+#: src/components/Chat/IntentCard/index.tsx
 #: src/components/ComputeWizard/UserParametersStep/index.tsx
 #: src/components/Home/Sections/Products.tsx
 #: src/components/Profile/History/ComputeJobs/index.tsx
@@ -762,6 +779,7 @@ msgstr "Datensouveränität, jede Cloud"
 #. js-lingui-explicit-id
 #: src/components/@shared/AssetType/index.tsx
 #: src/components/Asset/AssetActions/CheckCredentials/checkCredentialsAlgo.tsx
+#: src/components/Chat/IntentCard/index.tsx
 #: src/components/ComputeWizard/UserParametersStep/index.tsx
 #: src/components/Home/Features/scenes/AgentScene.tsx
 #: src/i18n/contentMessages.ts
@@ -907,6 +925,7 @@ msgstr "Dokumentation"
 #: src/components/Asset/AssetActions/ButtonBuy/index.tsx
 #: src/components/Asset/AssetContent/ServiceCard.tsx
 #: src/components/Bookmarks/BookmarksTable/ExpandedServices.tsx
+#: src/components/Chat/IntentCard/index.tsx
 #: src/components/Profile/History/Downloads.tsx
 #: src/components/Profile/History/ExpandedServices.tsx
 #: src/components/Publish/Services/index.tsx
@@ -1076,6 +1095,7 @@ msgstr "Formatieren"
 #: src/components/@shared/FormInput/InputElement/EnvironmentSelection/index.tsx
 #: src/components/@shared/Price/PriceUnit.tsx
 #: src/components/Asset/AssetActions/index.tsx
+#: src/components/Chat/IntentCard/index.tsx
 #: src/components/ComputeWizard/ConfigureEnvironment/index.tsx
 #: src/components/ComputeWizard/Review/index.tsx
 #: src/components/Profile/History/Downloads.tsx
@@ -4587,11 +4607,6 @@ msgstr "Algorithmus-Service-ID nicht gefunden."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
-msgid "Algorithms for satellite images"
-msgstr "Algorithmen für Satellitenbilder"
-
-#. js-lingui-explicit-id
-#: src/i18n/sourceMessages.ts
 msgid "All requested credential types are necessary for verification"
 msgstr "Für die Verifizierung sind alle angeforderten Zugangsdatentypen erforderlich"
 
@@ -5077,16 +5092,6 @@ msgstr "Der Rechenjob konnte nicht gestartet werden. Weitere Details finden Sie 
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
-msgid "Find a free dataset I can download, and prepare the download for me."
-msgstr "Finde einen kostenlosen Datensatz, den ich herunterladen kann, und bereite den Download für mich vor."
-
-#. js-lingui-explicit-id
-#: src/i18n/sourceMessages.ts
-msgid "Find datasets about soil or crops"
-msgstr "Finde Datensätze zu Böden oder Kulturen"
-
-#. js-lingui-explicit-id
-#: src/i18n/sourceMessages.ts
 msgid "Fixed rate exchange is not registered for this datatoken."
 msgstr "Für diesen Datentoken ist kein Festkurstausch registriert."
 
@@ -5106,18 +5111,8 @@ msgstr "Für immer"
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
-msgid "Free datasets I can download"
-msgstr "Kostenlose Datensätze, die ich herunterladen kann"
-
-#. js-lingui-explicit-id
-#: src/i18n/sourceMessages.ts
 msgid "Gateway timeout"
 msgstr "Gateway-Timeout"
-
-#. js-lingui-explicit-id
-#: src/i18n/sourceMessages.ts
-msgid "Help me run a Compute-to-Data job: suggest a dataset and a compatible algorithm, then prepare the job."
-msgstr "Hilf mir, einen Compute-to-Data-Job auszuführen: Schlag einen Datensatz und einen kompatiblen Algorithmus vor und bereite dann den Job vor."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
@@ -6913,25 +6908,11 @@ msgstr "Job erneut ausführen"
 #: src/components/AccessRequests/RequestButton.tsx
 #: src/components/App/index.tsx
 #: src/components/Asset/AssetActions/VpSelector/index.tsx
+#: src/components/Chat/index.tsx
 #: src/components/Profile/Header/EscrowWithdrawModal.tsx
 #: src/components/Profile/History/ComputeJobs/Details.tsx
 msgid "Close"
 msgstr "Schließen"
-
-#. js-lingui-explicit-id
-#: src/components/Profile/History/ComputeJobs/Results.tsx
-msgid "ALGORITHM LOGS"
-msgstr "ALGORITHMUS-PROTOKOLLE"
-
-#. js-lingui-explicit-id
-#: src/components/Profile/History/ComputeJobs/Results.tsx
-msgid "CONFIGURATION LOGS"
-msgstr "KONFIGURATIONSPROTOKOLLE"
-
-#. js-lingui-explicit-id
-#: src/components/Profile/History/ComputeJobs/Results.tsx
-msgid "PUBLISH LOGS"
-msgstr "PROTOKOLLE VERÖFFENTLICHEN"
 
 #. js-lingui-explicit-id
 #: src/components/Profile/History/ComputeJobs/Results.tsx
@@ -7107,6 +7088,55 @@ msgid "Always on"
 msgstr "Immer an"
 
 #. js-lingui-explicit-id
+#: src/components/Home/index.tsx
+msgid "Connect your wallet to send. Your message stays here."
+msgstr "Verbinden Sie Ihre Wallet zum Senden. Ihre Nachricht bleibt hier erhalten."
+
+#. js-lingui-explicit-id
+#: src/components/Auth/constants.ts
+#: src/components/Chat/index.tsx
+#: src/components/Home/index.tsx
+msgid "Connect wallet"
+msgstr "Wallet verbinden"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/AssistantButton.tsx
+#: src/components/Home/index.tsx
+msgid "AI Assistant"
+msgstr "KI-Assistent"
+
+#. js-lingui-explicit-id
+#: src/components/Home/index.tsx
+msgid "Ask in your own words. The assistant finds datasets and algorithms for you, and prepares downloads and Compute-to-Data jobs for you to confirm."
+msgstr "Fragen Sie mit Ihren eigenen Worten. Der Assistent findet Datensätze und Algorithmen und bereitet Downloads und Compute-to-Data-Aufträge vor, die Sie bestätigen können."
+
+#. js-lingui-explicit-id
+#: src/components/Home/index.tsx
+msgid "Try asking"
+msgstr "Fragen Sie zum Beispiel"
+
+#. js-lingui-explicit-id
+#: src/components/Home/index.tsx
+msgid "Without the assistant"
+msgstr "Ohne den Assistenten"
+
+#. js-lingui-explicit-id
+#: src/components/Home/index.tsx
+msgid "Browse the catalogue"
+msgstr "Katalog durchsuchen"
+
+#. js-lingui-explicit-id
+#: src/components/Home/index.tsx
+msgid "Publish an asset"
+msgstr "Asset veröffentlichen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+#: src/components/Home/index.tsx
+msgid "AI answers can be wrong. Nothing is paid without your confirmation."
+msgstr "KI-Antworten können falsch sein. Ohne Ihre Bestätigung wird nichts bezahlt."
+
+#. js-lingui-explicit-id
 #: src/components/Home/Sections/Products.tsx
 msgid "</>"
 msgstr "</>"
@@ -7142,6 +7172,7 @@ msgid "Org C"
 msgstr "Org. C"
 
 #. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
 #: src/components/Home/Features/scenes/AgentScene.tsx
 msgid "compute"
 msgstr "berechnen"
@@ -7568,6 +7599,11 @@ msgstr "Sie müssen zuerst Ihr EVM-Wallet verbinden"
 
 #. js-lingui-explicit-id
 #: src/components/Footer/Footer.tsx
+msgid " · Powered by Ocean Enterprise"
+msgstr " · Unterstützt durch Ocean Enterprise"
+
+#. js-lingui-explicit-id
+#: src/components/Footer/Footer.tsx
 msgid "Developed by Universitat de Lleida and powered by Ocean Enterprise. Learn more about the project!"
 msgstr "Entwickelt von der Universitat de Lleida und unterstützt von Ocean Enterprise. Erfahren Sie mehr über das Projekt!"
 
@@ -7842,6 +7878,7 @@ msgid "Approve and deposit funds in escrow if necessary"
 msgstr "Genehmigen Sie Geld und hinterlegen Sie es bei Bedarf auf einem Treuhandkonto"
 
 #. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
 #: src/components/ComputeWizard/progress.ts
 msgid "Escrow"
 msgstr "Treuhandkonto"
@@ -8019,6 +8056,7 @@ msgid "Open {label} asset"
 msgstr "Öffnen Sie das {label}-Asset"
 
 #. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
 #: src/components/ComputeWizard/Review/index.tsx
 msgid "Done"
 msgstr "Fertig"
@@ -8557,6 +8595,715 @@ msgid "Sufficient escrow balance available for this job."
 msgstr "Für diesen Auftrag steht ausreichend Treuhandguthaben zur Verfügung."
 
 #. js-lingui-explicit-id
+#: src/components/Chat/AssistantButton.tsx
+msgid "Open the AgrospAI Assistant ({value0})"
+msgstr "AgrospAI-Assistenten öffnen ({value0})"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/AssistantButton.tsx
+msgid "<0>New:</0> find, buy and download data, or run Compute-to-Data jobs, by chat."
+msgstr "<0>Neu:</0> Daten per Chat suchen, kaufen und herunterladen oder Compute-to-Data-Aufträge ausführen."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/AssistantButton.tsx
+msgid "Dismiss"
+msgstr "Schließen"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/RequestDialog.tsx
+#: src/components/Chat/Composer.tsx
+msgid "Message"
+msgstr "Nachricht"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/Composer.tsx
+msgid "Search, download or run a job…"
+msgstr "Suchen, herunterladen oder einen Auftrag ausführen…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/Composer.tsx
+msgid "Stop"
+msgstr "Stoppen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/Composer.tsx
+msgid "Send"
+msgstr "Senden"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Searched the catalogue"
+msgstr "Katalog durchsucht"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Read the details of an asset"
+msgstr "Details eines Assets gelesen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Checked compatible algorithms"
+msgstr "Kompatible Algorithmen geprüft"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Checked compatible datasets"
+msgstr "Kompatible Datensätze geprüft"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Listed the compute environments"
+msgstr "Rechenumgebungen aufgelistet"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Prepared a job"
+msgstr "Auftrag vorbereitet"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Prepared a download"
+msgstr "Download vorbereitet"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Checked the market"
+msgstr "Marktplatz geprüft"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Checked the market ({value0})"
+msgstr "Marktplatz geprüft ({value0})"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Consulted the market"
+msgstr "Marktplatz abgefragt"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Results of {algorithm} on {dataset}"
+msgstr "Ergebnisse von {algorithm} mit {dataset}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Log of {algorithm} on {dataset}"
+msgstr "Protokoll von {algorithm} mit {dataset}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Open {name}"
+msgstr "{name} öffnen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "AgrospAI "
+msgstr "AgrospAI "
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Assistant"
+msgstr "Assistent"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Make narrower"
+msgstr "Schmaler machen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Make wider"
+msgstr "Breiter machen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "an earlier visit"
+msgstr "einem früheren Besuch"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Conversation deleted."
+msgstr "Unterhaltung gelöscht."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Your last conversation is from {value0}. A new one starts here."
+msgstr "Ihre letzte Unterhaltung ist vom {value0}. Hier beginnt eine neue."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Undo"
+msgstr "Rückgängig"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Continue it"
+msgstr "Fortsetzen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Memory full: the assistant reads only the last {value0} messages. Start a new chat to begin fresh."
+msgstr "Speicher voll: Der Assistent liest nur die letzten {value0} Nachrichten. Beginnen Sie einen neuen Chat, um neu anzufangen."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Memory {value0}% used. Past 100%, the assistant stops reading the oldest messages."
+msgstr "Speicher zu {value0} % belegt. Über 100 % liest der Assistent die ältesten Nachrichten nicht mehr."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid " Last answer: {value0}{value1} tokens."
+msgstr " Letzte Antwort: {value0}{value1} Tokens."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid " of {tokens}"
+msgstr " von {tokens}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "More options"
+msgstr "Weitere Optionen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Sign out and delete conversation"
+msgstr "Abmelden und Unterhaltung löschen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "New chat"
+msgstr "Neuer Chat"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Start a new conversation"
+msgstr "Neue Unterhaltung beginnen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Find data by chat"
+msgstr "Daten per Chat finden"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Say what you are looking for, in your own words, and I search the catalogue. Sign in with your wallet to also download datasets or run Compute-to-Data jobs."
+msgstr "Sagen Sie mit Ihren eigenen Worten, wonach Sie suchen, und ich durchsuche den Katalog. Melden Sie sich mit Ihrer Wallet an, um auch Datensätze herunterzuladen oder Compute-to-Data-Aufträge auszuführen."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Find, buy and use data by chat"
+msgstr "Daten per Chat suchen, kaufen und nutzen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Search the catalogue, download datasets or run Compute-to-Data jobs: just say what you need. I prepare each action, and you check it and sign it in your wallet."
+msgstr "Durchsuchen Sie den Katalog, laden Sie Datensätze herunter oder führen Sie Compute-to-Data-Aufträge aus: Sagen Sie einfach, was Sie brauchen. Ich bereite jede Aktion vor, damit Sie sie prüfen und in Ihrer Wallet signieren können."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "What I can do"
+msgstr "Was ich tun kann"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Search the catalogue"
+msgstr "Katalog durchsuchen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Buy and download"
+msgstr "Kaufen und herunterladen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Run Compute-to-Data jobs"
+msgstr "Compute-to-Data-Aufträge ausführen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "The assistant no longer reads the messages above."
+msgstr "Der Assistent liest die obigen Nachrichten nicht mehr."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Searching the market…"
+msgstr "Marktplatz wird durchsucht…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Thinking…"
+msgstr "Denke nach…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Follow the answer"
+msgstr "Antwort verfolgen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Jump to latest"
+msgstr "Zur neuesten Nachricht springen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Waiting for signature…"
+msgstr "Warten auf die Signatur…"
+
+#. js-lingui-explicit-id
+#: src/components/Auth/constants.ts
+#: src/components/Chat/index.tsx
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Switch network"
+msgstr "Netzwerk wechseln"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Sign a message with your wallet to use the assistant. It costs no gas and authorizes no transaction."
+msgstr "Signieren Sie eine Nachricht mit Ihrer Wallet, um den Assistenten zu nutzen. Dies kostet kein Gas und autorisiert keine Transaktion."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "AgrospAI Assistant"
+msgstr "AgrospAI-Assistent"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Find a free dataset I can download, and prepare the download for me."
+msgstr "Finde einen kostenlosen Datensatz, den ich herunterladen kann, und bereite den Download für mich vor."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Help me run a Compute-to-Data job: suggest a dataset and a compatible algorithm, then prepare the job."
+msgstr "Hilf mir, einen Compute-to-Data-Job auszuführen: Schlag einen Datensatz und einen kompatiblen Algorithmus vor und bereite dann den Job vor."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "What is this asset and what does it cost?"
+msgstr "Was ist dieses Asset und was kostet es?"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "What is the asset {value0} and what does it cost?"
+msgstr "Was ist das Asset {value0} und was kostet es?"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Get this asset for me"
+msgstr "Beschaffe dieses Asset für mich"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Prepare what I need to use the asset {value0}: a download if it can be downloaded, otherwise a Compute-to-Data job with a compatible algorithm or dataset."
+msgstr "Bereite vor, was ich zur Nutzung des Assets {value0} brauche: einen Download, falls es heruntergeladen werden kann, andernfalls einen Compute-to-Data-Auftrag mit einem kompatiblen Algorithmus oder Datensatz."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "What can I run with this asset?"
+msgstr "Was kann ich mit diesem Asset ausführen?"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "What can I run with the asset {value0}? Show what it is compatible with."
+msgstr "Was kann ich mit dem Asset {value0} ausführen? Zeige, womit es kompatibel ist."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Find algorithms for satellite images"
+msgstr "Algorithmen für Satellitenbilder finden"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Download a free dataset"
+msgstr "Einen kostenlosen Datensatz herunterladen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Run an algorithm without downloading the data"
+msgstr "Einen Algorithmus ausführen, ohne die Daten herunterzuladen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Find datasets about soil or crops"
+msgstr "Finde Datensätze zu Böden oder Kulturen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Run an algorithm on a dataset"
+msgstr "Einen Algorithmus auf einem Datensatz ausführen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Free datasets I can download"
+msgstr "Kostenlose Datensätze, die ich herunterladen kann"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Which datasets can I download for free?"
+msgstr "Welche Datensätze kann ich kostenlos herunterladen?"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Algorithms for satellite images"
+msgstr "Algorithmen für Satellitenbilder"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "not set"
+msgstr "nicht festgelegt"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "yes"
+msgstr "ja"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "no"
+msgstr "nein"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "Required: give it a value."
+msgstr "Erforderlich: Geben Sie einen Wert ein."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "This value is not valid."
+msgstr "Dieser Wert ist ungültig."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "Choose…"
+msgstr "Auswählen…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "Not set"
+msgstr "Nicht festgelegt"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "Edit the parameters of {value0}"
+msgstr "Parameter von {value0} bearbeiten"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "Edit parameters"
+msgstr "Parameter bearbeiten"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "Edited"
+msgstr "Bearbeitet"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "Parameters of {name}"
+msgstr "Parameter von {name}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "Undo changes"
+msgstr "Änderungen rückgängig machen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "The compute node has no gas to start paid jobs right now. Nothing was charged for the job: your deposit stays in your escrow. Try again later, or tell the market operator."
+msgstr "Der Rechenknoten hat derzeit kein Gas, um kostenpflichtige Aufträge zu starten. Für den Auftrag wurde nichts berechnet: Ihre Einzahlung bleibt in Ihrem Treuhandkonto. Versuchen Sie es später erneut oder informieren Sie den Marktplatzbetreiber."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "You cancelled it in your wallet."
+msgstr "Sie haben den Vorgang in Ihrer Wallet abgebrochen."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "It could not be completed. Please try again."
+msgstr "Der Vorgang konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Already bought"
+msgstr "Bereits gekauft"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Confirm the purchase of {value0} ({value1}) in your wallet: approve, then buy…"
+msgstr "Bestätigen Sie den Kauf von {value0} ({value1}) in Ihrer Wallet: erst freigeben, dann kaufen…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Confirm the free order of {value0} in your wallet (you pay gas)…"
+msgstr "Bestätigen Sie die kostenlose Bestellung von {value0} in Ihrer Wallet (Sie zahlen Gas)…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Confirm the escrow deposit in your wallet: approve, then deposit…"
+msgstr "Bestätigen Sie die Treuhandeinzahlung in Ihrer Wallet: erst freigeben, dann einzahlen…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Confirm the escrow authorization in your wallet…"
+msgstr "Bestätigen Sie die Treuhandautorisierung in Ihrer Wallet…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Sign the job in your wallet…"
+msgstr "Signieren Sie den Auftrag in Ihrer Wallet…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "The job costs {value0}: you deposit {value1}{value2}"
+msgstr "Der Auftrag kostet {value0}: Sie zahlen {value1} ein{value2}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid " and use {amount} you already have in escrow"
+msgstr " und nutzen {amount}, die Sie bereits im Treuhandkonto haben"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "The job costs {value0}, paid from your escrow funds"
+msgstr "Der Auftrag kostet {value0}, bezahlt aus Ihrem Treuhandguthaben"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid ". The node takes what the job uses; the rest stays in your escrow and can be withdrawn in your profile."
+msgstr ". Der Knoten berechnet den Verbrauch des Auftrags; der Rest bleibt in Ihrem Treuhandkonto und kann in Ihrem Profil abgehoben werden."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Total"
+msgstr "Gesamt"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid " now"
+msgstr " jetzt"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Compute-to-Data job"
+msgstr "Compute-to-Data-Auftrag"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Free Compute-to-Data job"
+msgstr "Kostenloser Compute-to-Data-Auftrag"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Dataset purchase"
+msgstr "Datensatzkauf"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Free dataset download"
+msgstr "Kostenloser Datensatzdownload"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Sign the access check for {value0} in your wallet…"
+msgstr "Signieren Sie die Zugriffsprüfung für {value0} in Ihrer Wallet…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Confirm the purchase ({value0}) in your wallet: approve, then buy…"
+msgstr "Bestätigen Sie den Kauf ({value0}) in Ihrer Wallet: erst freigeben, dann kaufen…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Confirm the free order in your wallet (you pay gas)…"
+msgstr "Bestätigen Sie die kostenlose Bestellung in Ihrer Wallet (Sie zahlen Gas)…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid ". Prepared earlier: ask again to run it."
+msgstr ". Früher vorbereitet: Fragen Sie erneut, um den Vorgang auszuführen."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "I agree to pay {value0}"
+msgstr "Ich stimme zu, {value0} zu bezahlen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "I agree that {value0} of my escrow funds pay for the job"
+msgstr "Ich stimme zu, dass {value0} meines Treuhandguthabens den Auftrag bezahlen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "This was prepared for another wallet. Ask again with the connected one."
+msgstr "Dies wurde für eine andere Wallet vorbereitet. Fragen Sie mit der verbundenen Wallet erneut."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Checking it with the market…"
+msgstr "Wird mit dem Marktplatz abgeglichen…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "It cannot run from the chat: {value0}."
+msgstr "Ausführung im Chat nicht möglich: {value0}."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Runs"
+msgstr "Ausführung"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "In the paid environment with {cpu} CPU, {ram} GB RAM and {disk} GB disk, for up to {minutes} minutes"
+msgstr "In der kostenpflichtigen Umgebung mit {cpu} CPU, {ram} GB RAM und {disk} GB Speicherplatz für bis zu {minutes} Minuten"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "In the free environment, for up to {minutes} minutes"
+msgstr "In der kostenlosen Umgebung für bis zu {minutes} Minuten"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Order"
+msgstr "Bestellung"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Already ordered: no transaction"
+msgstr "Bereits bestellt: keine Transaktion"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "A free order on the network: you pay a little gas"
+msgstr "Eine kostenlose Bestellung im Netzwerk: Sie zahlen etwas Gas"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "These assets ask for credentials from your SSI wallet:"
+msgstr "Diese Assets benötigen Zugangsdaten aus Ihrer SSI-Wallet:"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "I agree to the <0>Terms and Conditions</0>"
+msgstr "Ich stimme den <0>Allgemeinen Geschäftsbedingungen</0> zu"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "I agree to the license terms under which <0/> {count, plural, one {was} other {were}} made available"
+msgstr "Ich stimme den Lizenzbedingungen zu, unter denen <0/> bereitgestellt {count, plural, one {wurde} other {wurden}}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid " and "
+msgstr " und "
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Your wallet asks for up to {transactions, plural, one {# transaction} other {# transactions}} and {signatures, plural, one {# signature} other {# signatures}}."
+msgstr "Ihre Wallet fordert bis zu {transactions, plural, one {# Transaktion} other {# Transaktionen}} und {signatures, plural, one {# Signatur} other {# Signaturen}} an."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Free: nothing is paid and no transaction is sent. You sign {signatures, plural, one {# message} other {# messages}} in your wallet."
+msgstr "Kostenlos: Es wird nichts bezahlt und keine Transaktion gesendet. Sie signieren {signatures, plural, one {# Nachricht} other {# Nachrichten}} in Ihrer Wallet."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Nothing is paid to the publisher. You sign in your wallet to download."
+msgstr "Es wird nichts an den Herausgeber bezahlt. Signieren Sie in Ihrer Wallet, um herunterzuladen."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Pay {amount} and run the job"
+msgstr "{amount} bezahlen und Auftrag ausführen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Pay {amount} and download"
+msgstr "{amount} bezahlen und herunterladen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Run the job"
+msgstr "Auftrag ausführen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Working…"
+msgstr "Wird ausgeführt…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "What was already bought stays yours: trying again checks it and does not buy it twice. Escrow funds can be withdrawn in <0>your profile</0>."
+msgstr "Bereits Gekauftes bleibt Ihnen erhalten: Ein erneuter Versuch prüft es und kauft es nicht doppelt. Treuhandguthaben kann in <0>Ihrem Profil</0> abgehoben werden."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "The job is done and its results are ready."
+msgstr "Der Auftrag ist abgeschlossen und die Ergebnisse sind bereit."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Job started. {value0}"
+msgstr "Auftrag gestartet. {value0}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Status: {status}."
+msgstr "Status: {status}."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Waiting for its status…"
+msgstr "Warten auf den Status…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Ask about the results"
+msgstr "Nach den Ergebnissen fragen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Open the report"
+msgstr "Bericht öffnen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Sign in your wallet to read the results, then wait while they download…"
+msgstr "Signieren Sie in Ihrer Wallet, um die Ergebnisse zu lesen, und warten Sie, während sie heruntergeladen werden…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "The results could not be read: {value0}"
+msgstr "Die Ergebnisse konnten nicht gelesen werden: {value0}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "You sign once in your wallet to read them. The assistant can then explain them, and HTML reports open from here."
+msgstr "Signieren Sie einmal in Ihrer Wallet, um sie zu lesen. Der Assistent kann sie dann erklären, und HTML-Berichte lassen sich von hier aus öffnen."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "The results have no HTML report. Download them from your compute jobs."
+msgstr "Die Ergebnisse enthalten keinen HTML-Bericht. Laden Sie sie über Ihre Rechenaufträge herunter."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "See it and its results in your compute jobs"
+msgstr "Auftrag und Ergebnisse in Ihren Rechenaufträgen ansehen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "The download has started in your browser."
+msgstr "Der Download wurde in Ihrem Browser gestartet."
+
+#. js-lingui-explicit-id
 #: src/components/Bookmarks/index.tsx
 msgid "{count} selected"
 msgstr "{count} ausgewählt"
@@ -8744,11 +9491,6 @@ msgstr "SSI-Sitzung eingerichtet"
 
 #. js-lingui-explicit-id
 #: src/components/Auth/constants.ts
-msgid "Connect wallet"
-msgstr "Wallet verbinden"
-
-#. js-lingui-explicit-id
-#: src/components/Auth/constants.ts
 msgid "Connect with Metamask"
 msgstr "Mit MetaMask verbinden"
 
@@ -8781,11 +9523,6 @@ msgstr "Signer-Server verbinden..."
 #: src/components/Auth/constants.ts
 msgid "Connect SSI wallet"
 msgstr "SSI-Wallet verbinden"
-
-#. js-lingui-explicit-id
-#: src/components/Auth/constants.ts
-msgid "Switch network"
-msgstr "Netzwerk wechseln"
 
 #. js-lingui-explicit-id
 #: src/components/Auth/constants.ts
@@ -10177,11 +10914,6 @@ msgstr "Anfragender"
 #: src/components/AccessRequests/RequestTable.tsx
 msgid "Expires"
 msgstr "Läuft ab"
-
-#. js-lingui-explicit-id
-#: src/components/AccessRequests/RequestDialog.tsx
-msgid "Message"
-msgstr "Nachricht"
 
 #. js-lingui-explicit-id
 #: src/components/AccessRequests/RequestDialog.tsx

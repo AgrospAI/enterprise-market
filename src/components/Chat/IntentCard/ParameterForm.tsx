@@ -1,3 +1,5 @@
+import { useLingui } from '@lingui/react'
+import { i18n } from '../../../i18n/index'
 import { ReactElement, useId } from 'react'
 import type {
   DeclaredParameter,
@@ -16,14 +18,10 @@ export function valueText(
   param: DeclaredParameter,
   value: ParameterValue | undefined
 ): string {
-  if (value === undefined || value === '') return 'not set'
-  if (param.type === 'boolean') return isOn(value) ? 'yes' : 'no'
+  if (value === undefined || value === '') return i18n._('not set')
+  if (param.type === 'boolean')
+    return isOn(value) ? i18n._('yes') : i18n._('no')
   return param.choiceLabels[String(value)] ?? String(value)
-}
-
-const PROBLEM_TEXT: Record<ParameterProblem, string> = {
-  missing: 'Required: give it a value.',
-  invalid: 'This value is not valid.'
 }
 
 function Field({
@@ -37,6 +35,12 @@ function Field({
   problem?: ParameterProblem
   onChange: (value: ParameterValue) => void
 }): ReactElement {
+  useLingui()
+
+  const PROBLEM_TEXT: Record<ParameterProblem, string> = {
+    missing: i18n._('Required: give it a value.'),
+    invalid: i18n._('This value is not valid.')
+  }
   const id = useId()
   const label = param.label || param.name
   const describedBy = [
@@ -70,7 +74,9 @@ function Field({
         onChange={(event) => onChange(event.target.value)}
       >
         {(!param.required || value === undefined || value === '') && (
-          <option value="">{param.required ? 'Choose…' : 'Not set'}</option>
+          <option value="">
+            {param.required ? i18n._('Choose…') : i18n._('Not set')}
+          </option>
         )}
         {param.choices.map((choice) => (
           <option key={choice} value={choice}>
@@ -150,6 +156,8 @@ export default function ParameterForm({
   onChange: (name: string, value: ParameterValue) => void
   onReset: () => void
 }): ReactElement {
+  useLingui()
+
   const hasProblems = Object.keys(problems).length > 0
 
   if (!isOpen || !canEdit) {
@@ -169,12 +177,16 @@ export default function ParameterForm({
               className={styles.editButton}
               onClick={onToggle}
               aria-expanded={false}
-              aria-label={`Edit the parameters of ${assetName}`}
+              aria-label={i18n._('Edit the parameters of {value0}', {
+                value0: assetName
+              })}
             >
               <EditIcon width={14} height={14} />
-              Edit parameters
+              {i18n._('Edit parameters')}
             </button>
-            {isEdited && <span className={styles.editedTag}>Edited</span>}
+            {isEdited && (
+              <span className={styles.editedTag}>{i18n._('Edited')}</span>
+            )}
           </div>
         )}
       </div>
@@ -183,7 +195,9 @@ export default function ParameterForm({
 
   return (
     <fieldset className={styles.parameterForm}>
-      <legend className={styles.label}>Parameters of {assetName}</legend>
+      <legend className={styles.label}>
+        {i18n._('Parameters of {name}', { name: assetName })}
+      </legend>
       {declared.map((param) => (
         <Field
           key={param.name}
@@ -200,11 +214,11 @@ export default function ParameterForm({
           onClick={onToggle}
           disabled={hasProblems}
         >
-          Done
+          {i18n._('Done')}
         </button>
         {isEdited && (
           <button type="button" className={styles.textButton} onClick={onReset}>
-            Undo changes
+            {i18n._('Undo changes')}
           </button>
         )}
       </div>
