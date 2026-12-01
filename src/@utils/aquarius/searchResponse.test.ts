@@ -22,4 +22,29 @@ describe('metadata search response compatibility', () => {
     expect(getQueryResult(response)).toEqual(response)
     expect(getQueryResult([response])).toEqual(response)
   })
+
+  test('unwraps paginated schema results returned by the local node', () => {
+    expect(
+      getQueryResult({
+        results: [{ results: assets, totalResults: 28 }],
+        totalResults: 28,
+        aggregations: { types: {} }
+      })
+    ).toEqual({
+      results: assets,
+      totalResults: 28,
+      aggregations: { types: {} }
+    })
+  })
+
+  test('combines schema groups while preserving their full result totals', () => {
+    expect(
+      getQueryResult({
+        results: [
+          { results: [assets[0]], totalResults: 20 },
+          { results: [assets[1]], totalResults: 8 }
+        ]
+      })
+    ).toEqual({ results: assets, totalResults: 28 })
+  })
 })
