@@ -8,21 +8,6 @@ msgstr ""
 "Language: en\n"
 
 #. js-lingui-explicit-id
-#: src/components/Profile/History/ComputeJobs/Results.tsx
-msgid "ALGORITHM LOGS"
-msgstr "ALGORITHM LOGS"
-
-#. js-lingui-explicit-id
-#: src/components/Profile/History/ComputeJobs/Results.tsx
-msgid "CONFIGURATION LOGS"
-msgstr "CONFIGURATION LOGS"
-
-#. js-lingui-explicit-id
-#: src/components/Profile/History/ComputeJobs/Results.tsx
-msgid "PUBLISH LOGS"
-msgstr "PUBLISH LOGS"
-
-#. js-lingui-explicit-id
 #: src/components/Privacy/PrivacyHeader.tsx
 #: src/i18n/contentMessages.ts
 #: src/pages/[slug].tsx
@@ -925,6 +910,7 @@ msgstr "Docs"
 
 #. js-lingui-explicit-id
 #: src/components/@shared/AssetType/index.tsx
+#: src/components/@shared/FileViewer/FileToolbar.tsx
 #: src/components/@shared/ServiceTypeIcon/index.tsx
 #: src/components/AccessRequests/RequestButton.tsx
 #: src/components/AccessRequests/RequestServiceDetails.tsx
@@ -4652,6 +4638,51 @@ msgstr "Approval could not be confirmed. Check the transaction and retry verific
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
+msgid "Archive contains an invalid file size."
+msgstr "Archive contains an invalid file size."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive contains an unsafe path."
+msgstr "Archive contains an unsafe path."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive contains duplicate paths."
+msgstr "Archive contains duplicate paths."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive contains unsupported links or special entries."
+msgstr "Archive contains unsupported links or special entries."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive exceeds the 100 MB extracted size limit."
+msgstr "Archive exceeds the 100 MB extracted size limit."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive exceeds the 50 MB preview limit."
+msgstr "Archive exceeds the 50 MB preview limit."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive has too many entries."
+msgstr "Archive has too many entries."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive is closed."
+msgstr "Archive is closed."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive operation cancelled or timed out."
+msgstr "Archive operation cancelled or timed out."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
 msgid "Ask the AI assistant: find, download or analyse data…"
 msgstr "Ask the AI assistant: find, download or analyse data…"
 
@@ -5092,6 +5123,11 @@ msgstr "Failed to fetch from AgroPortal"
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
+msgid "Failed to load file preview."
+msgstr "Failed to load file preview."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
 msgid "Failed to order algorithm."
 msgstr "Failed to order algorithm."
 
@@ -5114,6 +5150,11 @@ msgstr "Failed to start compute job, check console for more details."
 #: src/i18n/sourceMessages.ts
 msgid "Fixed rate exchange is not registered for this datatoken."
 msgstr "Fixed rate exchange is not registered for this datatoken."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Folder exceeds the 100 MB extracted size limit."
+msgstr "Folder exceeds the 100 MB extracted size limit."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
@@ -5156,6 +5197,11 @@ msgstr "Invalid JSON body"
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
+msgid "Invalid JSON. Showing the original text."
+msgstr "Invalid JSON. Showing the original text."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
 msgid "Invalid SSI Wallet session"
 msgstr "Invalid SSI Wallet session"
 
@@ -5178,6 +5224,21 @@ msgstr "Invalid algorithm policy."
 #: src/i18n/sourceMessages.ts
 msgid "Invalid compute settings or trusted algorithms."
 msgstr "Invalid compute settings or trusted algorithms."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Invalid extracted file size."
+msgstr "Invalid extracted file size."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Invalid folder entry."
+msgstr "Invalid folder entry."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Invalid folder path."
+msgstr "Invalid folder path."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
@@ -5458,6 +5519,11 @@ msgstr "Order function failed to return a transaction."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
+msgid "PDF exceeds the 50 MB preview limit."
+msgstr "PDF exceeds the 50 MB preview limit."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
 msgid "Please remove leading and trailing spaces from all fields"
 msgstr "Please remove leading and trailing spaces from all fields"
 
@@ -5649,6 +5715,11 @@ msgstr "Signing and submitting your decision automatically."
 #: src/i18n/sourceMessages.ts
 msgid "Signing and submitting your request automatically."
 msgstr "Signing and submitting your request automatically."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Streaming previews are unavailable in this browser."
+msgstr "Streaming previews are unavailable in this browser."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
@@ -6936,19 +7007,44 @@ msgstr "Close"
 
 #. js-lingui-explicit-id
 #: src/components/Profile/History/ComputeJobs/Results.tsx
-msgid "RESULTS ({name})"
-msgstr "RESULTS ({name})"
+msgid "Image logs"
+msgstr "Image logs"
 
 #. js-lingui-explicit-id
 #: src/components/Profile/History/ComputeJobs/Results.tsx
-msgid "Download {value0}"
-msgstr "Download {value0}"
+msgid "Configuration logs"
+msgstr "Configuration logs"
 
 #. js-lingui-explicit-id
 #: src/components/Home/Sections/Products.tsx
 #: src/components/Profile/History/ComputeJobs/Results.tsx
 msgid "Results"
 msgstr "Results"
+
+#. js-lingui-explicit-id
+#: src/components/Profile/History/ComputeJobs/Results.tsx
+msgid "Algorithms logs"
+msgstr "Algorithms logs"
+
+#. js-lingui-explicit-id
+#: src/components/Profile/History/ComputeJobs/Results.tsx
+msgid "Publish logs"
+msgstr "Publish logs"
+
+#. js-lingui-explicit-id
+#: src/components/Profile/History/ComputeJobs/Results.tsx
+msgid "RESULTS ({name})"
+msgstr "RESULTS ({name})"
+
+#. js-lingui-explicit-id
+#: src/components/Profile/History/ComputeJobs/Results.tsx
+msgid "Preview {name}"
+msgstr "Preview {name}"
+
+#. js-lingui-explicit-id
+#: src/components/Profile/History/ComputeJobs/Results.tsx
+msgid "Download {value0}"
+msgstr "Download {value0}"
 
 #. js-lingui-explicit-id
 #: src/components/Profile/History/ComputeJobs/Results.tsx
@@ -8272,6 +8368,7 @@ msgid "Show less"
 msgstr "Show less"
 
 #. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
 #: src/components/Asset/AssetContent/index.tsx
 #: src/components/Asset/AssetContent/ServiceCard.tsx
 #: src/components/ComputeWizard/PreviewSelectionStep/index.tsx
@@ -11257,6 +11354,7 @@ msgstr "Copy to clipboard"
 #. js-lingui-explicit-id
 #: src/components/@shared/atoms/Copy/index.tsx
 #: src/components/@shared/atoms/CopyIconButton/index.tsx
+#: src/components/@shared/FileViewer/JsonViewer.tsx
 msgid "Copied"
 msgstr "Copied"
 
@@ -12251,6 +12349,260 @@ msgstr "Loading map..."
 #: src/components/@shared/FormInput/InputElement/BoundingBoxMap/index.tsx
 msgid "WKT"
 msgstr "WKT"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+msgid "Archive nesting limit reached. Download this archive to open it."
+msgstr "Archive nesting limit reached. Download this archive to open it."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+msgid " Use Download to save the archive."
+msgstr " Use Download to save the archive."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+msgid "Opening archive…"
+msgstr "Opening archive…"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+msgid "Extracting file…"
+msgstr "Extracting file…"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+msgid "This folder contains no files."
+msgstr "This folder contains no files."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+msgid "Archive contents"
+msgstr "Archive contents"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+msgid "Archive pages"
+msgstr "Archive pages"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+#: src/components/@shared/FileViewer/CsvViewer.tsx
+msgid "Previous"
+msgstr "Previous"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+msgid "Page {page}"
+msgstr "Page {page}"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+#: src/components/@shared/FileViewer/CsvViewer.tsx
+msgid "Next"
+msgstr "Next"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/Breadcrumb.tsx
+msgid "File path"
+msgstr "File path"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/Breadcrumb.tsx
+msgid "Show intermediate folders"
+msgstr "Show intermediate folders"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/Breadcrumb.tsx
+msgid "Close path menu"
+msgstr "Close path menu"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/Breadcrumb.tsx
+msgid "Intermediate folders"
+msgstr "Intermediate folders"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/CsvViewer.tsx
+msgid "First row contains headers"
+msgstr "First row contains headers"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/CsvViewer.tsx
+msgid "{rows} preview rows, {columns} columns. Preview limited to {maxRows} rows and {maxColumns} columns."
+msgstr "{rows} preview rows, {columns} columns. Preview limited to {maxRows} rows and {maxColumns} columns."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/CsvViewer.tsx
+msgid "CSV parsing warning: "
+msgstr "CSV parsing warning: "
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/CsvViewer.tsx
+msgid "Column {value0}"
+msgstr "Column {value0}"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/CsvViewer.tsx
+msgid "CSV pages"
+msgstr "CSV pages"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/CsvViewer.tsx
+msgid "Page {page} of {pages}"
+msgstr "Page {page} of {pages}"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FilePreview.tsx
+msgid "Unable to preview this file. Use Download to save it."
+msgstr "Unable to preview this file. Use Download to save it."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FilePreview.tsx
+msgid "Unable to display this file. Use Download to save it."
+msgstr "Unable to display this file. Use Download to save it."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FilePreview.tsx
+msgid "Preview is unavailable for this file type. Use Download to save the file."
+msgstr "Preview is unavailable for this file type. Use Download to save the file."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FilePreview.tsx
+#: src/components/@shared/FileViewer/PreviewLoader.tsx
+#: src/components/@shared/FileViewer/TextViewer.tsx
+msgid "Loading preview…"
+msgstr "Loading preview…"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FileToolbar.tsx
+msgid "Downloading"
+msgstr "Downloading"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FileToolbar.tsx
+msgid "Download failed. Please try again."
+msgstr "Download failed. Please try again."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FileToolbar.tsx
+msgid "Go back"
+msgstr "Go back"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FileToolbar.tsx
+msgid "Download folder"
+msgstr "Download folder"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FileToolbar.tsx
+msgid "Download archive"
+msgstr "Download archive"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FileToolbar.tsx
+msgid "Download file"
+msgstr "Download file"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FileToolbar.tsx
+msgid "Open in new tab"
+msgstr "Open in new tab"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/HtmlViewer.tsx
+msgid " Use Download to save the HTML."
+msgstr " Use Download to save the HTML."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/HtmlViewer.tsx
+msgid "Loading HTML…"
+msgstr "Loading HTML…"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/HtmlViewer.tsx
+msgid "HTML exceeds the 2 MB preview limit. Download the file to view it."
+msgstr "HTML exceeds the 2 MB preview limit. Download the file to view it."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
+msgid "{name} ({count, plural, one {# item} other {# items}})"
+msgstr "{name} ({count, plural, one {# item} other {# items}})"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
+msgid "{name} ({count, plural, one {# key} other {# keys}})"
+msgstr "{name} ({count, plural, one {# key} other {# keys}})"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
+msgid "Maximum preview depth reached."
+msgstr "Maximum preview depth reached."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
+msgid "JSON viewer"
+msgstr "JSON viewer"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
+msgid "Tree view"
+msgstr "Tree view"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
+msgid "Raw JSON"
+msgstr "Raw JSON"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
+msgid "Copy JSON"
+msgstr "Copy JSON"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
+msgid "Unable to copy"
+msgstr "Unable to copy"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/PdfViewer.tsx
+msgid " Use Download to save the PDF."
+msgstr " Use Download to save the PDF."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/PdfViewer.tsx
+msgid "Loading PDF…"
+msgstr "Loading PDF…"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/PdfViewer.tsx
+msgid "Your browser cannot display this PDF. Use Download to save it."
+msgstr "Your browser cannot display this PDF. Use Download to save it."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/TextViewer.tsx
+msgid " Use Download to save the file."
+msgstr " Use Download to save the file."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/TextViewer.tsx
+msgid "JSON exceeds the 5 MB preview limit. Download the file to view it."
+msgstr "JSON exceeds the 5 MB preview limit. Download the file to view it."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/TextViewer.tsx
+msgid "Partial preview: only the first 2 MB are shown. The last row or line may be incomplete."
+msgstr "Partial preview: only the first 2 MB are shown. The last row or line may be incomplete."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/TextViewer.tsx
+msgid "Loading table…"
+msgstr "Loading table…"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/TextViewer.tsx
+msgid "Loading JSON…"
+msgstr "Loading JSON…"
 
 #. js-lingui-explicit-id
 #: src/components/@shared/FileUpload/helper.ts

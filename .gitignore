@@ -31,3 +31,6 @@ src/locales/*/messages.ts
 !.env.example
 examples/asset-publication/keys/
 examples/asset-publication/.env
+
+# Generated from the pinned libarchive.js dependency
+/public/file-viewer/

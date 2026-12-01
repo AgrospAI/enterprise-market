@@ -19,12 +19,18 @@ function mergeClassName(base: string, extra?: ModalClassName): ModalClassName {
 
 interface ModalProps extends ReactModal.Props {
   title: string
+  headerContent?: ReactNode
+  closeIcon?: ReactNode
+  compact?: boolean
   onToggleModal: () => void
   children: ReactNode
 }
 
 export default function Modal({
   title,
+  headerContent,
+  closeIcon,
+  compact = false,
   onToggleModal,
   children,
   className,
@@ -43,8 +49,14 @@ export default function Modal({
       overlayClassName={mergeClassName(styles.modalOverlay, overlayClassName)}
       {...props}
     >
-      <header className={styles.header}>
-        <h2 className={styles.title}>{title}</h2>
+      <header
+        className={`${styles.header} ${compact ? styles.compactHeader : ''}`}
+      >
+        {headerContent ? (
+          <div className={styles.headerContent}>{headerContent}</div>
+        ) : (
+          <h2 className={styles.title}>{title}</h2>
+        )}
         <button
           className={styles.close}
           onClick={onToggleModal}
@@ -52,11 +64,13 @@ export default function Modal({
           type="button"
           aria-label={i18n._('Close dialog')}
         >
-          &times;
+          {closeIcon || '\u00d7'}
         </button>
       </header>
 
-      <div className={styles.body}>{children}</div>
+      <div className={`${styles.body} ${compact ? styles.compactBody : ''}`}>
+        {children}
+      </div>
     </ReactModal>
   )
 }

@@ -45,6 +45,15 @@ export const sourceMessages = [
   /* i18n */ {
     id: 'Approval could not be confirmed. Check the transaction and retry verification.'
   },
+  /* i18n */ { id: 'Archive contains an invalid file size.' },
+  /* i18n */ { id: 'Archive contains an unsafe path.' },
+  /* i18n */ { id: 'Archive contains duplicate paths.' },
+  /* i18n */ { id: 'Archive contains unsupported links or special entries.' },
+  /* i18n */ { id: 'Archive exceeds the 100 MB extracted size limit.' },
+  /* i18n */ { id: 'Archive exceeds the 50 MB preview limit.' },
+  /* i18n */ { id: 'Archive has too many entries.' },
+  /* i18n */ { id: 'Archive is closed.' },
+  /* i18n */ { id: 'Archive operation cancelled or timed out.' },
   /* i18n */ { id: 'Ask the AI assistant: find, download or analyse data…' },
   /* i18n */ { id: 'Asset has no configured metadata node.' },
   /* i18n */ { id: 'Asset identity could not be verified.' },
@@ -171,6 +180,7 @@ export const sourceMessages = [
   /* i18n */ { id: 'Failed to fetch OIDC metadata from {value0}' },
   /* i18n */ { id: 'Failed to fetch file.' },
   /* i18n */ { id: 'Failed to fetch from AgroPortal' },
+  /* i18n */ { id: 'Failed to load file preview.' },
   /* i18n */ { id: 'Failed to order algorithm.' },
   /* i18n */ { id: 'Failed to read file' },
   /* i18n */ { id: 'Failed to reuse order!' },
@@ -180,6 +190,7 @@ export const sourceMessages = [
   /* i18n */ {
     id: 'Fixed rate exchange is not registered for this datatoken.'
   },
+  /* i18n */ { id: 'Folder exceeds the 100 MB extracted size limit.' },
   /* i18n */ { id: 'Forbidden' },
   /* i18n */ { id: 'Forever' },
   /* i18n */ { id: 'GPU' },
@@ -190,11 +201,15 @@ export const sourceMessages = [
   /* i18n */ { id: 'Import cancelled' },
   /* i18n */ { id: 'Internal server error' },
   /* i18n */ { id: 'Invalid JSON body' },
+  /* i18n */ { id: 'Invalid JSON. Showing the original text.' },
   /* i18n */ { id: 'Invalid SSI Wallet session' },
   /* i18n */ { id: 'Invalid URL' },
   /* i18n */ { id: 'Invalid access request configuration.' },
   /* i18n */ { id: 'Invalid algorithm policy.' },
   /* i18n */ { id: 'Invalid compute settings or trusted algorithms.' },
+  /* i18n */ { id: 'Invalid extracted file size.' },
+  /* i18n */ { id: 'Invalid folder entry.' },
+  /* i18n */ { id: 'Invalid folder path.' },
   /* i18n */ { id: 'Invalid message' },
   /* i18n */ { id: 'Invalid messages' },
   /* i18n */ { id: 'Invalid redirect' },
@@ -268,6 +283,7 @@ export const sourceMessages = [
     id: 'Only the recorded receiver who is the current dataset owner can approve a pending request.'
   },
   /* i18n */ { id: 'Order function failed to return a transaction.' },
+  /* i18n */ { id: 'PDF exceeds the 50 MB preview limit.' },
   /* i18n */ {
     id: 'Please remove leading and trailing spaces from all fields'
   },
@@ -319,6 +335,7 @@ export const sourceMessages = [
   /* i18n */ { id: 'SignerServerEoaSigner requires a JsonRpcProvider.' },
   /* i18n */ { id: 'Signing and submitting your decision automatically.' },
   /* i18n */ { id: 'Signing and submitting your request automatically.' },
+  /* i18n */ { id: 'Streaming previews are unavailable in this browser.' },
   /* i18n */ { id: 'Superseded by new attempt' },
   /* i18n */ { id: 'Switch the wallet to the asset network.' },
   /* i18n */ { id: 'Switch to OP Sepolia.' },

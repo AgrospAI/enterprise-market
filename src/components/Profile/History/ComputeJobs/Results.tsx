@@ -2,9 +2,19 @@ import { Trans, useLingui } from '@lingui/react'
 import { i18n } from '../../../../i18n/index'
 import { getErrorMessage, LoggerInstance, Provider } from '@oceanprotocol/lib'
 import type { ComputeResult, ComputeResultType } from '@oceanprotocol/lib'
-import { ReactElement, useEffect, useMemo, useState } from 'react'
+import { ReactElement, useEffect, useMemo, useRef, useState } from 'react'
+import Loader from '@shared/atoms/Loader'
+import {
+  cachePreview,
+  getCachedPreview,
+  clearPreviewCache
+} from '@shared/FileViewer/previewCache'
+import FileViewer from '@shared/FileViewer'
+import { PreviewFile } from '@shared/FileViewer/fileTypes'
+import { downloadBlob } from '@shared/FileViewer/FileToolbar'
 import { ListItem } from '@shared/atoms/Lists'
 import Tooltip from '@shared/atoms/Tooltip'
+import IconEye from '@images/eye.svg'
 import IconDownload from '@images/download2.svg'
 import styles from './Results.module.css'
 import FormHelp from '@shared/FormInput/Help'
@@ -27,16 +37,21 @@ interface ResultDownloadItemProps {
   isPending: boolean
   isDisabled: boolean
   onDownload: () => void
+  onPreview: () => void
 }
 
 function getDownloadButtonValue(type: ComputeResultType, name: string): string {
+  const filename = name.split(/[\\/]/).pop()?.toLowerCase()
+  if (filename === 'image.log') return i18n._('Image logs')
+  if (filename === 'configuration.log') return i18n._('Configuration logs')
+  if (filename === 'outputs.zip') return i18n._('Results')
   switch (type) {
     case 'algorithmLog':
-      return i18n._('ALGORITHM LOGS')
+      return i18n._('Algorithms logs')
     case 'configrationLog':
-      return i18n._('CONFIGURATION LOGS')
+      return i18n._('Configuration logs')
     case 'publishLog':
-      return i18n._('PUBLISH LOGS')
+      return i18n._('Publish logs')
     case 'output':
     default:
       return i18n._('RESULTS ({name})', { name })
@@ -58,18 +73,37 @@ function ResultDownloadItem({
   result,
   isPending,
   isDisabled,
-  onDownload
+  onDownload,
+  onPreview
 }: ResultDownloadItemProps): ReactElement {
   useLingui()
 
-  const label = `${getDownloadButtonValue(
-    result.type,
-    result.filename
-  )} - ${prettySize(result.filesize)}`
+  const label = getDownloadButtonValue(result.type, result.filename)
+  const previewLabel = i18n._('Preview {name}', { name: result.filename })
 
   return (
     <div className={styles.resultRow}>
-      <span className={styles.resultLabel}>{label}</span>
+      <button
+        type="button"
+        className={styles.resultLabel}
+        onClick={onPreview}
+        disabled={isDisabled}
+        title={previewLabel}
+      >
+        {label}
+      </button>
+      <span className={styles.resultSize}>{prettySize(result.filesize)}</span>
+      <button
+        className={`${styles.downloadButton} ${styles.previewButton}`}
+        type="button"
+        onClick={onPreview}
+        disabled={isDisabled}
+        aria-label={previewLabel}
+        title={previewLabel}
+        aria-busy={isPending}
+      >
+        {isPending ? <Loader noMargin /> : <IconEye aria-hidden="true" />}
+      </button>
       <Tooltip
         className={styles.tooltipWrap}
         placement="top"
@@ -105,6 +139,24 @@ export default function Results({
   const [datasetProvider, setDatasetProvider] = useState<string>()
   const [pendingIndex, setPendingIndex] = useState<number | null>(null)
   const newCancelToken = useCancelToken()
+  const [preview, setPreview] = useState<{ file: PreviewFile; index: number }>()
+  const activeRequest = useRef<AbortController>()
+  useEffect(() => () => activeRequest.current?.abort(), [])
+
+  useEffect(() => {
+    activeRequest.current?.abort()
+    setPreview(undefined)
+  }, [accountId, job.jobId])
+
+  useEffect(() => {
+    clearPreviewCache()
+    return () => clearPreviewCache()
+  }, [accountId])
+
+  function closePreview() {
+    activeRequest.current?.abort()
+    setPreview(undefined)
+  }
 
   const isFinished = job.dateFinished !== null
   const results = Array.isArray(job.results) ? job.results : []
@@ -125,7 +177,7 @@ export default function Results({
     getAssetMetadata()
   }, [job.assets, newCancelToken])
 
-  async function downloadResults(resultIndex: number) {
+  async function downloadResults(resultIndex: number, previewOnly = false) {
     if (
       pendingIndex !== null ||
       !accountId ||
@@ -136,6 +188,9 @@ export default function Results({
       return
 
     const signer = walletClient as unknown as Signer
+    const controller = new AbortController()
+    activeRequest.current?.abort()
+    activeRequest.current = controller
     setPendingIndex(resultIndex)
     try {
       const jobResultUrl = await providerInstance.getComputeResultUrl(
@@ -147,19 +202,39 @@ export default function Results({
 
       const jobResultMeta = job.results?.[resultIndex]
       const filename = jobResultMeta?.filename || `result_${resultIndex}`
-      const response = await fetch(jobResultUrl)
+      if (controller.signal.aborted) return
+      const cacheKey = JSON.stringify([
+        accountId,
+        datasetProvider,
+        getCompositeJobId(job),
+        resultIndex
+      ])
+      if (previewOnly) {
+        setPreview({
+          file: {
+            name: filename,
+            url: jobResultUrl,
+            cacheKey,
+            size: jobResultMeta?.filesize
+          },
+          index: resultIndex
+        })
+        return
+      }
+      const cached = getCachedPreview(cacheKey, Number.MAX_SAFE_INTEGER)
+      if (cached) {
+        downloadBlob(cached.blob, filename)
+        return
+      }
+      const response = await fetch(jobResultUrl, { signal: controller.signal })
       if (!response.ok) throw new Error('Failed to fetch file.')
-
       const blob = await response.blob()
-      const blobUrl = window.URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = blobUrl
-      link.download = filename
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      window.URL.revokeObjectURL(blobUrl)
+      if (!controller.signal.aborted) {
+        cachePreview(cacheKey, blob)
+        downloadBlob(blob, filename)
+      }
     } catch (error: unknown) {
+      if (controller.signal.aborted) return
       const message = getErrorMessageFromUnknown(error)
       LoggerInstance.error('[Provider Get c2d results url] Error:', message)
       toast.error(i18n._(message))
@@ -170,11 +245,18 @@ export default function Results({
 
   return (
     <div className={styles.results}>
+      {preview && (
+        <FileViewer
+          file={preview.file}
+          onClose={closePreview}
+          onDownload={() => downloadResults(preview.index)}
+        />
+      )}
       <div className={styles.title}>
         <Trans id="Results" />
       </div>
       {isFinished ? (
-        <ul>
+        <ul className={styles.resultList}>
           {results.length > 0 ? (
             results.map((jobResult, i) =>
               jobResult.filename ? (
@@ -184,6 +266,7 @@ export default function Results({
                     isPending={pendingIndex === i}
                     isDisabled={pendingIndex !== null}
                     onDownload={() => downloadResults(i)}
+                    onPreview={() => downloadResults(i, true)}
                   />
                 </ListItem>
               ) : (

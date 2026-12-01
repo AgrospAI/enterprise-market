@@ -146,3 +146,25 @@
     --modal-padding: 1.25rem;
   }
 }
+
+.headerContent {
+  flex: 1;
+  min-width: 0;
+}
+.compactHeader {
+  padding: 0.6rem 0.75rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+.compactHeader .close {
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  font-size: 1.6rem;
+}
+.compactBody {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}

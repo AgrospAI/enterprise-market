@@ -150,7 +150,10 @@
 .content {
   display: flex;
   flex-direction: column;
-  max-height: min(70vh, 680px);
+  min-width: 0;
+  margin: 0.25rem 0 0;
+  min-height: 0;
+  flex: 1;
 }
 
 .statusSubtitle {
@@ -167,9 +170,11 @@
 
 .scrollArea {
   display: grid;
+  min-width: 0;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-right: calc(var(--spacer) / 4);
+  padding: 0.5rem 1rem 1rem;
 }
 
 /* Meta info section */
@@ -202,11 +207,13 @@
 }
 
 .actions {
+  margin: 0.75rem 0 1.25rem;
+  padding: 0 1.5rem;
+  flex-shrink: 0;
   display: flex;
   justify-content: flex-end;
   gap: calc(var(--spacer) / 3);
-  position: sticky;
-  bottom: 0;
+  flex-wrap: wrap;
 }
 
 @media (max-width: 768px) {
@@ -218,4 +225,35 @@
 
 .statusWrapper {
   margin-bottom: var(--sp-2);
+}
+
+/* Keep the job summary header compact without changing body spacing. */
+.modal > header {
+  padding: 0.6rem var(--modal-padding);
+  align-items: center;
+  gap: 0.5rem;
+}
+.modal > header h2 {
+  font-size: var(--font-size-base);
+  line-height: 1.4;
+}
+.modal > header button {
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  font-size: 1.6rem;
+}
+.statusWrapper > div {
+  align-items: center;
+}
+.statusWrapper h3 {
+  margin: 0;
+}
+
+/* Keep the actions visible while details scroll to the modal edge. */
+.modal > header + div {
+  display: flex;
+  overflow: hidden;
+  padding: 0;
+  scrollbar-gutter: auto;
 }
