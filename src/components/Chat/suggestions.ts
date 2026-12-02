@@ -1,12 +1,15 @@
+import { i18n } from '../../i18n/index'
 export interface Suggestion {
   label: string
   prompt: string
 }
 
-const DOWNLOAD_PROMPT =
-  'Find a free dataset I can download, and prepare the download for me.'
-const COMPUTE_PROMPT =
-  'Help me run a Compute-to-Data job: suggest a dataset and a compatible algorithm, then prepare the job.'
+const downloadPrompt = () =>
+  i18n._('Find a free dataset I can download, and prepare the download for me.')
+const computePrompt = () =>
+  i18n._(
+    'Help me run a Compute-to-Data job: suggest a dataset and a compatible algorithm, then prepare the job.'
+  )
 
 /**
  * What to start with, for the page the user is on. They mix searching with
@@ -17,30 +20,41 @@ export function suggestionsFor(pathname: string, did?: string): Suggestion[] {
   if (pathname === '/asset/[did]' && did) {
     return [
       ask(
-        'What is this asset and what does it cost?',
-        `What is the asset ${did} and what does it cost?`
+        i18n._('What is this asset and what does it cost?'),
+        i18n._('What is the asset {value0} and what does it cost?', {
+          value0: did
+        })
       ),
       ask(
-        'Get this asset for me',
-        `Prepare what I need to use the asset ${did}: a download if it can be downloaded, otherwise a Compute-to-Data job with a compatible algorithm or dataset.`
+        i18n._('Get this asset for me'),
+        i18n._(
+          'Prepare what I need to use the asset {value0}: a download if it can be downloaded, otherwise a Compute-to-Data job with a compatible algorithm or dataset.',
+          { value0: did }
+        )
       ),
       ask(
-        'What can I run with this asset?',
-        `What can I run with the asset ${did}? Show what it is compatible with.`
+        i18n._('What can I run with this asset?'),
+        i18n._(
+          'What can I run with the asset {value0}? Show what it is compatible with.',
+          { value0: did }
+        )
       )
     ]
   }
   if (pathname === '/search') {
     return [
-      ask('Find algorithms for satellite images'),
-      ask('Download a free dataset', DOWNLOAD_PROMPT),
-      ask('Run an algorithm without downloading the data', COMPUTE_PROMPT)
+      ask(i18n._('Find algorithms for satellite images')),
+      ask(i18n._('Download a free dataset'), downloadPrompt()),
+      ask(
+        i18n._('Run an algorithm without downloading the data'),
+        computePrompt()
+      )
     ]
   }
   return [
-    ask('Find datasets about soil or crops'),
-    ask('Download a free dataset', DOWNLOAD_PROMPT),
-    ask('Run an algorithm on a dataset', COMPUTE_PROMPT)
+    ask(i18n._('Find datasets about soil or crops')),
+    ask(i18n._('Download a free dataset'), downloadPrompt()),
+    ask(i18n._('Run an algorithm on a dataset'), computePrompt())
   ]
 }
 
@@ -48,16 +62,16 @@ export function suggestionsFor(pathname: string, did?: string): Suggestion[] {
 export function searchSuggestions(): Suggestion[] {
   return [
     {
-      label: 'Find datasets about soil or crops',
-      prompt: 'Find datasets about soil or crops'
+      label: i18n._('Find datasets about soil or crops'),
+      prompt: i18n._('Find datasets about soil or crops')
     },
     {
-      label: 'Free datasets I can download',
-      prompt: 'Which datasets can I download for free?'
+      label: i18n._('Free datasets I can download'),
+      prompt: i18n._('Which datasets can I download for free?')
     },
     {
-      label: 'Algorithms for satellite images',
-      prompt: 'Find algorithms for satellite images'
+      label: i18n._('Algorithms for satellite images'),
+      prompt: i18n._('Find algorithms for satellite images')
     }
   ]
 }

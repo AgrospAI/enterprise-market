@@ -1,3 +1,4 @@
+import DismissAll from './DismissAll'
 import { translate } from '../../i18n/translate'
 import { useLingui } from '@lingui/react'
 import { i18n } from '../../i18n/index'
@@ -148,7 +149,17 @@ export default function RequestTable({
         )
     },
     {
-      name: i18n._('Review'),
+      name: (
+        <span className={styles.reviewHeading}>
+          {i18n._('Review')}
+          <DismissAll
+            key={direction}
+            config={config}
+            direction={direction}
+            requestIds={filtered.map((request) => request.id.toString())}
+          />
+        </span>
+      ),
       cell: (r) => (
         <span className={styles.reviewAction}>
           <Button

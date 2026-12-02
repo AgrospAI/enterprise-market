@@ -339,7 +339,7 @@
   background-color: #fff;
   color: var(--foreground);
   appearance: none;
-  background-image: url('../../../@images/chevron_down.svg');
+  background-image: url('/icons/chevron_down.svg');
   background-position: calc(100% - 15px) center;
   background-size: 12px 12px;
   background-repeat: no-repeat;

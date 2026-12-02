@@ -1,3 +1,5 @@
+import { useLingui } from '@lingui/react'
+import { i18n } from '../../i18n/index'
 import { FormEvent, ReactElement, ReactNode, RefObject, useEffect } from 'react'
 import { SendIcon, SparkleIcon, StopIcon } from './icons'
 import styles from './index.module.css'
@@ -11,6 +13,8 @@ export const ASSISTANT_PLACEHOLDER =
  * which the home page used to have in the same place.
  */
 export function AssistantMark(): ReactElement {
+  useLingui()
+
   return (
     <span className={styles.assistantMark} aria-hidden="true">
       <SparkleIcon />
@@ -33,7 +37,7 @@ export default function Composer({
   isStreaming = false,
   onStop,
   isLarge = false,
-  placeholder = 'Search, download or run a job…',
+  placeholder,
   leading,
   children
 }: {
@@ -51,6 +55,8 @@ export default function Composer({
   /** Shown under the box, inside its border: what is needed to send. */
   children?: ReactNode
 }): ReactElement {
+  useLingui()
+
   // The message box grows with the text, up to a few lines. It scrolls only
   // past them: a box measured before the font loaded, or at another width,
   // would otherwise show a scrollbar for a pixel of overflow.
@@ -102,8 +108,8 @@ export default function Composer({
         <textarea
           ref={inputRef}
           className={styles.input}
-          aria-label="Message"
-          placeholder={placeholder}
+          aria-label={i18n._('Message')}
+          placeholder={placeholder ?? i18n._('Search, download or run a job…')}
           rows={1}
           value={value}
           data-autofocus
@@ -116,8 +122,8 @@ export default function Composer({
           <button
             type="button"
             className={styles.sendButton}
-            aria-label="Stop"
-            title="Stop"
+            aria-label={i18n._('Stop')}
+            title={i18n._('Stop')}
             onClick={onStop}
           >
             <StopIcon />
@@ -126,8 +132,8 @@ export default function Composer({
           <button
             type="submit"
             className={styles.sendButton}
-            aria-label="Send"
-            title="Send"
+            aria-label={i18n._('Send')}
+            title={i18n._('Send')}
             disabled={!value.trim()}
           >
             <SendIcon />
@@ -147,6 +153,8 @@ export function ComposerGate({
   text: ReactNode
   children: ReactNode
 }): ReactElement {
+  useLingui()
+
   return (
     <div className={styles.gate} role="status">
       <span>{text}</span>

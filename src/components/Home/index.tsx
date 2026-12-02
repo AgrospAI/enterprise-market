@@ -1,3 +1,4 @@
+import { i18n } from '../../i18n/index'
 import { useLingui } from '@lingui/react'
 import { ReactElement, RefObject, useCallback, useRef } from 'react'
 import Link from 'next/link'
@@ -50,17 +51,21 @@ function StandInComposer({
       isLarge
       leading={isConnected ? undefined : <AssistantMark />}
       placeholder={
-        isConnected ? content.hero.searchPlaceholder : ASSISTANT_PLACEHOLDER
+        isConnected
+          ? content.hero.searchPlaceholder
+          : i18n._(ASSISTANT_PLACEHOLDER)
       }
     >
       {!isConnected && isSendPending && (
-        <ComposerGate text="Connect your wallet to send. Your message stays here.">
+        <ComposerGate
+          text={i18n._('Connect your wallet to send. Your message stays here.')}
+        >
           <button
             type="button"
             className={styles.gateButton}
             onClick={openWalletMenu}
           >
-            Connect wallet
+            {i18n._('Connect wallet')}
           </button>
         </ComposerGate>
       )}
@@ -99,12 +104,12 @@ function HeroSection(): ReactElement {
           <div className={styles.intro}>
             <p className={styles.badge}>
               <SparkleIcon className={styles.badgeIcon} />
-              AI Assistant
+              {i18n._('AI Assistant')}
             </p>
             <p className={styles.lead}>
-              Ask in your own words. The assistant finds datasets and algorithms
-              for you, and prepares downloads and Compute-to-Data jobs for you
-              to confirm.
+              {i18n._(
+                'Ask in your own words. The assistant finds datasets and algorithms for you, and prepares downloads and Compute-to-Data jobs for you to confirm.'
+              )}
             </p>
           </div>
         )}
@@ -116,7 +121,10 @@ function HeroSection(): ReactElement {
 
         {!isChatting && (
           <>
-            <ul className={styles.suggestions} aria-label="Try asking">
+            <ul
+              className={styles.suggestions}
+              aria-label={i18n._('Try asking')}
+            >
               {suggestions.map((suggestion) => (
                 <li key={suggestion.label}>
                   <button
@@ -129,15 +137,20 @@ function HeroSection(): ReactElement {
                 </li>
               ))}
             </ul>
-            <nav className={styles.links} aria-label="Without the assistant">
-              <Link href={CATALOGUE_URL}>Browse the catalogue</Link>
-              <Link href="/publish/1">Publish an asset</Link>
+            <nav
+              className={styles.links}
+              aria-label={i18n._('Without the assistant')}
+            >
+              <Link href={CATALOGUE_URL}>{i18n._('Browse the catalogue')}</Link>
+              <Link href="/publish/1">{i18n._('Publish an asset')}</Link>
             </nav>
           </>
         )}
 
         <p className={styles.fine}>
-          AI answers can be wrong. Nothing is paid without your confirmation.
+          {i18n._(
+            'AI answers can be wrong. Nothing is paid without your confirmation.'
+          )}
         </p>
       </div>
     </section>
@@ -145,5 +158,7 @@ function HeroSection(): ReactElement {
 }
 
 export default function HomePage(): ReactElement {
+  useLingui()
+
   return <HeroSection />
 }

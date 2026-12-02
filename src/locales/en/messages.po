@@ -8,6 +8,11 @@ msgstr ""
 "Language: en\n"
 
 #. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Dismiss all notifications?"
+msgstr "Dismiss all notifications?"
+
+#. js-lingui-explicit-id
 #: src/components/Privacy/PrivacyHeader.tsx
 #: src/i18n/contentMessages.ts
 #: src/pages/[slug].tsx
@@ -67,6 +72,7 @@ msgstr "Create account"
 
 #. js-lingui-explicit-id
 #: src/components/Auth/constants.ts
+#: src/components/Chat/index.tsx
 #: src/pages/auth/login/index.tsx
 msgid "Sign in"
 msgstr "Sign in"
@@ -253,6 +259,7 @@ msgstr "Airbus Defence and Space"
 #. js-lingui-explicit-id
 #: src/components/@shared/AssetType/index.tsx
 #: src/components/Asset/AssetActions/CheckCredentials/checkCredentialsAlgo.tsx
+#: src/components/Chat/IntentCard/index.tsx
 #: src/components/ComputeWizard/UserParametersStep/index.tsx
 #: src/components/Home/Sections/Products.tsx
 #: src/components/Profile/History/ComputeJobs/index.tsx
@@ -768,6 +775,7 @@ msgstr "Data sovereignty, any cloud"
 #. js-lingui-explicit-id
 #: src/components/@shared/AssetType/index.tsx
 #: src/components/Asset/AssetActions/CheckCredentials/checkCredentialsAlgo.tsx
+#: src/components/Chat/IntentCard/index.tsx
 #: src/components/ComputeWizard/UserParametersStep/index.tsx
 #: src/components/Home/Features/scenes/AgentScene.tsx
 #: src/i18n/contentMessages.ts
@@ -907,12 +915,14 @@ msgstr "Docs"
 
 #. js-lingui-explicit-id
 #: src/components/@shared/AssetType/index.tsx
+#: src/components/@shared/FileViewer/FileToolbar.tsx
 #: src/components/@shared/ServiceTypeIcon/index.tsx
 #: src/components/AccessRequests/RequestButton.tsx
 #: src/components/AccessRequests/RequestServiceDetails.tsx
 #: src/components/Asset/AssetActions/ButtonBuy/index.tsx
 #: src/components/Asset/AssetContent/ServiceCard.tsx
 #: src/components/Bookmarks/BookmarksTable/ExpandedServices.tsx
+#: src/components/Chat/IntentCard/index.tsx
 #: src/components/Profile/History/Downloads.tsx
 #: src/components/Profile/History/ExpandedServices.tsx
 #: src/components/Publish/Services/index.tsx
@@ -1082,6 +1092,7 @@ msgstr "Format"
 #: src/components/@shared/FormInput/InputElement/EnvironmentSelection/index.tsx
 #: src/components/@shared/Price/PriceUnit.tsx
 #: src/components/Asset/AssetActions/index.tsx
+#: src/components/Chat/IntentCard/index.tsx
 #: src/components/ComputeWizard/ConfigureEnvironment/index.tsx
 #: src/components/ComputeWizard/Review/index.tsx
 #: src/components/Profile/History/Downloads.tsx
@@ -4607,11 +4618,6 @@ msgstr "Algorithm serviceId not found."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
-msgid "Algorithms for satellite images"
-msgstr "Algorithms for satellite images"
-
-#. js-lingui-explicit-id
-#: src/i18n/sourceMessages.ts
 msgid "All requested credential types are necessary for verification"
 msgstr "All requested credential types are necessary for verification"
 
@@ -4634,6 +4640,51 @@ msgstr "Approval and metadata update submitted. Waiting for confirmation."
 #: src/i18n/sourceMessages.ts
 msgid "Approval could not be confirmed. Check the transaction and retry verification."
 msgstr "Approval could not be confirmed. Check the transaction and retry verification."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive contains an invalid file size."
+msgstr "Archive contains an invalid file size."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive contains an unsafe path."
+msgstr "Archive contains an unsafe path."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive contains duplicate paths."
+msgstr "Archive contains duplicate paths."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive contains unsupported links or special entries."
+msgstr "Archive contains unsupported links or special entries."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive exceeds the 100 MB extracted size limit."
+msgstr "Archive exceeds the 100 MB extracted size limit."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive exceeds the 50 MB preview limit."
+msgstr "Archive exceeds the 50 MB preview limit."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive has too many entries."
+msgstr "Archive has too many entries."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive is closed."
+msgstr "Archive is closed."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Archive operation cancelled or timed out."
+msgstr "Archive operation cancelled or timed out."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
@@ -5077,6 +5128,11 @@ msgstr "Failed to fetch from AgroPortal"
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
+msgid "Failed to load file preview."
+msgstr "Failed to load file preview."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
 msgid "Failed to order algorithm."
 msgstr "Failed to order algorithm."
 
@@ -5097,18 +5153,13 @@ msgstr "Failed to start compute job, check console for more details."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
-msgid "Find a free dataset I can download, and prepare the download for me."
-msgstr "Find a free dataset I can download, and prepare the download for me."
-
-#. js-lingui-explicit-id
-#: src/i18n/sourceMessages.ts
-msgid "Find datasets about soil or crops"
-msgstr "Find datasets about soil or crops"
-
-#. js-lingui-explicit-id
-#: src/i18n/sourceMessages.ts
 msgid "Fixed rate exchange is not registered for this datatoken."
 msgstr "Fixed rate exchange is not registered for this datatoken."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Folder exceeds the 100 MB extracted size limit."
+msgstr "Folder exceeds the 100 MB extracted size limit."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
@@ -5126,18 +5177,8 @@ msgstr "Forever"
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
-msgid "Free datasets I can download"
-msgstr "Free datasets I can download"
-
-#. js-lingui-explicit-id
-#: src/i18n/sourceMessages.ts
 msgid "Gateway timeout"
 msgstr "Gateway timeout"
-
-#. js-lingui-explicit-id
-#: src/i18n/sourceMessages.ts
-msgid "Help me run a Compute-to-Data job: suggest a dataset and a compatible algorithm, then prepare the job."
-msgstr "Help me run a Compute-to-Data job: suggest a dataset and a compatible algorithm, then prepare the job."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
@@ -5158,6 +5199,11 @@ msgstr "Internal server error"
 #: src/i18n/sourceMessages.ts
 msgid "Invalid JSON body"
 msgstr "Invalid JSON body"
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Invalid JSON. Showing the original text."
+msgstr "Invalid JSON. Showing the original text."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
@@ -5183,6 +5229,21 @@ msgstr "Invalid algorithm policy."
 #: src/i18n/sourceMessages.ts
 msgid "Invalid compute settings or trusted algorithms."
 msgstr "Invalid compute settings or trusted algorithms."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Invalid extracted file size."
+msgstr "Invalid extracted file size."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Invalid folder entry."
+msgstr "Invalid folder entry."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Invalid folder path."
+msgstr "Invalid folder path."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
@@ -5463,6 +5524,11 @@ msgstr "Order function failed to return a transaction."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
+msgid "PDF exceeds the 50 MB preview limit."
+msgstr "PDF exceeds the 50 MB preview limit."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
 msgid "Please remove leading and trailing spaces from all fields"
 msgstr "Please remove leading and trailing spaces from all fields"
 
@@ -5654,6 +5720,11 @@ msgstr "Signing and submitting your decision automatically."
 #: src/i18n/sourceMessages.ts
 msgid "Signing and submitting your request automatically."
 msgstr "Signing and submitting your request automatically."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Streaming previews are unavailable in this browser."
+msgstr "Streaming previews are unavailable in this browser."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
@@ -6933,6 +7004,7 @@ msgstr "Rerun Job"
 #: src/components/AccessRequests/RequestButton.tsx
 #: src/components/App/index.tsx
 #: src/components/Asset/AssetActions/VpSelector/index.tsx
+#: src/components/Chat/index.tsx
 #: src/components/Profile/Header/EscrowWithdrawModal.tsx
 #: src/components/Profile/History/ComputeJobs/Details.tsx
 msgid "Close"
@@ -6940,18 +7012,29 @@ msgstr "Close"
 
 #. js-lingui-explicit-id
 #: src/components/Profile/History/ComputeJobs/Results.tsx
-msgid "ALGORITHM LOGS"
-msgstr "ALGORITHM LOGS"
+msgid "Image logs"
+msgstr "Image logs"
 
 #. js-lingui-explicit-id
 #: src/components/Profile/History/ComputeJobs/Results.tsx
-msgid "CONFIGURATION LOGS"
-msgstr "CONFIGURATION LOGS"
+msgid "Configuration logs"
+msgstr "Configuration logs"
+
+#. js-lingui-explicit-id
+#: src/components/Home/Sections/Products.tsx
+#: src/components/Profile/History/ComputeJobs/Results.tsx
+msgid "Results"
+msgstr "Results"
 
 #. js-lingui-explicit-id
 #: src/components/Profile/History/ComputeJobs/Results.tsx
-msgid "PUBLISH LOGS"
-msgstr "PUBLISH LOGS"
+msgid "Algorithms logs"
+msgstr "Algorithms logs"
+
+#. js-lingui-explicit-id
+#: src/components/Profile/History/ComputeJobs/Results.tsx
+msgid "Publish logs"
+msgstr "Publish logs"
 
 #. js-lingui-explicit-id
 #: src/components/Profile/History/ComputeJobs/Results.tsx
@@ -6960,14 +7043,13 @@ msgstr "RESULTS ({name})"
 
 #. js-lingui-explicit-id
 #: src/components/Profile/History/ComputeJobs/Results.tsx
-msgid "Download {value0}"
-msgstr "Download {value0}"
+msgid "Preview {name}"
+msgstr "Preview {name}"
 
 #. js-lingui-explicit-id
-#: src/components/Home/Sections/Products.tsx
 #: src/components/Profile/History/ComputeJobs/Results.tsx
-msgid "Results"
-msgstr "Results"
+msgid "Download {value0}"
+msgstr "Download {value0}"
 
 #. js-lingui-explicit-id
 #: src/components/Profile/History/ComputeJobs/Results.tsx
@@ -7127,6 +7209,55 @@ msgid "Always on"
 msgstr "Always on"
 
 #. js-lingui-explicit-id
+#: src/components/Home/index.tsx
+msgid "Connect your wallet to send. Your message stays here."
+msgstr "Connect your wallet to send. Your message stays here."
+
+#. js-lingui-explicit-id
+#: src/components/Auth/constants.ts
+#: src/components/Chat/index.tsx
+#: src/components/Home/index.tsx
+msgid "Connect wallet"
+msgstr "Connect wallet"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/AssistantButton.tsx
+#: src/components/Home/index.tsx
+msgid "AI Assistant"
+msgstr "AI Assistant"
+
+#. js-lingui-explicit-id
+#: src/components/Home/index.tsx
+msgid "Ask in your own words. The assistant finds datasets and algorithms for you, and prepares downloads and Compute-to-Data jobs for you to confirm."
+msgstr "Ask in your own words. The assistant finds datasets and algorithms for you, and prepares downloads and Compute-to-Data jobs for you to confirm."
+
+#. js-lingui-explicit-id
+#: src/components/Home/index.tsx
+msgid "Try asking"
+msgstr "Try asking"
+
+#. js-lingui-explicit-id
+#: src/components/Home/index.tsx
+msgid "Without the assistant"
+msgstr "Without the assistant"
+
+#. js-lingui-explicit-id
+#: src/components/Home/index.tsx
+msgid "Browse the catalogue"
+msgstr "Browse the catalogue"
+
+#. js-lingui-explicit-id
+#: src/components/Home/index.tsx
+msgid "Publish an asset"
+msgstr "Publish an asset"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+#: src/components/Home/index.tsx
+msgid "AI answers can be wrong. Nothing is paid without your confirmation."
+msgstr "AI answers can be wrong. Nothing is paid without your confirmation."
+
+#. js-lingui-explicit-id
 #: src/components/Home/Sections/Products.tsx
 msgid "</>"
 msgstr "</>"
@@ -7162,6 +7293,7 @@ msgid "Org C"
 msgstr "Org C"
 
 #. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
 #: src/components/Home/Features/scenes/AgentScene.tsx
 msgid "compute"
 msgstr "compute"
@@ -7588,6 +7720,11 @@ msgstr "You need to connect your EVM wallet first"
 
 #. js-lingui-explicit-id
 #: src/components/Footer/Footer.tsx
+msgid " · Powered by Ocean Enterprise"
+msgstr " · Powered by Ocean Enterprise"
+
+#. js-lingui-explicit-id
+#: src/components/Footer/Footer.tsx
 msgid "Developed by Universitat de Lleida and powered by Ocean Enterprise. Learn more about the project!"
 msgstr "Developed by Universitat de Lleida and powered by Ocean Enterprise. Learn more about the project!"
 
@@ -7862,6 +7999,7 @@ msgid "Approve and deposit funds in escrow if necessary"
 msgstr "Approve and deposit funds in escrow if necessary"
 
 #. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
 #: src/components/ComputeWizard/progress.ts
 msgid "Escrow"
 msgstr "Escrow"
@@ -8039,6 +8177,7 @@ msgid "Open {label} asset"
 msgstr "Open {label} asset"
 
 #. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
 #: src/components/ComputeWizard/Review/index.tsx
 msgid "Done"
 msgstr "Done"
@@ -8234,6 +8373,7 @@ msgid "Show less"
 msgstr "Show less"
 
 #. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
 #: src/components/Asset/AssetContent/index.tsx
 #: src/components/Asset/AssetContent/ServiceCard.tsx
 #: src/components/ComputeWizard/PreviewSelectionStep/index.tsx
@@ -8577,6 +8717,715 @@ msgid "Sufficient escrow balance available for this job."
 msgstr "Sufficient escrow balance available for this job."
 
 #. js-lingui-explicit-id
+#: src/components/Chat/AssistantButton.tsx
+msgid "Open the AgrospAI Assistant ({value0})"
+msgstr "Open the AgrospAI Assistant ({value0})"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/AssistantButton.tsx
+msgid "<0>New:</0> find, buy and download data, or run Compute-to-Data jobs, by chat."
+msgstr "<0>New:</0> find, buy and download data, or run Compute-to-Data jobs, by chat."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/AssistantButton.tsx
+msgid "Dismiss"
+msgstr "Dismiss"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/RequestDialog.tsx
+#: src/components/Chat/Composer.tsx
+msgid "Message"
+msgstr "Message"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/Composer.tsx
+msgid "Search, download or run a job…"
+msgstr "Search, download or run a job…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/Composer.tsx
+msgid "Stop"
+msgstr "Stop"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/Composer.tsx
+msgid "Send"
+msgstr "Send"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Searched the catalogue"
+msgstr "Searched the catalogue"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Read the details of an asset"
+msgstr "Read the details of an asset"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Checked compatible algorithms"
+msgstr "Checked compatible algorithms"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Checked compatible datasets"
+msgstr "Checked compatible datasets"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Listed the compute environments"
+msgstr "Listed the compute environments"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Prepared a job"
+msgstr "Prepared a job"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Prepared a download"
+msgstr "Prepared a download"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Checked the market"
+msgstr "Checked the market"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Checked the market ({value0})"
+msgstr "Checked the market ({value0})"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Consulted the market"
+msgstr "Consulted the market"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Results of {algorithm} on {dataset}"
+msgstr "Results of {algorithm} on {dataset}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Log of {algorithm} on {dataset}"
+msgstr "Log of {algorithm} on {dataset}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Open {name}"
+msgstr "Open {name}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "AgrospAI "
+msgstr "AgrospAI "
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Assistant"
+msgstr "Assistant"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Make narrower"
+msgstr "Make narrower"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Make wider"
+msgstr "Make wider"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "an earlier visit"
+msgstr "an earlier visit"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Conversation deleted."
+msgstr "Conversation deleted."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Your last conversation is from {value0}. A new one starts here."
+msgstr "Your last conversation is from {value0}. A new one starts here."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Undo"
+msgstr "Undo"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Continue it"
+msgstr "Continue it"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Memory full: the assistant reads only the last {value0} messages. Start a new chat to begin fresh."
+msgstr "Memory full: the assistant reads only the last {value0} messages. Start a new chat to begin fresh."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Memory {value0}% used. Past 100%, the assistant stops reading the oldest messages."
+msgstr "Memory {value0}% used. Past 100%, the assistant stops reading the oldest messages."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid " Last answer: {value0}{value1} tokens."
+msgstr " Last answer: {value0}{value1} tokens."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid " of {tokens}"
+msgstr " of {tokens}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "More options"
+msgstr "More options"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Sign out and delete conversation"
+msgstr "Sign out and delete conversation"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "New chat"
+msgstr "New chat"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Start a new conversation"
+msgstr "Start a new conversation"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Find data by chat"
+msgstr "Find data by chat"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Say what you are looking for, in your own words, and I search the catalogue. Sign in with your wallet to also download datasets or run Compute-to-Data jobs."
+msgstr "Say what you are looking for, in your own words, and I search the catalogue. Sign in with your wallet to also download datasets or run Compute-to-Data jobs."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Find, buy and use data by chat"
+msgstr "Find, buy and use data by chat"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Search the catalogue, download datasets or run Compute-to-Data jobs: just say what you need. I prepare each action, and you check it and sign it in your wallet."
+msgstr "Search the catalogue, download datasets or run Compute-to-Data jobs: just say what you need. I prepare each action, and you check it and sign it in your wallet."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "What I can do"
+msgstr "What I can do"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Search the catalogue"
+msgstr "Search the catalogue"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Buy and download"
+msgstr "Buy and download"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Run Compute-to-Data jobs"
+msgstr "Run Compute-to-Data jobs"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "The assistant no longer reads the messages above."
+msgstr "The assistant no longer reads the messages above."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Searching the market…"
+msgstr "Searching the market…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Thinking…"
+msgstr "Thinking…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Follow the answer"
+msgstr "Follow the answer"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Jump to latest"
+msgstr "Jump to latest"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Waiting for signature…"
+msgstr "Waiting for signature…"
+
+#. js-lingui-explicit-id
+#: src/components/Auth/constants.ts
+#: src/components/Chat/index.tsx
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Switch network"
+msgstr "Switch network"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Sign a message with your wallet to use the assistant. It costs no gas and authorizes no transaction."
+msgstr "Sign a message with your wallet to use the assistant. It costs no gas and authorizes no transaction."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "AgrospAI Assistant"
+msgstr "AgrospAI Assistant"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Find a free dataset I can download, and prepare the download for me."
+msgstr "Find a free dataset I can download, and prepare the download for me."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Help me run a Compute-to-Data job: suggest a dataset and a compatible algorithm, then prepare the job."
+msgstr "Help me run a Compute-to-Data job: suggest a dataset and a compatible algorithm, then prepare the job."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "What is this asset and what does it cost?"
+msgstr "What is this asset and what does it cost?"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "What is the asset {value0} and what does it cost?"
+msgstr "What is the asset {value0} and what does it cost?"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Get this asset for me"
+msgstr "Get this asset for me"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Prepare what I need to use the asset {value0}: a download if it can be downloaded, otherwise a Compute-to-Data job with a compatible algorithm or dataset."
+msgstr "Prepare what I need to use the asset {value0}: a download if it can be downloaded, otherwise a Compute-to-Data job with a compatible algorithm or dataset."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "What can I run with this asset?"
+msgstr "What can I run with this asset?"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "What can I run with the asset {value0}? Show what it is compatible with."
+msgstr "What can I run with the asset {value0}? Show what it is compatible with."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Find algorithms for satellite images"
+msgstr "Find algorithms for satellite images"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Download a free dataset"
+msgstr "Download a free dataset"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Run an algorithm without downloading the data"
+msgstr "Run an algorithm without downloading the data"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Find datasets about soil or crops"
+msgstr "Find datasets about soil or crops"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Run an algorithm on a dataset"
+msgstr "Run an algorithm on a dataset"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Free datasets I can download"
+msgstr "Free datasets I can download"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Which datasets can I download for free?"
+msgstr "Which datasets can I download for free?"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/suggestions.ts
+msgid "Algorithms for satellite images"
+msgstr "Algorithms for satellite images"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "not set"
+msgstr "not set"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "yes"
+msgstr "yes"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "no"
+msgstr "no"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "Required: give it a value."
+msgstr "Required: give it a value."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "This value is not valid."
+msgstr "This value is not valid."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "Choose…"
+msgstr "Choose…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "Not set"
+msgstr "Not set"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "Edit the parameters of {value0}"
+msgstr "Edit the parameters of {value0}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "Edit parameters"
+msgstr "Edit parameters"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "Edited"
+msgstr "Edited"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "Parameters of {name}"
+msgstr "Parameters of {name}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/ParameterForm.tsx
+msgid "Undo changes"
+msgstr "Undo changes"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "The compute node has no gas to start paid jobs right now. Nothing was charged for the job: your deposit stays in your escrow. Try again later, or tell the market operator."
+msgstr "The compute node has no gas to start paid jobs right now. Nothing was charged for the job: your deposit stays in your escrow. Try again later, or tell the market operator."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "You cancelled it in your wallet."
+msgstr "You cancelled it in your wallet."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "It could not be completed. Please try again."
+msgstr "It could not be completed. Please try again."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Already bought"
+msgstr "Already bought"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Confirm the purchase of {value0} ({value1}) in your wallet: approve, then buy…"
+msgstr "Confirm the purchase of {value0} ({value1}) in your wallet: approve, then buy…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Confirm the free order of {value0} in your wallet (you pay gas)…"
+msgstr "Confirm the free order of {value0} in your wallet (you pay gas)…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Confirm the escrow deposit in your wallet: approve, then deposit…"
+msgstr "Confirm the escrow deposit in your wallet: approve, then deposit…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Confirm the escrow authorization in your wallet…"
+msgstr "Confirm the escrow authorization in your wallet…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Sign the job in your wallet…"
+msgstr "Sign the job in your wallet…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "The job costs {value0}: you deposit {value1}{value2}"
+msgstr "The job costs {value0}: you deposit {value1}{value2}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid " and use {amount} you already have in escrow"
+msgstr " and use {amount} you already have in escrow"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "The job costs {value0}, paid from your escrow funds"
+msgstr "The job costs {value0}, paid from your escrow funds"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid ". The node takes what the job uses; the rest stays in your escrow and can be withdrawn in your profile."
+msgstr ". The node takes what the job uses; the rest stays in your escrow and can be withdrawn in your profile."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Total"
+msgstr "Total"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid " now"
+msgstr " now"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Compute-to-Data job"
+msgstr "Compute-to-Data job"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Free Compute-to-Data job"
+msgstr "Free Compute-to-Data job"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Dataset purchase"
+msgstr "Dataset purchase"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Free dataset download"
+msgstr "Free dataset download"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Sign the access check for {value0} in your wallet…"
+msgstr "Sign the access check for {value0} in your wallet…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Confirm the purchase ({value0}) in your wallet: approve, then buy…"
+msgstr "Confirm the purchase ({value0}) in your wallet: approve, then buy…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Confirm the free order in your wallet (you pay gas)…"
+msgstr "Confirm the free order in your wallet (you pay gas)…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid ". Prepared earlier: ask again to run it."
+msgstr ". Prepared earlier: ask again to run it."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "I agree to pay {value0}"
+msgstr "I agree to pay {value0}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "I agree that {value0} of my escrow funds pay for the job"
+msgstr "I agree that {value0} of my escrow funds pay for the job"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "This was prepared for another wallet. Ask again with the connected one."
+msgstr "This was prepared for another wallet. Ask again with the connected one."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Checking it with the market…"
+msgstr "Checking it with the market…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "It cannot run from the chat: {value0}."
+msgstr "It cannot run from the chat: {value0}."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Runs"
+msgstr "Runs"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "In the paid environment with {cpu} CPU, {ram} GB RAM and {disk} GB disk, for up to {minutes} minutes"
+msgstr "In the paid environment with {cpu} CPU, {ram} GB RAM and {disk} GB disk, for up to {minutes} minutes"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "In the free environment, for up to {minutes} minutes"
+msgstr "In the free environment, for up to {minutes} minutes"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Order"
+msgstr "Order"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Already ordered: no transaction"
+msgstr "Already ordered: no transaction"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "A free order on the network: you pay a little gas"
+msgstr "A free order on the network: you pay a little gas"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "These assets ask for credentials from your SSI wallet:"
+msgstr "These assets ask for credentials from your SSI wallet:"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "I agree to the <0>Terms and Conditions</0>"
+msgstr "I agree to the <0>Terms and Conditions</0>"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "I agree to the license terms under which <0/> {count, plural, one {was} other {were}} made available"
+msgstr "I agree to the license terms under which <0/> {count, plural, one {was} other {were}} made available"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid " and "
+msgstr " and "
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Your wallet asks for up to {transactions, plural, one {# transaction} other {# transactions}} and {signatures, plural, one {# signature} other {# signatures}}."
+msgstr "Your wallet asks for up to {transactions, plural, one {# transaction} other {# transactions}} and {signatures, plural, one {# signature} other {# signatures}}."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Free: nothing is paid and no transaction is sent. You sign {signatures, plural, one {# message} other {# messages}} in your wallet."
+msgstr "Free: nothing is paid and no transaction is sent. You sign {signatures, plural, one {# message} other {# messages}} in your wallet."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Nothing is paid to the publisher. You sign in your wallet to download."
+msgstr "Nothing is paid to the publisher. You sign in your wallet to download."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Pay {amount} and run the job"
+msgstr "Pay {amount} and run the job"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Pay {amount} and download"
+msgstr "Pay {amount} and download"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Run the job"
+msgstr "Run the job"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Working…"
+msgstr "Working…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "What was already bought stays yours: trying again checks it and does not buy it twice. Escrow funds can be withdrawn in <0>your profile</0>."
+msgstr "What was already bought stays yours: trying again checks it and does not buy it twice. Escrow funds can be withdrawn in <0>your profile</0>."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Try again"
+msgstr "Try again"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "The job is done and its results are ready."
+msgstr "The job is done and its results are ready."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Job started. {value0}"
+msgstr "Job started. {value0}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Status: {status}."
+msgstr "Status: {status}."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Waiting for its status…"
+msgstr "Waiting for its status…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Ask about the results"
+msgstr "Ask about the results"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Open the report"
+msgstr "Open the report"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "Sign in your wallet to read the results, then wait while they download…"
+msgstr "Sign in your wallet to read the results, then wait while they download…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "The results could not be read: {value0}"
+msgstr "The results could not be read: {value0}"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "You sign once in your wallet to read them. The assistant can then explain them, and HTML reports open from here."
+msgstr "You sign once in your wallet to read them. The assistant can then explain them, and HTML reports open from here."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "The results have no HTML report. Download them from your compute jobs."
+msgstr "The results have no HTML report. Download them from your compute jobs."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "See it and its results in your compute jobs"
+msgstr "See it and its results in your compute jobs"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/IntentCard/index.tsx
+msgid "The download has started in your browser."
+msgstr "The download has started in your browser."
+
+#. js-lingui-explicit-id
 #: src/components/Bookmarks/index.tsx
 msgid "{count} selected"
 msgstr "{count} selected"
@@ -8764,11 +9613,6 @@ msgstr "SSI session established"
 
 #. js-lingui-explicit-id
 #: src/components/Auth/constants.ts
-msgid "Connect wallet"
-msgstr "Connect wallet"
-
-#. js-lingui-explicit-id
-#: src/components/Auth/constants.ts
 msgid "Connect with Metamask"
 msgstr "Connect with Metamask"
 
@@ -8801,11 +9645,6 @@ msgstr "Connecting Signer Server..."
 #: src/components/Auth/constants.ts
 msgid "Connect SSI wallet"
 msgstr "Connect SSI wallet"
-
-#. js-lingui-explicit-id
-#: src/components/Auth/constants.ts
-msgid "Switch network"
-msgstr "Switch network"
 
 #. js-lingui-explicit-id
 #: src/components/Auth/constants.ts
@@ -9088,6 +9927,7 @@ msgstr "Connect to the asset network to submit changes."
 
 #. js-lingui-explicit-id
 #: src/components/@shared/DfnsRegistrationModal/index.tsx
+#: src/components/AccessRequests/DismissAll.tsx
 #: src/components/Asset/AssetActions/DidSelector/index.tsx
 #: src/components/Asset/Edit/FormActions.tsx
 msgid "Cancel"
@@ -10005,6 +10845,21 @@ msgid "Custom duration (seconds)"
 msgstr "Custom duration (seconds)"
 
 #. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Dismiss all"
+msgstr "Dismiss all"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Could not dismiss all notifications. Please try again."
+msgstr "Could not dismiss all notifications. Please try again."
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Dismissing…"
+msgstr "Dismissing…"
+
+#. js-lingui-explicit-id
 #: src/components/AccessRequests/Identifier.tsx
 msgid "Copy {label}"
 msgstr "Copy {label}"
@@ -10197,11 +11052,6 @@ msgstr "Requester"
 #: src/components/AccessRequests/RequestTable.tsx
 msgid "Expires"
 msgstr "Expires"
-
-#. js-lingui-explicit-id
-#: src/components/AccessRequests/RequestDialog.tsx
-msgid "Message"
-msgstr "Message"
 
 #. js-lingui-explicit-id
 #: src/components/AccessRequests/RequestDialog.tsx
@@ -10525,6 +11375,7 @@ msgstr "Copy to clipboard"
 #. js-lingui-explicit-id
 #: src/components/@shared/atoms/Copy/index.tsx
 #: src/components/@shared/atoms/CopyIconButton/index.tsx
+#: src/components/@shared/FileViewer/JsonViewer.tsx
 msgid "Copied"
 msgstr "Copied"
 
@@ -11521,6 +12372,260 @@ msgid "WKT"
 msgstr "WKT"
 
 #. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+msgid "Archive nesting limit reached. Download this archive to open it."
+msgstr "Archive nesting limit reached. Download this archive to open it."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+msgid " Use Download to save the archive."
+msgstr " Use Download to save the archive."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+msgid "Opening archive…"
+msgstr "Opening archive…"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+msgid "Extracting file…"
+msgstr "Extracting file…"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+msgid "This folder contains no files."
+msgstr "This folder contains no files."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+msgid "Archive contents"
+msgstr "Archive contents"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+msgid "Archive pages"
+msgstr "Archive pages"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+#: src/components/@shared/FileViewer/CsvViewer.tsx
+msgid "Previous"
+msgstr "Previous"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+msgid "Page {page}"
+msgstr "Page {page}"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/ArchiveViewer.tsx
+#: src/components/@shared/FileViewer/CsvViewer.tsx
+msgid "Next"
+msgstr "Next"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/Breadcrumb.tsx
+msgid "File path"
+msgstr "File path"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/Breadcrumb.tsx
+msgid "Show intermediate folders"
+msgstr "Show intermediate folders"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/Breadcrumb.tsx
+msgid "Close path menu"
+msgstr "Close path menu"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/Breadcrumb.tsx
+msgid "Intermediate folders"
+msgstr "Intermediate folders"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/CsvViewer.tsx
+msgid "First row contains headers"
+msgstr "First row contains headers"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/CsvViewer.tsx
+msgid "{rows} preview rows, {columns} columns. Preview limited to {maxRows} rows and {maxColumns} columns."
+msgstr "{rows} preview rows, {columns} columns. Preview limited to {maxRows} rows and {maxColumns} columns."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/CsvViewer.tsx
+msgid "CSV parsing warning: "
+msgstr "CSV parsing warning: "
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/CsvViewer.tsx
+msgid "Column {value0}"
+msgstr "Column {value0}"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/CsvViewer.tsx
+msgid "CSV pages"
+msgstr "CSV pages"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/CsvViewer.tsx
+msgid "Page {page} of {pages}"
+msgstr "Page {page} of {pages}"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FilePreview.tsx
+msgid "Unable to preview this file. Use Download to save it."
+msgstr "Unable to preview this file. Use Download to save it."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FilePreview.tsx
+msgid "Unable to display this file. Use Download to save it."
+msgstr "Unable to display this file. Use Download to save it."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FilePreview.tsx
+msgid "Preview is unavailable for this file type. Use Download to save the file."
+msgstr "Preview is unavailable for this file type. Use Download to save the file."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FilePreview.tsx
+#: src/components/@shared/FileViewer/PreviewLoader.tsx
+#: src/components/@shared/FileViewer/TextViewer.tsx
+msgid "Loading preview…"
+msgstr "Loading preview…"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FileToolbar.tsx
+msgid "Downloading"
+msgstr "Downloading"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FileToolbar.tsx
+msgid "Download failed. Please try again."
+msgstr "Download failed. Please try again."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FileToolbar.tsx
+msgid "Go back"
+msgstr "Go back"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FileToolbar.tsx
+msgid "Download folder"
+msgstr "Download folder"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FileToolbar.tsx
+msgid "Download archive"
+msgstr "Download archive"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FileToolbar.tsx
+msgid "Download file"
+msgstr "Download file"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/FileToolbar.tsx
+msgid "Open in new tab"
+msgstr "Open in new tab"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/HtmlViewer.tsx
+msgid " Use Download to save the HTML."
+msgstr " Use Download to save the HTML."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/HtmlViewer.tsx
+msgid "Loading HTML…"
+msgstr "Loading HTML…"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/HtmlViewer.tsx
+msgid "HTML exceeds the 2 MB preview limit. Download the file to view it."
+msgstr "HTML exceeds the 2 MB preview limit. Download the file to view it."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
+msgid "{name} ({count, plural, one {# item} other {# items}})"
+msgstr "{name} ({count, plural, one {# item} other {# items}})"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
+msgid "{name} ({count, plural, one {# key} other {# keys}})"
+msgstr "{name} ({count, plural, one {# key} other {# keys}})"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
+msgid "Maximum preview depth reached."
+msgstr "Maximum preview depth reached."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
+msgid "JSON viewer"
+msgstr "JSON viewer"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
+msgid "Tree view"
+msgstr "Tree view"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
+msgid "Raw JSON"
+msgstr "Raw JSON"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
+msgid "Copy JSON"
+msgstr "Copy JSON"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/JsonViewer.tsx
+msgid "Unable to copy"
+msgstr "Unable to copy"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/PdfViewer.tsx
+msgid " Use Download to save the PDF."
+msgstr " Use Download to save the PDF."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/PdfViewer.tsx
+msgid "Loading PDF…"
+msgstr "Loading PDF…"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/PdfViewer.tsx
+msgid "Your browser cannot display this PDF. Use Download to save it."
+msgstr "Your browser cannot display this PDF. Use Download to save it."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/TextViewer.tsx
+msgid " Use Download to save the file."
+msgstr " Use Download to save the file."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/TextViewer.tsx
+msgid "JSON exceeds the 5 MB preview limit. Download the file to view it."
+msgstr "JSON exceeds the 5 MB preview limit. Download the file to view it."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/TextViewer.tsx
+msgid "Partial preview: only the first 2 MB are shown. The last row or line may be incomplete."
+msgstr "Partial preview: only the first 2 MB are shown. The last row or line may be incomplete."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/TextViewer.tsx
+msgid "Loading table…"
+msgstr "Loading table…"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/FileViewer/TextViewer.tsx
+msgid "Loading JSON…"
+msgstr "Loading JSON…"
+
+#. js-lingui-explicit-id
 #: src/components/@shared/FileUpload/helper.ts
 msgid "{value0} MB"
 msgstr "{value0} MB"
@@ -12354,3 +13459,18 @@ msgstr ""
 #: src/@context/Profile/index.tsx
 msgid "Request cancelled."
 msgstr "Request cancelled."
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+#~ msgid "Dismiss notifications?"
+#~ msgstr "Dismiss notifications?"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+#~ msgid "Dismiss all notifications for the received requests in this table?"
+#~ msgstr "Dismiss all notifications for the received requests in this table?"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+#~ msgid "Dismiss all notifications for the sent requests in this table?"
+#~ msgstr "Dismiss all notifications for the sent requests in this table?"

@@ -63,6 +63,9 @@ npm start
 This will start the development server under
 `http://localhost:8008`.
 
+For Turbopack setup, the Webpack fallback, and reload benchmarks, see
+[Development reload performance](docs/development-reload-performance.md).
+
 ### Choose the Ocean node
 
 Keep production node settings in `.env` and local overrides in `.env.local`.

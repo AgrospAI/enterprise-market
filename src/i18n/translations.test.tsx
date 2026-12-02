@@ -1,3 +1,4 @@
+import { suggestionsFor } from '../components/Chat/suggestions'
 import { act, render, screen } from '@testing-library/react'
 import { I18nProvider } from '@lingui/react'
 import AssetType from '../components/@shared/AssetType'
@@ -120,4 +121,19 @@ test('updates publish feedback even when form state contains a previous translat
   act(() => i18n.activate('en'))
   expect(screen.getByText('Create Tokens & Pricing')).toBeInTheDocument()
   expect(screen.queryByText('Crear Tokens y Precios')).not.toBeInTheDocument()
+})
+
+test('localizes suggested prompts while preserving asset identifiers', () => {
+  const did = 'did:op:1234'
+  i18n.activate('es')
+  const spanish = suggestionsFor('/asset/[did]', did)
+  expect(spanish[0].label).toBe('¿Qué es este activo y cuánto cuesta?')
+  expect(spanish[0].prompt).toBe(`¿Qué es el activo ${did} y cuánto cuesta?`)
+  expect(suggestionsFor('/search')[1].prompt).toBe(
+    'Busca un conjunto de datos gratuito que pueda descargar y prepárame la descarga.'
+  )
+  i18n.activate('de')
+  const german = suggestionsFor('/asset/[did]', did)
+  expect(german[0].label).toBe('Was ist dieses Asset und was kostet es?')
+  expect(german[0].prompt).toBe(`Was ist das Asset ${did} und was kostet es?`)
 })
