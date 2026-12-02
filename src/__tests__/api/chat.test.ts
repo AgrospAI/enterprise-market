@@ -26,6 +26,7 @@ import {
   SIGN_IN_SHOWN,
   SYSTEM_PROMPT
 } from '../../pages/api/chat/_loop'
+import { GLOSSARY } from '../../pages/api/chat/_glossary'
 import { connectMcp } from '../../pages/api/chat/_mcp'
 import { createRateLimiter } from '../../pages/api/chat/_rateLimit'
 import {
@@ -200,6 +201,14 @@ describe('runChatLoop', () => {
     })
     expect(ANONYMOUS_SYSTEM_PROMPT).toContain('sign in')
     expect(ANONYMOUS_SYSTEM_PROMPT).not.toContain('job_results')
+  })
+
+  it("explains the market's own words to signed-in and anonymous users", () => {
+    expect(SYSTEM_PROMPT).toContain(GLOSSARY)
+    expect(ANONYMOUS_SYSTEM_PROMPT).toContain(GLOSSARY)
+    expect(GLOSSARY).toContain('unlisted')
+    // Sent with every message: keep it short.
+    expect(GLOSSARY.length).toBeLessThan(4000)
   })
 
   it('asks a visitor without a session to sign in, without the MCP server', async () => {

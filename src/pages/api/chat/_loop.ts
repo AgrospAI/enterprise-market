@@ -4,6 +4,7 @@ import type {
   ChatUsage,
   JobResultAttachment
 } from 'src/@types/Chat'
+import { GLOSSARY } from './_glossary'
 import {
   ChatIntent,
   IntentAssetRef,
@@ -112,7 +113,9 @@ Job results:
 - An HTML file of the results (a report or an interactive map) opens from the "Open the report" button on the job's card, and from its "Open <file name>" link under the user's message. When the results have one, end by telling the user to open it there to see it in full. Never write a link to it yourself.
 - If the user asks about the results of a job and none were given in the conversation, tell them to press "Ask about the results" on the job's card in this chat, or "Open the report" to see an HTML report. Do not send them elsewhere.
 
-${answerRules(false)}`
+${answerRules(false)}
+
+${GLOSSARY}`
 
 /**
  * For a visitor who has not signed in with a wallet: the only tool is
@@ -134,7 +137,9 @@ What you cannot do yet:
 - A question about how an asset is accessed, what it costs or what it contains is not a request to download: do not call request_sign_in for it. Search for the asset and answer from the result, as a list item with its link: its price and whether it is a download or Compute-to-Data. You may add that downloading or running a job needs signing in.
 - Answer about an asset only with what the search result says. For more, give its link: its page in the market has all the details.
 
-${answerRules(true)}`
+${answerRules(true)}
+
+${GLOSSARY}`
 
 // An asset word next to a word for owning it, in either order.
 const OWNS_ASSETS =
