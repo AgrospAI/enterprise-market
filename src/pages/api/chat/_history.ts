@@ -106,7 +106,7 @@ export function historyNote(result: string): string {
   return `
 
 Earlier answers in this conversation named the assets below. The server has just looked each one up in the catalogue; this is what the catalogue says now, and it overrides anything an earlier answer said:
-- "removedNonexistent" counts assets earlier answers named that do not exist in the catalogue. The server removed those lines from the earlier answers. An asset not listed under "exist" is not real: never link, describe or repeat it. If the user asks about it, say plainly that it is not in the catalogue and that the earlier answer was a mistake.
+- "removedNonexistent" counts assets earlier answers named that do not exist in the catalogue. The server removed those lines from the earlier answers. An asset not listed under "exist" is not real: never link, describe or repeat it. If the user asks about it, say plainly that it is not in the catalogue and that the earlier answer was a mistake. An earlier answer that named such assets is not reliable in anything else either: do not repeat, defend or explain its figures or claims; give only what the tool results of this message show.
 - The assets under "exist" are real. If the user says one does not exist, it does: give its link again. Use the names, prices and access types below, and correct an earlier answer that said otherwise.
 <history_check>
 ${result}
@@ -126,6 +126,27 @@ interface Checked {
  * exists gets what the catalogue says about it next to its first mention. The
  * model copies earlier answers closely, so the correction has to be in them.
  */
+/** Ends an earlier answer that named assets the catalogue does not have. */
+export const UNRELIABLE_ANSWER = `[note from the server: this answer named assets that do not exist, so its figures and other claims are not reliable either]`
+
+/**
+ * The numbers of an answer that also named invented assets, outside its links:
+ * told they were unreliable, the model still repeated them ("there are 12").
+ */
+function hideFigures(content: string): string {
+  return content
+    .split(/(\[[^\]]*\]\([^)]*\))/)
+    .map((part, i) =>
+      i % 2 === 1 || part.startsWith('- [removed')
+        ? part
+        : part.replace(
+            /(?<![\w.:/-])\d+(?:[.,]\d+)?(?![\w/-])/g,
+            '[unverified]'
+          )
+    )
+    .join('')
+}
+
 export function rewriteHistory(
   messages: ChatMessage[],
   result: string
@@ -135,6 +156,7 @@ export function rewriteHistory(
   return messages.map((message) => {
     if (message.role !== 'assistant') return message
     const annotated = new Set<string>()
+    let removed = false
     const content = message.content
       .split('\n')
       .map((line) => {
@@ -142,6 +164,7 @@ export function rewriteHistory(
           d.toLowerCase().replace(/[.,;:]+$/, '')
         )
         if (dids.some((did) => byDid.get(did)?.exists === false)) {
+          removed = true
           return '- [removed by the server: this line named an asset that does not exist in the catalogue]'
         }
         let out = line
@@ -157,6 +180,13 @@ export function rewriteHistory(
         return out
       })
       .join('\n')
-    return { ...message, content }
+    // The model defended the figures of an answer that had invented assets
+    // ("the 12 were a narrower search"): the warning goes where it reads them.
+    return {
+      ...message,
+      content: removed
+        ? `${hideFigures(content)}\n${UNRELIABLE_ANSWER}`
+        : content
+    }
   })
 }

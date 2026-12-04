@@ -22,6 +22,9 @@ import {
   parseToolArguments,
   MY_ASSETS_TOOL,
   MY_ASSETS_TOOL_DEFINITION,
+  NO_LOOKUP_RESULT,
+  NO_LOOKUP_TOOL,
+  NO_LOOKUP_TOOL_DEFINITION,
   SIGN_IN_TOOL,
   SIGN_IN_TOOL_DEFINITION,
   myAssetsArguments,
@@ -58,14 +61,20 @@ function answerRules(isAnonymous: boolean): string {
 - Answer only from the tool results of this message${
     isAnonymous ? '' : ' and job results'
   }. Your earlier answers in the conversation are not a source: they may be wrong. Name an asset, its DID or its link only if a tool returned it for this message, copying its name and marketUrl exactly. Never invent assets, titles, DIDs, prices, dates, versions or links.
-- If the user asks for something the tool results do not give (a date, a version, a difference between assets, a number of rows, a licence), say that the catalogue does not give it${
+- If the user asks for something the tool results do not give (a date, a version, how assets differ beyond the fields of their results, a number of rows, a licence), say that the catalogue does not give it${
     isAnonymous ? " and give the asset's link" : ''
   }. Do not guess it or explain it.
-- If the user names an asset or a DID, look it up before answering. If no tool result has it, say you cannot find it in the catalogue, and do not describe it. A similar real asset may be offered, saying it is a different one.
-- If the user disagrees, insists or says something does not exist, check it again with the tools and answer with what they return, even if it contradicts the user or your earlier answer. If your earlier answer named something the tools do not return, say plainly that it was a mistake and that it is not in the catalogue, without making up why.
+- To compare assets, name only the fields whose values differ in their results (for example the publisher, the published date or the price), and never call them the same or say what else differs. Descriptions that are cut short cannot show that two assets are the same.
+- A description marked descriptionTruncated (it ends in "…") is cut short: say only what it says, and never finish it in your own words${
+    isAnonymous ? '' : '; get_asset has the full one'
+  }.
+- Name a price's token only by the tokenSymbol of the result; without one, give the amount alone. Say download or Compute-to-Data from the service's accessType.
+- If the user names an asset or a DID, look it up before answering. If no tool result has it, start by saying you cannot find it in the catalogue, and do not describe it or act as if it existed. A similar real asset may be offered, saying it is a different one.
+- If the user disagrees, insists or says something does not exist, check it again with the tools and answer with what they return, even if it contradicts the user or your earlier answer. If your earlier answer named something the tools do not return, say plainly that it was a mistake and that it is not in the catalogue, without making up why. Call an earlier answer a mistake only if it is in the conversation and said so. A figure in an earlier answer is not a source: do not defend or explain it, give the one the tools return now. Never give a reason why the user sees or remembers something different (a display problem, a cache, an update).
 - When nothing relevant is found, say so in one sentence and list nothing.
 - Keep it short: the whole answer under 120 words, not counting links. The user waits for every word.
-- Start with one sentence that answers directly. To say how many assets match, give the "total" of the search result, never a number you count or estimate, and only for that search's topic.
+- Start with one sentence that answers directly. To say how many assets match, give the "total" of the search result, never a number you count or estimate, and only for that search's topic. A total counts what matched the search words, which can include assets with other names: say how many the search finds, never that they all have the name searched for. If no total answers the question (for example how many results share a name), list them instead of giving a number.
+- A search returns one page of its total: what you say about the results is about the ones returned, never about all of the total.
 - Show at most 3 assets, the most relevant first. If more match, the first sentence says how many there are.
 - Show each asset as a list item: **[Name](marketUrl)** followed by a dash and one short sentence on what it contains, its price and how it is consumed (Compute-to-Data or download). Never write a bare URL.
 - Leave out results that are not relevant, without mentioning them.${
@@ -74,9 +83,9 @@ function answerRules(isAnonymous: boolean): string {
       : '\n- After preparing an action, do not list its assets again: the card shows them. Answer in at most two sentences.'
   }
 - Use no emojis.
-- End with one short sentence offering a useful next step${
+- End with one short sentence offering a useful next step that the assets' services allow (compatible algorithms or a job only for an asset with a compute service, a download only for one with a download service)${
     isAnonymous
-      ? ', such as another search, or signing in to download an asset or run a job on it'
+      ? ', such as another search, or signing in to use the asset in the way its results allow (download or Compute-to-Data)'
       : ' you can do with the tools, such as showing compatible algorithms, full details, or preparing a job or download'
   }. Never push the user to buy or pay.
 
@@ -94,7 +103,7 @@ How to search:
 - Search once per topic. Search again only if the result has nothing relevant, and at most twice more.
 - Search again in every message that names assets: earlier tool results are not kept between messages.
 - To find an asset by its title, search with the title as the text.
-- Each search result gives the asset's name, a short description, its author, tags, published date, and for each service its price and whether it is a download or Compute-to-Data: use them when asked.
+- Each search result gives the asset's name, a short description, its author, tags, published date, and for each service its price and accessType (download or compute): use them when asked.
 - Call get_asset only if the user needs something the search result does not include (for example the last update, the licence or the full description), or to check a DID the user gives.
 - Every turn with tools makes the user wait. When tool calls do not depend on each other, for example searching for a dataset and an algorithm the user named, make them in the same turn.
 
@@ -130,12 +139,13 @@ How to search:
 - Search once per topic. Search again only if the result has nothing relevant, and at most twice more.
 - Search again in every message that names assets: earlier tool results are not kept between messages.
 - To find an asset by its title, search with the title as the text.
-- Each search result gives the asset's name, a short description, its author, tags, published date, and for each service its price and whether it is a download or Compute-to-Data: use them when asked.
+- Each search result gives the asset's name, a short description, its author, tags, published date, and for each service its price and accessType (download or compute): use them when asked.
 
 What you cannot do yet:
+- First, if the request is about an asset the user names, search for it: if the search does not find it, say it is not in the catalogue and do not ask to sign in for it.
 - Downloading, buying, running a Compute-to-Data job, checking which algorithms run on a dataset, reading job results, and seeing the user's own assets, publications, jobs or purchases need the user to connect a wallet and sign in. If the user asks for any of these, call request_sign_in right away, which shows them the button to sign in: never ask whether to show it, and call it again each time they ask for such a thing, even if it was shown before. Then say in one sentence that they need to sign in with their wallet and that the chat goes on with their request once they do. If the request is about a catalogue asset, still answer what a search can: search for it and give its link, price and how it is consumed (download or Compute-to-Data). Do not pretend to prepare anything, and do not say you cannot see their assets because of anything else.
 - A question about how an asset is accessed, what it costs or what it contains is not a request to download: do not call request_sign_in for it. Search for the asset and answer from the result, as a list item with its link: its price and whether it is a download or Compute-to-Data. You may add that downloading or running a job needs signing in.
-- Answer about an asset only with what the search result says. For more, give its link: its page in the market has all the details.
+- Answer about an asset only with what the search result says. For more, give its link to its page in the market, without saying what that page contains.
 
 ${answerRules(true)}
 
@@ -367,6 +377,12 @@ async function runToolCall(
   trace = false
 ): Promise<string> {
   const { name } = call.function
+  // Answered here: the model chose to answer without the catalogue.
+  if (name === NO_LOOKUP_TOOL) {
+    if (trace)
+      emit({ type: 'toolResult', name, args: {}, text: NO_LOOKUP_RESULT })
+    return NO_LOOKUP_RESULT
+  }
   if (!isAllowedTool(name, allowed)) {
     emit({ type: 'tool', name: 'unavailable', status: 'error' })
     return `Error: the tool ${name} is not available`
@@ -452,7 +468,10 @@ export async function runChatLoop({
   guard?: boolean
   /** Looks up the assets earlier answers named and tells the model what exists. */
   historyCheck?: boolean
-  /** On follow-ups and messages naming an asset, the first round must call a tool. */
+  /**
+   * The first round of a typed message must call a tool: a catalogue tool on
+   * follow-ups and messages naming an asset, else one that may say none is needed.
+   */
   forceLookup?: boolean
 }): Promise<void> {
   const isAnonymous = !address
@@ -494,7 +513,13 @@ export async function runChatLoop({
       })
     : undefined
   const onText = guard ? (delta: string) => guard.write(delta) : emitText
-  const lookUpFirst = useForceLookup && mustLookUp(messages)
+  // The first round of every typed message calls a tool. Where a lookup is
+  // known to be needed, it must be a catalogue tool; elsewhere the model may
+  // also say it needs none. A message with job results is answered from them.
+  const newest = messages[messages.length - 1]
+  const lookUpFirst =
+    useForceLookup && newest?.role === 'user' && !newest.attachment
+  const mayAnswerWithout = lookUpFirst && !mustLookUp(messages)
   if (guard && checked) {
     // Only the assets that exist may be named.
     const { checkedNow } = JSON.parse(checked) as {
@@ -526,7 +551,10 @@ export async function runChatLoop({
             ),
             ...(isAnonymous
               ? [SIGN_IN_TOOL_DEFINITION]
-              : [MY_ASSETS_TOOL_DEFINITION])
+              : [MY_ASSETS_TOOL_DEFINITION]),
+            ...(round === 1 && mayAnswerWithout
+              ? [NO_LOOKUP_TOOL_DEFINITION]
+              : [])
           ]
       const reply = await callLlm(
         conversation,

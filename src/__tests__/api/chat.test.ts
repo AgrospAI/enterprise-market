@@ -35,6 +35,9 @@ import {
   isAllowedTool,
   MY_ASSETS_TOOL,
   MY_ASSETS_TOOL_DEFINITION,
+  NO_LOOKUP_RESULT,
+  NO_LOOKUP_TOOL,
+  NO_LOOKUP_TOOL_DEFINITION,
   SIGN_IN_TOOL,
   SIGN_IN_TOOL_DEFINITION
 } from '../../pages/api/chat/_tools'
@@ -90,7 +93,11 @@ describe('runChatLoop', () => {
     tools: LlmTool[] = []
   ) {
     const events: ChatStreamEvent[] = []
-    const seen: { messages: LlmMessage[]; tools: unknown }[] = []
+    const seen: {
+      messages: LlmMessage[]
+      tools: unknown
+      toolChoice?: string
+    }[] = []
     const callTool = jest.fn(
       async (): Promise<{
         text: string
@@ -105,8 +112,8 @@ describe('runChatLoop', () => {
         mcp: { callTool, tools },
         emit: (event) => events.push(event),
         contextTokens,
-        callLlm: async (messages, tools, onText) => {
-          seen.push({ messages: [...messages], tools })
+        callLlm: async (messages, tools, onText, toolChoice) => {
+          seen.push({ messages: [...messages], tools, toolChoice })
           const reply = replies.shift() ?? { content: 'end', toolCalls: [] }
           if (reply.content) onText(reply.content)
           return reply
@@ -151,6 +158,67 @@ describe('runChatLoop', () => {
     ).toHaveLength(1)
   })
 
+  it('makes the first round call a tool, which may say none is needed', async () => {
+    const tools: LlmTool[] = [
+      { type: 'function', function: { name: 'search_assets', parameters: {} } }
+    ]
+    const { events, seen, callTool, run } = setup(
+      [
+        { content: '', toolCalls: [toolCall(NO_LOOKUP_TOOL)] },
+        { content: 'Hello! Ask me about the catalogue.', toolCalls: [] }
+      ],
+      [{ role: 'user', content: 'hola' }],
+      undefined,
+      USER,
+      tools
+    )
+    await run()
+
+    expect(seen[0].toolChoice).toBe('required')
+    expect(seen[0].tools).toContainEqual(NO_LOOKUP_TOOL_DEFINITION)
+    expect(callTool).not.toHaveBeenCalled()
+    expect(seen[1].messages.at(-1)).toMatchObject({
+      role: 'tool',
+      content: NO_LOOKUP_RESULT
+    })
+    // Only the first round offers it, and the later rounds choose freely.
+    expect(seen[1].tools).not.toContainEqual(NO_LOOKUP_TOOL_DEFINITION)
+    expect(seen[1].toolChoice).toBeUndefined()
+    expect(events.filter((e) => e.type === 'tool')).toEqual([])
+  })
+
+  it('offers no way out of the lookup on a follow-up', async () => {
+    const { seen, run } = setup(
+      [{ content: 'ok', toolCalls: [] }],
+      [
+        { role: 'user', content: 'datasets about wine' },
+        { role: 'assistant', content: 'There are 3.' },
+        { role: 'user', content: 'and how many are free?' }
+      ]
+    )
+    await run()
+
+    expect(seen[0].toolChoice).toBe('required')
+    expect(seen[0].tools).not.toContainEqual(NO_LOOKUP_TOOL_DEFINITION)
+  })
+
+  it('answers a message with job results without forcing a lookup', async () => {
+    const { seen, run } = setup(
+      [{ content: 'ok', toolCalls: [] }],
+      [
+        {
+          role: 'user',
+          content: 'What did the job find?',
+          attachment: jobResultAttachment()
+        }
+      ]
+    )
+    await run()
+
+    expect(seen[0].toolChoice).toBeUndefined()
+    expect(seen[0].tools).not.toContainEqual(NO_LOOKUP_TOOL_DEFINITION)
+  })
+
   it('sets the system prompt and streams the answer', async () => {
     const { events, seen, run } = setup([{ content: 'hi', toolCalls: [] }])
     await run()
@@ -191,7 +259,11 @@ describe('runChatLoop', () => {
       role: 'system',
       content: ANONYMOUS_SYSTEM_PROMPT
     })
-    expect(seen[0].tools).toEqual([tools[0], SIGN_IN_TOOL_DEFINITION])
+    expect(seen[0].tools).toEqual([
+      tools[0],
+      SIGN_IN_TOOL_DEFINITION,
+      NO_LOOKUP_TOOL_DEFINITION
+    ])
     expect(callTool).toHaveBeenCalledTimes(1)
     expect(callTool).toHaveBeenCalledWith('search_assets', { query: 'wine' })
     expect(events[0]).toEqual({
@@ -230,7 +302,11 @@ describe('runChatLoop', () => {
     )
     await run()
 
-    expect(seen[0].tools).toEqual([tools[0], SIGN_IN_TOOL_DEFINITION])
+    expect(seen[0].tools).toEqual([
+      tools[0],
+      SIGN_IN_TOOL_DEFINITION,
+      NO_LOOKUP_TOOL_DEFINITION
+    ])
     expect(callTool).not.toHaveBeenCalled()
     expect(events[0]).toEqual({ type: 'signIn' })
     expect(seen[1].messages).toContainEqual(

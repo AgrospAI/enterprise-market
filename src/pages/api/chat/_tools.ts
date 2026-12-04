@@ -41,6 +41,29 @@ export const SIGN_IN_TOOL_DEFINITION: LlmTool = {
 }
 
 /**
+ * Answered by the chat itself. The first round of a message must call a tool,
+ * so the model cannot answer from memory: it answered "how many datasets are
+ * there?" with "10" (there were 397) without searching. This tool is its way
+ * out when the catalogue really has nothing to add. Choosing it is a decision
+ * the model has to make, not a default it slips into, and the answer that
+ * follows has no tool results to name or count assets from.
+ */
+export const NO_LOOKUP_TOOL = 'answer_without_catalogue'
+
+export const NO_LOOKUP_TOOL_DEFINITION: LlmTool = {
+  type: 'function',
+  function: {
+    name: NO_LOOKUP_TOOL,
+    description:
+      'Call this instead of a catalogue tool only when the answer needs nothing from the catalogue: a greeting or thanks, what a word of the market means, how the market works in general, job results the user sent, or a question you must ask the user before anything can be looked up (for example which parcel they mean). Anything about which assets exist, how many there are, their prices, contents, dates or publishers, or the user’s own things, needs a catalogue tool instead.',
+    parameters: { type: 'object', properties: {} }
+  }
+}
+
+/** What the model reads after choosing to answer without the catalogue. */
+export const NO_LOOKUP_RESULT = `Nothing was looked up for this message. Answer without naming, counting, pricing or describing any asset. If the answer needs any of that, call a catalogue tool now.`
+
+/**
  * Answered by the chat, not the MCP server: search_assets for the assets the
  * signed-in wallet published. The address comes from the session, never from
  * the model, so a user only lists their own.

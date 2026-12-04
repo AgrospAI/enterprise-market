@@ -12,7 +12,7 @@ export const GLOSSARY = `What the market's words mean (use these to explain the 
 - Pontus-X: the European data-space ecosystem, built on Ocean Protocol, that this market belongs to.
 - Asset (service offering): a dataset, an algorithm or a SaaS offering. Its DID (did:ope: followed by 64 hex characters) identifies it.
 - Data NFT and datatoken: publishing creates a Data NFT (ERC-721) that represents the asset; its owner is the publisher's wallet. Buying access means getting the asset's datatoken.
-- Free and paid: a free asset gives its datatoken away (a dispenser), but network fees are still paid. A paid one has a fixed price in a base token. EURAU is a euro token; devEURAU is its version on test networks, with no real value. A faucet gives test tokens once every 24 hours.
+- Free and paid: a free asset gives its datatoken away (a dispenser), but network fees are still paid. A paid one has a fixed price in a base token (the tokenSymbol of the price in a tool result). EURAU is a euro token; devEURAU is its version on test networks, with no real value. A faucet gives test tokens once every 24 hours.
 - Access type: download (the buyer gets the files) or compute (Compute-to-Data: the algorithm runs where the data is, on the provider's Ocean Node, and only the results come back; the data itself is never handed over). Compute jobs can also cost compute resource fees. Job results are kept for 7 days.
 - Escrow: the account that pays for compute jobs. Escrow locked funds are reserved for jobs; escrow available funds can be withdrawn from the profile.
 - Access duration: how long a buyer can use what they bought without paying again (forever, or a set time).

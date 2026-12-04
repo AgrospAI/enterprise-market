@@ -73,7 +73,9 @@ describe('checkHistory', () => {
 })
 
 describe('rewriteHistory', () => {
-  const { rewriteHistory } = jest.requireActual('../../pages/api/chat/_history')
+  const { rewriteHistory, UNRELIABLE_ANSWER } = jest.requireActual(
+    '../../pages/api/chat/_history'
+  )
   it('removes lines with assets that do not exist and annotates real ones', () => {
     const result = JSON.stringify({
       checkedNow: [
@@ -102,6 +104,24 @@ describe('rewriteHistory', () => {
     expect(answer.content).toContain('[checked now: "Real" — free, download]')
     expect(answer.content).not.toContain(FAKE)
     expect(answer.content).toContain('removed by the server')
+    expect(answer.content.endsWith(UNRELIABLE_ANSWER)).toBe(true)
+    // Its figures are hidden too, but not the ones inside links.
+    expect(answer.content).toContain('Hay [unverified]:')
+    expect(answer.content).toContain(link(REAL))
+  })
+
+  it('leaves an answer that named only real assets unflagged', () => {
+    const result = JSON.stringify({
+      checkedNow: [{ did: REAL, exists: true, name: 'Real', services: [] }]
+    })
+    const [, answer] = rewriteHistory(
+      [
+        { role: 'user', content: 'pigs' },
+        { role: 'assistant', content: `Hay 1:\n- ${link(REAL)}` }
+      ],
+      result
+    )
+    expect(answer.content).not.toContain(UNRELIABLE_ANSWER)
   })
 })
 
