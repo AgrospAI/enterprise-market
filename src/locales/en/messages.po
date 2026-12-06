@@ -13474,3 +13474,6 @@ msgstr "Request cancelled."
 #: src/components/AccessRequests/DismissAll.tsx
 #~ msgid "Dismiss all notifications for the sent requests in this table?"
 #~ msgstr "Dismiss all notifications for the sent requests in this table?"
+
+msgid "The policy server did not return a session for {value0}."
+msgstr "The policy server did not return a session for {value0}."

@@ -13445,3 +13445,6 @@ msgstr "Anfrage abgebrochen."
 #: src/components/AccessRequests/DismissAll.tsx
 #~ msgid "Dismiss all notifications for the sent requests in this table?"
 #~ msgstr "Alle Benachrichtigungen für die gesendeten Anfragen in dieser Tabelle als gelesen markieren?"
+
+msgid "The policy server did not return a session for {value0}."
+msgstr "Der Policy-Server hat keine Sitzung für {value0} zurückgegeben."

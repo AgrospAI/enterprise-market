@@ -28,6 +28,7 @@ import {
   PolicyServerInitiateComputeActionData
 } from 'src/@types/PolicyServer'
 import { resolveVerifierSessionId } from './verifierSession'
+import { ensureAccountGatedPolicyServerSession } from './wallet/policyServer'
 
 const ENCRYPTED_PROVIDER_RESPONSE = /^0x[0-9a-fA-F]*$/
 
@@ -103,37 +104,68 @@ export async function initializeProviderForComputeMulti(
     userdata: algoParams
   }
 
-  const policiesServer: PolicyServerInitiateComputeActionData[] = [
-    ...safeDatasets.map(({ asset, service, sessionId }) => ({
-      documentId: asset.id,
-      serviceId: service.id,
-      sessionId: resolveVerifierSessionId(asset.id, service.id, sessionId),
-      successRedirectUri: '',
-      errorRedirectUri: '',
-      responseRedirectUri: '',
-      presentationDefinitionUri: ''
-    })),
-    {
-      documentId: algorithm.id,
-      serviceId: algorithm.credentialSubject.services[svcIndexAlgo].id,
-      sessionId: resolveVerifierSessionId(
-        algorithm.id,
-        algorithm.credentialSubject.services[svcIndexAlgo].id,
-        algoSessionId
-      ),
-      successRedirectUri: '',
-      errorRedirectUri: '',
-      responseRedirectUri: '',
-      presentationDefinitionUri: ''
-    }
-  ]
-
-  const maxJobDuration = selectedResources.jobDuration * 60
-
   const providerUrl =
     safeDatasets[0]?.service.serviceEndpoint ||
     algorithm.credentialSubject.services[svcIndexAlgo].serviceEndpoint ||
     customProviderUrl
+
+  const consumerAddress = await accountId.getAddress()
+
+  // The node forwards *every* asset that carries a credentials block to the
+  // policy server — address-only allow lists included — and initializeCompute
+  // is answered with 403 "Access to asset … was denied" when such an entry
+  // has no session. Account-only assets never render the CheckCredentials
+  // button, so nothing else in the flow would ever open one for them. Ask for
+  // their skip sessions here, mirroring useComputeSubmission's computeStart
+  // path: the helper caches under the same `<did>_<serviceId>_skip` key, so
+  // the wizard opens at most one session per asset and every later step
+  // (initializeCompute, computeStart, downloads) reuses it.
+  const datasetSessions = await Promise.all(
+    safeDatasets.map(async ({ asset, service, sessionId }) => ({
+      documentId: asset.id,
+      serviceId: service.id,
+      sessionId:
+        resolveVerifierSessionId(asset.id, service.id, sessionId) ||
+        (await ensureAccountGatedPolicyServerSession(
+          asset,
+          service,
+          consumerAddress,
+          accountId,
+          service.serviceEndpoint || providerUrl
+        )),
+      successRedirectUri: '',
+      errorRedirectUri: '',
+      responseRedirectUri: '',
+      presentationDefinitionUri: ''
+    }))
+  )
+
+  const algoService = algorithm.credentialSubject.services[svcIndexAlgo]
+  const algorithmSession: PolicyServerInitiateComputeActionData = {
+    documentId: algorithm.id,
+    serviceId: algoService.id,
+    sessionId:
+      resolveVerifierSessionId(algorithm.id, algoService.id, algoSessionId) ||
+      (await ensureAccountGatedPolicyServerSession(
+        algorithm,
+        algoService,
+        consumerAddress,
+        accountId,
+        algoService.serviceEndpoint || providerUrl
+      )),
+    successRedirectUri: '',
+    errorRedirectUri: '',
+    responseRedirectUri: '',
+    presentationDefinitionUri: ''
+  }
+
+  const policiesServer: PolicyServerInitiateComputeActionData[] = [
+    ...datasetSessions,
+    algorithmSession
+  ]
+
+  const maxJobDuration = selectedResources.jobDuration * 60
+
   const chainId =
     safeDatasets[0]?.asset.credentialSubject.chainId ??
     algorithm.credentialSubject.chainId
@@ -155,7 +187,7 @@ export async function initializeProviderForComputeMulti(
     paymentTokenAddress,
     maxJobDuration,
     providerUrl,
-    await accountId.getAddress(),
+    consumerAddress,
     resources,
     chainId,
     policiesServer,

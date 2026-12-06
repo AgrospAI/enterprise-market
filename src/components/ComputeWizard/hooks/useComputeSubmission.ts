@@ -19,6 +19,7 @@ import { ResourceType } from 'src/@types/ResourceType'
 import { Signer } from 'ethers'
 import { getOrderPriceAndFees } from '@utils/accessDetailsAndPricing'
 import { resolveVerifierSessionId } from '@utils/verifierSession'
+import { ensureAccountGatedPolicyServerSession } from '@utils/wallet/policyServer'
 import { FormComputeData } from '../_types'
 import { storeComputeOutputEncryptionKey } from '../outputStorage'
 import { buildResourceRequests } from '../computeResources'
@@ -240,6 +241,23 @@ export function useComputeSubmission() {
         for (const [i, ds] of datasetResponses.entries()) {
           const datasetProgressPhase = getDatasetProgressPhase(i)
           setComputeProgressStep(datasetProgressPhase, 'active')
+          // Credential checks create the dataset's policy-server session; assets
+          // gated by address only never render that button, so open the session
+          // here — the node denies both ordering and computeStart without one.
+          const datasetSessionId =
+            resolveVerifierSessionId(
+              ds.asset.id,
+              ds.service.id,
+              lookupVerifierSessionId(ds.asset.id, ds.service.id)
+            ) ||
+            (await ensureAccountGatedPolicyServerSession(
+              ds.asset,
+              ds.service,
+              selectedComputeEnv.consumerAddress,
+              signer,
+              ds.service.serviceEndpoint ||
+                firstDataset?.service?.serviceEndpoint
+            ))
           const datasetOrderTx = await handleComputeOrder(
             signer,
             ds.asset,
@@ -249,11 +267,7 @@ export function useComputeSubmission() {
             accountId,
             initializedProvider.datasets?.[i],
             hasDatatoken,
-            resolveVerifierSessionId(
-              ds.asset.id,
-              ds.service.id,
-              lookupVerifierSessionId(ds.asset.id, ds.service.id)
-            ),
+            datasetSessionId,
             selectedComputeEnv.consumerAddress
           )
 
@@ -279,11 +293,7 @@ export function useComputeSubmission() {
           })
 
           policyDatasets.push({
-            sessionId: resolveVerifierSessionId(
-              ds.asset.id,
-              ds.service.id,
-              lookupVerifierSessionId(ds.asset.id, ds.service.id)
-            ),
+            sessionId: datasetSessionId,
             serviceId: ds.service.id,
             documentId: ds.asset.id,
             successRedirectUri: '',
