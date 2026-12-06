@@ -9,13 +9,30 @@ import {
 import { isMainProviderByName } from '../_federated'
 import { getLoginSource, getWellKnownUrl } from '../_claims'
 import { getEndSessionUrlFromWellKnown, getOidcEndpoints } from '../_oidc'
-import { authEnabled, oidcClientId, oidcIssuer } from 'app.config.cjs'
+import {
+  authEnabled,
+  oidcClientId,
+  oidcIssuer,
+  oidcRedirectUri
+} from 'app.config.cjs'
 
 const OIDC_CLIENT_SECRET_ENV_KEY = 'OIDC_CLIENT_SECRET'
 const FEDERATED_LOGOUT_CONTINUE_COOKIE = 'federated_logout_continue'
 
 function getHeaderValue(value: string | string[] | undefined): string {
   return Array.isArray(value) ? value[0] || '' : value || ''
+}
+
+// Logout must always return to the public marketplace origin, not to whichever
+// host the browser used (localhost:8080 / Tailscale:8080 would die on the HTTPS
+// upgrade or be rejected by the IdP). Derive it from the configured OIDC callback.
+function getCanonicalOrigin(): string | null {
+  if (!oidcRedirectUri) return null
+  try {
+    return new URL(oidcRedirectUri).origin
+  } catch {
+    return null
+  }
 }
 
 function getRequestOrigin(req: NextApiRequest): string {
@@ -107,7 +124,9 @@ async function handleGet(req: NextApiRequest, res: NextApiResponse) {
       : Promise.resolve()
   ])
 
-  const callbackUrl = `${getRequestOrigin(req)}/auth/callback/logout`
+  const callbackUrl = `${
+    getCanonicalOrigin() || getRequestOrigin(req)
+  }/auth/callback/logout`
 
   const detectedLoginSource =
     login_source || getLoginSourceFromIdToken(id_token)

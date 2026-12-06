@@ -3,7 +3,12 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 import { decodeJwt } from 'jose'
 import { buildClearAuthCookieStrings } from '../_cookies'
 import { getOidcEndpoints } from '../_oidc'
-import { authEnabled, oidcClientId, oidcIssuer } from 'app.config.cjs'
+import {
+  authEnabled,
+  oidcClientId,
+  oidcIssuer,
+  oidcRedirectUri
+} from 'app.config.cjs'
 import { isMainProviderByName } from '../_federated'
 import { getLoginSource } from '../_claims'
 
@@ -11,6 +16,15 @@ const FEDERATED_LOGOUT_CONTINUE_COOKIE = 'federated_logout_continue'
 
 function getHeaderValue(value: string | string[] | undefined): string {
   return Array.isArray(value) ? value[0] || '' : value || ''
+}
+
+function getCanonicalOrigin(): string | null {
+  if (!oidcRedirectUri) return null
+  try {
+    return new URL(oidcRedirectUri).origin
+  } catch {
+    return null
+  }
 }
 
 function getRequestOrigin(req: NextApiRequest): string {
@@ -66,7 +80,9 @@ export default async function handler(
     return res.redirect(302, '/auth/login?loggedout=1')
   }
 
-  const callbackUrl = `${getRequestOrigin(req)}/auth/callback/logout`
+  const callbackUrl = `${
+    getCanonicalOrigin() || getRequestOrigin(req)
+  }/auth/callback/logout`
   const oidcParams = new URLSearchParams({
     client_id: clientId,
     post_logout_redirect_uri: callbackUrl,
