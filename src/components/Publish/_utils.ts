@@ -29,6 +29,10 @@ import appConfig, {
   defaultDatatokenTemplateIndex,
   defaultDatatokenCap
 } from '../../../app.config.cjs'
+import {
+  parseCredentialPolicies,
+  stringifyCredentialPolicies
+} from '@utils/credentialPolicies'
 import { sanitizeUrl } from '@utils/url'
 import {
   getConcreteDockerImageTag,
@@ -81,12 +85,6 @@ import { getOceanConfig } from '@utils/ocean'
 import { getDummySigner, getTokenInfo } from '@utils/wallet'
 import { inferNameFromUrl } from './_license'
 import { getOpaServerUrl } from '@utils/wallet/policyServer'
-
-function cleanupVpPolicies(value: any): void {
-  if (!value.vp_policies || value.vp_policies.length === 0) {
-    delete value.vp_policies
-  }
-}
 
 function makeDid(nftAddress: string, chainId: string): string {
   return (
@@ -313,71 +311,9 @@ function generateSsiPolicy(policy: PolicyType, opaServerUrl?: string): any {
   return result
 }
 
-export function parseCredentialPolicies(credentials: Credential) {
-  if (!credentials) {
-    return
-  }
-  credentials.allow = credentials?.allow?.map((credential) => {
-    if (isCredentialPolicyBased(credential)) {
-      credential.values = credential.values.map((value) => {
-        value.request_credentials = value.request_credentials?.map(
-          (requestCredentials) => {
-            if (requestCredentials.policies) {
-              requestCredentials.policies = requestCredentials.policies
-                .map((policy) => {
-                  try {
-                    return typeof policy === 'string'
-                      ? JSON.parse(policy)
-                      : undefined
-                  } catch (error) {
-                    LoggerInstance.error(error)
-                    return undefined
-                  }
-                })
-                .filter((policy) => policy !== undefined)
-            }
-            return requestCredentials
-          }
-        )
-        cleanupVpPolicies(value)
-        return value
-      })
-    }
-    return credential
-  })
-}
-
-export function stringifyCredentialPolicies(credentials: Credential) {
-  if (!credentials) {
-    return
-  }
-
-  credentials.allow = credentials?.allow?.map((credential) => {
-    if (isCredentialPolicyBased(credential)) {
-      credential.values = credential.values.map((value) => {
-        value.request_credentials = value.request_credentials?.map(
-          (requestCredentials) => {
-            requestCredentials.policies = requestCredentials.policies
-              .map((policy) => {
-                try {
-                  return JSON.stringify(policy)
-                } catch (error) {
-                  LoggerInstance.error(error)
-                  return undefined
-                }
-              })
-              .filter((policy) => policy !== undefined)
-            return requestCredentials
-          }
-        )
-
-        cleanupVpPolicies(value)
-        return value
-      })
-    }
-    return credential
-  })
-}
+// Policy encoding helpers live in a dependency-free module so they can be
+// unit-tested without pulling @oceanprotocol/lib and libp2p stacks.
+export { parseCredentialPolicies, stringifyCredentialPolicies }
 
 export function generateCredentials(
   updatedCredentials: CredentialForm,

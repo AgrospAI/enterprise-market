@@ -8,6 +8,15 @@ import './__mocks__/matchMedia'
 import './__mocks__/hooksMocks'
 import './__mocks__/connectkit'
 
+// rdf-canonize (pulled in by @oceanprotocol/lib) expects setImmediate, which
+// jsdom does not provide.
+if (typeof (globalThis as any).setImmediate === 'undefined') {
+  ;(globalThis as any).setImmediate = (
+    fn: (...args: any[]) => void,
+    ...args: any[]
+  ) => setTimeout(fn, 0, ...args)
+}
+
 Object.assign(globalThis, {
   setImmediate,
   clearImmediate,
