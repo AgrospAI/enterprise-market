@@ -15,9 +15,13 @@ FROM base AS builder
 ARG SOURCE_COMMIT=unknown
 ARG POSTHOG_PROJECT_ID
 ARG POSTHOG_HOST
+# Catalogue browsing without login: unset/true = anonymous search + asset pages,
+# false = keep the whole site behind authentik. Baked at build time.
+ARG NEXT_PUBLIC_ANONYMOUS_CATALOG=true
 ENV COMMIT_REF=$SOURCE_COMMIT \
     POSTHOG_PROJECT_ID=$POSTHOG_PROJECT_ID \
-    POSTHOG_HOST=$POSTHOG_HOST
+    POSTHOG_HOST=$POSTHOG_HOST \
+    NEXT_PUBLIC_ANONYMOUS_CATALOG=$NEXT_PUBLIC_ANONYMOUS_CATALOG
 WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules

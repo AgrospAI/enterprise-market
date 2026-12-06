@@ -2,6 +2,8 @@ import { useLingui } from '@lingui/react'
 import { useEffect, ReactNode, useState } from 'react'
 import { useRouter } from 'next/router'
 import { useAuth, verifyAuthSessionDetailed } from '@hooks/useAuth'
+import { getRuntimeConfig } from '@utils/runtimeConfig'
+import { isPublicRoutePath } from './isPublicRoute'
 import Loader from '@shared/atoms/Loader'
 
 interface AuthGuardProps {
@@ -16,33 +18,10 @@ export default function AuthGuard({ children }: AuthGuardProps) {
   const router = useRouter()
   const [isRouteSessionChecking, setIsRouteSessionChecking] = useState(false)
 
-  const isPublicRoute = (): boolean => {
-    const path = router.asPath.split('?')[0]
+  const allowAnonymousCatalog =
+    getRuntimeConfig().NEXT_PUBLIC_ANONYMOUS_CATALOG !== 'false'
+  const isPublic = isPublicRoutePath(router.asPath, { allowAnonymousCatalog })
 
-    const exactPublicPaths = [
-      '/',
-      '/auth/login',
-      '/auth/callback',
-      '/about',
-      '/privacy'
-    ]
-
-    if (exactPublicPaths.includes(path)) {
-      return true
-    }
-
-    if (path.startsWith('/privacy/')) {
-      return true
-    }
-
-    if (path.startsWith('/auth/')) {
-      return true
-    }
-
-    return false
-  }
-
-  const isPublic = isPublicRoute()
   const shouldRedirectToLogin =
     authEnabled && !isLoading && !isAuthenticated && !isPublic
 
