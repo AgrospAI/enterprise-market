@@ -127,6 +127,12 @@
   width: 100%;
 }
 
+/* Before a conversation, the box is as wide as an AI chat's, a little wider
+   than the lead over it. */
+.hero:not(.chatting) .assistant {
+  max-width: 48rem;
+}
+
 .chatting .assistant {
   flex: 1;
   min-height: 0;

@@ -246,6 +246,12 @@
   overflow-wrap: anywhere;
 }
 
+/* display: flex above would otherwise win over the hidden attribute, and the
+   empty log's padding would push the home page's box down once it loads. */
+.messages[hidden] {
+  display: none;
+}
+
 .welcome {
   display: flex;
   flex-direction: column;
@@ -731,12 +737,32 @@
     color-mix(in srgb, var(--brand-agrospai-light) 35%, transparent);
 }
 
+/* Before a conversation, the box is an AI chat's, not a search field's: room
+   for two lines, with the sparkle, the text and send on the bottom one. The
+   text grows upwards into the room. The home page's stand-in box (shown while
+   the assistant loads) has it too, so the box does not change when the
+   assistant takes its place. */
 .large .composerRow {
-  align-items: center;
+  align-items: flex-end;
+  /* Two lines of 18px at a line-height of 1.4, and .input's padding. */
+  min-height: calc(2 * 1.4 * 18px + 12px);
+}
+
+/* On the bottom line, centred on the send button (42px). */
+.large .assistantMark {
+  align-self: flex-end;
+  margin-bottom: 6px;
 }
 
 .large .input {
   font-size: 18px;
+  /* One line is about 37px high: this centres it on the send button too. */
+  margin-bottom: 3px;
+}
+
+/* In a conversation the answers need the room: one line, as in the panel. */
+.inline.chatting .large .composerRow {
+  min-height: 0;
 }
 
 .large .sendButton {
