@@ -11,7 +11,7 @@ import Composer, {
   ComposerGate
 } from '@components/Chat/Composer'
 import { openWalletMenu } from '@components/Chat/openWalletMenu'
-import { searchSuggestions, suggestionsFor } from '@components/Chat/suggestions'
+import { homeSuggestions } from '@components/Chat/suggestions'
 import { SparkleIcon } from '@components/Chat/icons'
 import styles from './index.module.css'
 import { contentPagesHomeContent as content } from '../../i18n/content'
@@ -78,8 +78,8 @@ function HeroSection(): ReactElement {
 
   const { isAvailable, isChatting, isSearchOnly, setDraft, setInlineHost } =
     useChatPanel()
-  // Without a session it only searches: the examples are searches too.
-  const suggestions = isSearchOnly ? searchSuggestions() : suggestionsFor('/')
+  // The same labels before and after the session is read: no change on load.
+  const suggestions = homeSuggestions(isSearchOnly)
   const assistantRef = useRef<HTMLDivElement>(null)
   const standInRef = useRef<HTMLTextAreaElement>(null)
   // The assistant (Chat/index.tsx) draws itself here while this page is shown.

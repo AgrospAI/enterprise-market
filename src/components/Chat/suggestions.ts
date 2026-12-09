@@ -75,3 +75,28 @@ export function searchSuggestions(): Suggestion[] {
     }
   ]
 }
+
+/**
+ * The home page's examples. They are drawn before the session is read, so
+ * their labels are the same with and without one: only what is asked
+ * differs. Without a session the assistant searches, and asks to sign in for
+ * the job.
+ */
+export function homeSuggestions(isSearchOnly: boolean): Suggestion[] {
+  return [
+    {
+      label: i18n._('Find datasets about soil or crops'),
+      prompt: i18n._('Find datasets about soil or crops')
+    },
+    {
+      label: i18n._('Free datasets I can download'),
+      prompt: isSearchOnly
+        ? i18n._('Which datasets can I download for free?')
+        : downloadPrompt()
+    },
+    {
+      label: i18n._('Run an algorithm on a dataset'),
+      prompt: computePrompt()
+    }
+  ]
+}

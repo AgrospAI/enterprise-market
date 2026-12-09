@@ -5,6 +5,7 @@ import { useAccount, useSwitchChain } from 'wagmi'
 import { useSiweSession } from '@hooks/useSiweSession'
 import { ChatPanelProvider, useChatPanel } from '@context/ChatPanel'
 import Chat, { ContextMeter, SIGN_IN_FOR_MORE, suggestionsFor } from '.'
+import { homeSuggestions } from './suggestions'
 import AssistantButton, { INTRO_SEEN_KEY } from './AssistantButton'
 import { ANONYMOUS_CHAT, CHAT_HISTORY_TTL_MS } from '@utils/chatHistory'
 import {
@@ -1185,6 +1186,20 @@ describe('suggestionsFor', () => {
       const prompts = suggestionsFor(pathname, did).map((s) => s.prompt)
       expect(prompts.some((p) => /prepare/i.test(p))).toBe(true)
     }
+  })
+})
+
+describe('homeSuggestions', () => {
+  it('has the same labels with and without a session', () => {
+    const labels = (isSearchOnly: boolean) =>
+      homeSuggestions(isSearchOnly).map((s) => s.label)
+    expect(labels(true)).toEqual(labels(false))
+  })
+
+  it('only searches without a session, and prepares with one', () => {
+    const [, download] = homeSuggestions(true)
+    expect(download.prompt).not.toMatch(/prepare/i)
+    expect(homeSuggestions(false)[1].prompt).toMatch(/prepare/i)
   })
 })
 
