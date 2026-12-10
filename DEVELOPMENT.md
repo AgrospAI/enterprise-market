@@ -10,6 +10,7 @@ the project is, its data sources, and deployment, see [README.md](README.md).
 - [Environment variables and secrets](#environment-variables-and-secrets)
 - [Available scripts](#available-scripts)
 - [Code quality](#code-quality)
+- [Running the chat with the MCP server](#running-the-chat-with-the-mcp-server)
 - [Running with Docker](#running-with-docker)
 - [Troubleshooting](#troubleshooting)
 
@@ -112,6 +113,58 @@ unmasked values.
 - **Pull requests:** keep them focused, describe what changed and why, and list
   any new environment variables. Code owners are defined in
   `.github/CODEOWNERS`.
+
+## Running the chat with the MCP server
+
+The assistant panel calls `/api/chat`, which talks to two services: a
+language model (`CHAT_LLM_*`) and the market MCP server (`MCP_URL`,
+`MCP_AUTH_TOKEN`). The panel stays hidden until all the required chat values
+in `.env.example` are set.
+
+The values pulled from Infisical point at the production AgrospAI services.
+Two of them only work inside the cluster, so override them in `.env.local`.
+It is git-ignored, and Next.js reads it on top of `.env`:
+
+```bash
+# .env.local
+SIWE_ORIGIN='http://localhost:8008'
+MCP_URL='http://localhost:18080/mcp'
+```
+
+- `SIWE_ORIGIN` must be the origin you open the market at. `/api/chat`
+  answers `403 Forbidden` to any request whose `Origin` header differs.
+- `MCP_URL` in `.env` is a cluster-internal address. Reach the production
+  MCP server through a port-forward instead.
+
+Then, with `kubectl` pointed at the AgrospAI cluster, start the port-forward
+in a separate terminal and keep it running while you work:
+
+```bash
+kubectl -n agrospai port-forward svc/agrospai-on-mcp-market-svc 18080:8080
+npm start               # in another terminal
+```
+
+The MCP server is in the `agrospai` namespace, not in `ocean-enterprise` with
+the rest of the market's services. The local port, 18080, is arbitrary. If
+you change it, change `MCP_URL` too.
+
+To check the setup without the browser, send a chat request as an anonymous
+visitor (without signing in, the chat can only search the catalogue):
+
+```bash
+curl -N -X POST http://localhost:8008/api/chat \
+  -H 'Origin: http://localhost:8008' \
+  -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"List 2 datasets"}]}'
+```
+
+It streams newline-delimited JSON: a `search_assets` tool call, the answer
+text, then `{"type":"done"}`. A `404` means a required chat variable is
+missing. A `403` means `SIWE_ORIGIN` does not match the origin. Any other
+error usually means the port-forward has stopped: start it again.
+
+To sign in from the panel, your wallet must be on the chain in
+`SIWE_CHAIN_ID`. Links in the answers point to the production portal.
 
 ## Running with Docker
 
