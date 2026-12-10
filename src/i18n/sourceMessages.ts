@@ -38,6 +38,7 @@ export const sourceMessages = [
   /* i18n */ { id: 'Allow external content' },
   /* i18n */ { id: 'Allow selected algorithms' },
   /* i18n */ { id: 'Allow specific trusted algorithm publishers' },
+  /* i18n */ { id: 'Allow the microphone in your browser to dictate.' },
   /* i18n */ { id: 'Another metadata update is in progress for this asset.' },
   /* i18n */ {
     id: 'Approval and metadata update submitted. Waiting for confirmation.'
@@ -140,6 +141,7 @@ export const sourceMessages = [
   /* i18n */ { id: 'Dfns registration code is required.' },
   /* i18n */ { id: 'Dfns wallet is not connected.' },
   /* i18n */ { id: 'DfnsEoaSigner requires a JsonRpcProvider.' },
+  /* i18n */ { id: 'Dictation is unavailable right now. Please try again.' },
   /* i18n */ { id: 'Discovery returned status {value0}' },
   /* i18n */ { id: 'Docker Hub authentication failed.' },
   /* i18n */ {
@@ -254,6 +256,7 @@ export const sourceMessages = [
   /* i18n */ { id: 'No encrypted DDO received. Please try again.' },
   /* i18n */ { id: 'No encrypted metadata received.' },
   /* i18n */ { id: 'No initializeData found, please try again.' },
+  /* i18n */ { id: 'No microphone was found.' },
   /* i18n */ {
     id: 'No payment token selected. Please choose a price token in C2D Environment Configuration.'
   },

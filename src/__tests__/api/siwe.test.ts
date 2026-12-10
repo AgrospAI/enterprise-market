@@ -1,6 +1,7 @@
 /**
  * @jest-environment node
  */
+import { generateKeyPairSync } from 'crypto'
 import { Wallet } from 'ethers'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
@@ -127,6 +128,9 @@ async function signIn() {
 describe('SIWE routes', () => {
   beforeEach(() => {
     Object.assign(process.env, ENV)
+    // A developer's .env may configure it: the tests that need it set it.
+    delete process.env.STT_REALTIME_URL
+    delete process.env.STT_REALTIME_SIGNING_KEY
     jest.spyOn(console, 'error').mockImplementation(() => undefined)
   })
 
@@ -327,13 +331,24 @@ describe('SIWE routes', () => {
     expect(signedIn.result.body).toEqual({
       address: account.address,
       chainId: CHAIN_ID,
-      anonymousSearch: true
+      anonymousSearch: true,
+      transcription: false
     })
 
     const signedOut = response()
     await sessionRoute(request({ method: 'GET' }), signedOut.res)
     expect(signedOut.result.statusCode).toBe(200)
     expect(signedOut.result.body.address).toBeNull()
+  })
+
+  it('reports whether the chat can transcribe speech', async () => {
+    process.env.STT_REALTIME_URL = 'wss://asr.test/v1/listen'
+    process.env.STT_REALTIME_SIGNING_KEY = generateKeyPairSync('ed25519')
+      .privateKey.export({ type: 'pkcs8', format: 'pem' })
+      .toString()
+    const { res, result } = response()
+    await sessionRoute(request({ method: 'GET' }), res)
+    expect(result.body.transcription).toBe(true)
   })
 
   it('answers 404 when the chat is not configured', async () => {

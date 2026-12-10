@@ -89,6 +89,14 @@ export const StopIcon = (props: IconProps): ReactElement => (
   </Icon>
 )
 
+export const MicIcon = (props: IconProps): ReactElement => (
+  <Icon {...props}>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5 11a7 7 0 0014 0" />
+    <path d="M12 18v3" />
+  </Icon>
+)
+
 export const EditIcon = (props: IconProps): ReactElement => (
   <Icon {...props}>
     <path d="M12 20h9" />

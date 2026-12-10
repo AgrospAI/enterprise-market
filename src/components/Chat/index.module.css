@@ -644,6 +644,73 @@
   cursor: default;
 }
 
+/* Dictation: quieter than send, next to it, until it records. */
+.micButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.micButton:hover {
+  background: var(--deck-blue-8);
+  color: var(--foreground);
+}
+
+.micButton:focus-visible {
+  outline: 2px solid var(--deck-blue);
+  outline-offset: 2px;
+}
+
+.micButton:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.micButton.recording {
+  background: var(--destructive-soft);
+  color: var(--destructive);
+  animation: mic-pulse 1.6s ease-out infinite;
+}
+
+/* Writing out the last of what was said. */
+.micButton.finishing {
+  color: var(--destructive);
+  opacity: 0.6;
+}
+
+@keyframes mic-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(228, 0, 20, 0.3);
+  }
+  70% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .micButton.recording {
+    animation: none;
+  }
+}
+
+.dictationError {
+  margin: 4px 0 0;
+  color: var(--destructive-strong);
+  font-size: var(--font-size-small);
+}
+
 /* ---------- On the home page (Home/index.tsx makes the room) ---------- */
 
 /* The node the assistant is drawn in, while it is the side panel. */
@@ -779,6 +846,17 @@
 
 .large .sendButton:disabled {
   opacity: 0.55;
+}
+
+.large .micButton {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+
+.large .micButton svg {
+  width: 20px;
+  height: 20px;
 }
 
 /* Inside the conversation card, the box is the panel's again, only larger. */

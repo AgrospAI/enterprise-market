@@ -1,3 +1,5 @@
+import type { NextApiRequest } from 'next'
+
 const WINDOW_MS = 60_000
 
 /**
@@ -25,4 +27,23 @@ export function createRateLimiter(
       retryAfterSeconds: Math.ceil((window.resetsAt - time) / 1000)
     }
   }
+}
+
+/**
+ * The network address of a visitor without a session, for their rate limit.
+ * Behind the market's proxy it is the first X-Forwarded-For entry; a client can
+ * forge that header where no proxy overwrites it.
+ */
+export function clientAddress(req: NextApiRequest): string {
+  const forwarded = req.headers['x-forwarded-for']
+  const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)
+    ?.split(',')[0]
+    ?.trim()
+  const real = req.headers['x-real-ip']
+  return (
+    first ||
+    (typeof real === 'string' ? real.trim() : '') ||
+    req.socket?.remoteAddress ||
+    'unknown'
+  )
 }

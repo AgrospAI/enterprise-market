@@ -91,6 +91,8 @@ export interface SiweSessionResponse {
   chainId: number
   /** Whether visitors without a session may chat, only to search the catalogue. */
   anonymousSearch?: boolean
+  /** Whether the message box has a microphone: speech-to-text is configured. */
+  transcription?: boolean
 }
 
 export interface ChatUsage {

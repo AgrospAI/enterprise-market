@@ -450,7 +450,8 @@ function Conversation({
   onSignOut,
   signInGate,
   onSignInWanted,
-  resumesRequest
+  resumesRequest,
+  canDictate
 }: {
   /** The session's wallet, or ANONYMOUS_CHAT for a visitor without one. */
   address: string
@@ -472,6 +473,8 @@ function Conversation({
    * latest answer asks for it.
    */
   signInGate?: ReactNode
+  /** Speech-to-text is configured: the message box has a microphone. */
+  canDictate: boolean
 }): ReactElement {
   useLingui()
 
@@ -759,6 +762,7 @@ function Conversation({
           isLarge={isInline}
           leading={isInline ? <AssistantMark /> : undefined}
           placeholder={isInline ? i18n._(ASSISTANT_PLACEHOLDER) : undefined}
+          canDictate={canDictate}
         >
           {asksToSignIn && signInGate}
         </Composer>
@@ -811,6 +815,7 @@ export default function Chat(): ReactElement | null {
     sessionAddress,
     requiredChainId,
     anonymousSearch,
+    transcription,
     isOnRequiredChain,
     isSessionChecked,
     canSign,
@@ -1092,6 +1097,7 @@ export default function Chat(): ReactElement | null {
           onSessionLost={markSignedOut}
           onSignOut={signOut}
           resumesRequest={signedInHere}
+          canDictate={transcription}
         />
       ) : isSearchOnly ? (
         <>
@@ -1103,6 +1109,7 @@ export default function Chat(): ReactElement | null {
             onSessionLost={markSignedOut}
             onSignOut={markSignedOut}
             onSignInWanted={setSignInWanted}
+            canDictate={transcription}
             signInGate={
               <ComposerGate text={i18n._(SIGN_IN_FOR_MORE)}>
                 {signInButton(true)}

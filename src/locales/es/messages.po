@@ -2,11 +2,6 @@ msgid ""
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/components/AccessRequests/DismissAll.tsx
-msgid "Dismiss all notifications?"
-msgstr "¿Descartar todas las notificaciones?"
-
-#. js-lingui-explicit-id
 #: src/components/Privacy/PrivacyHeader.tsx
 #: src/i18n/contentMessages.ts
 #: src/pages/[slug].tsx
@@ -4608,6 +4603,11 @@ msgstr "Permitir contenido externo"
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
+msgid "Allow the microphone in your browser to dictate."
+msgstr "Permite el micrófono en tu navegador para dictar."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
 msgid "Another metadata update is in progress for this asset."
 msgstr "Ya hay una actualización de metadatos en curso para este activo."
 
@@ -4933,6 +4933,11 @@ msgstr "La monedero Dfns no está conectada."
 #: src/i18n/sourceMessages.ts
 msgid "DfnsEoaSigner requires a JsonRpcProvider."
 msgstr "DfnsEoaSigner requiere un JsonRpcProvider."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Dictation is unavailable right now. Please try again."
+msgstr "El dictado no está disponible ahora mismo. Inténtalo de nuevo."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
@@ -5416,6 +5421,11 @@ msgstr "No se han recibido metadatos cifrados."
 #: src/i18n/sourceMessages.ts
 msgid "No initializeData found, please try again."
 msgstr "No se encontraron datos de inicialización. Inténtelo de nuevo."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "No microphone was found."
+msgstr "No se ha encontrado ningún micrófono."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
@@ -8724,6 +8734,21 @@ msgstr "Busque, descargue o ejecute una tarea…"
 
 #. js-lingui-explicit-id
 #: src/components/Chat/Composer.tsx
+msgid "Stop dictating"
+msgstr "Dejar de dictar"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/Composer.tsx
+msgid "Dictate"
+msgstr "Dictar"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/Composer.tsx
+msgid "Writing out what you said…"
+msgstr "Escribiendo lo que has dicho…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/Composer.tsx
 msgid "Stop"
 msgstr "Detener"
 
@@ -10828,6 +10853,11 @@ msgstr "Duración personalizada (segundos)"
 #: src/components/AccessRequests/DismissAll.tsx
 msgid "Dismiss all"
 msgstr "Descartar todas"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Dismiss all notifications?"
+msgstr "¿Descartar todas las notificaciones?"
 
 #. js-lingui-explicit-id
 #: src/components/AccessRequests/DismissAll.tsx
@@ -13253,6 +13283,11 @@ msgid "Could not read presentation definition"
 msgstr "No se pudo leer la definición de la presentación"
 
 #. js-lingui-explicit-id
+#: src/@utils/wallet/policyServer.ts
+msgid "The policy server did not return a session for {value0}."
+msgstr "El servidor de políticas no devolvió una sesión para {value0}."
+
+#. js-lingui-explicit-id
 #: src/@utils/wallet/signerServerConnector.ts
 msgid "{method} requires a hex message."
 msgstr "{method} requiere un mensaje hexadecimal."
@@ -13445,6 +13480,3 @@ msgstr "Solicitud cancelada."
 #: src/components/AccessRequests/DismissAll.tsx
 #~ msgid "Dismiss all notifications for the sent requests in this table?"
 #~ msgstr "¿Descartar todas las notificaciones de las solicitudes enviadas de esta tabla?"
-
-msgid "The policy server did not return a session for {value0}."
-msgstr "El servidor de políticas no devolvió una sesión para {value0}."

@@ -1,3 +1,5 @@
+import { createPrivateKey, KeyObject } from 'crypto'
+
 const DEFAULT_RATE_LIMIT_PER_MINUTE = 10
 const DEFAULT_ANONYMOUS_RATE_LIMIT_PER_MINUTE = 5
 
@@ -66,5 +68,66 @@ export function getChatConfig(): ChatConfig | undefined {
       anonymousRateLimit,
       DEFAULT_ANONYMOUS_RATE_LIMIT_PER_MINUTE
     )
+  }
+}
+
+const DEFAULT_DICTATION_AUDIENCE = 'qwen3-asr-realtime'
+/** Dictation sessions a wallet (or network address) may start in a minute. */
+const DEFAULT_DICTATION_RATE_LIMIT_PER_MINUTE = 20
+
+export interface DictationConfig {
+  /** The streaming service's WebSocket, which the browser connects to. */
+  url: string
+  /** Signs the short-lived tokens the service accepts: never sent anywhere. */
+  signingKey: KeyObject
+  /** Must match the service's TOKEN_AUDIENCE. */
+  audience: string
+  rateLimitPerMinute: number
+}
+
+let warnedAboutDictation = false
+
+function readSigningKey(pem: string): KeyObject | undefined {
+  try {
+    // Kept on one line in .env files and secret stores: \n stands for a newline.
+    const key = createPrivateKey(pem.replace(/\\n/g, '\n'))
+    return key.asymmetricKeyType === 'ed25519' ? key : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * The streaming speech-to-text service of the chat's microphone, or undefined
+ * when it is not set up: the microphone is then not shown.
+ */
+export function getDictationConfig(): DictationConfig | undefined {
+  const {
+    STT_REALTIME_URL: url,
+    STT_REALTIME_SIGNING_KEY: pem,
+    STT_REALTIME_AUDIENCE: audience,
+    STT_RATE_LIMIT_PER_MINUTE: rateLimit
+  } = process.env
+  if (!url || !pem) return undefined
+  const signingKey = readSigningKey(pem)
+  if (!/^wss?:\/\//i.test(url) || !signingKey) {
+    if (!warnedAboutDictation) {
+      warnedAboutDictation = true
+      console.error(
+        'Dictation is off: STT_REALTIME_URL must be a ws(s):// URL and STT_REALTIME_SIGNING_KEY an Ed25519 private key in PEM.'
+      )
+    }
+    return undefined
+  }
+  const limit = readRateLimit(
+    rateLimit,
+    DEFAULT_DICTATION_RATE_LIMIT_PER_MINUTE
+  )
+  return {
+    url,
+    signingKey,
+    audience: audience?.trim() || DEFAULT_DICTATION_AUDIENCE,
+    rateLimitPerMinute:
+      limit > 0 ? limit : DEFAULT_DICTATION_RATE_LIMIT_PER_MINUTE
   }
 }

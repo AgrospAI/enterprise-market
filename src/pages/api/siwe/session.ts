@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import type { SiweSessionResponse } from 'src/@types/Chat'
-import { getChatConfig } from '../chat/_config'
+import { getChatConfig, getDictationConfig } from '../chat/_config'
 import {
   getSiweConfig,
   getVerifiedSiweAddress,
@@ -30,6 +30,7 @@ export default async function handler(
   return res.status(200).json({
     address: address ?? null,
     chainId: config.chainId,
-    anonymousSearch: chat.anonymousRateLimitPerMinute > 0
+    anonymousSearch: chat.anonymousRateLimitPerMinute > 0,
+    transcription: Boolean(getDictationConfig())
   })
 }

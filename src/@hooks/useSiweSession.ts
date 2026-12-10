@@ -35,6 +35,7 @@ export function useSiweSession() {
   const [sessionAddress, setSessionAddress] = useState<string>()
   const [requiredChainId, setRequiredChainId] = useState<number>()
   const [anonymousSearch, setAnonymousSearch] = useState(false)
+  const [transcription, setTranscription] = useState(false)
   const [error, setError] = useState<string>()
   // Whether the session was read again since the wallet last connected: until
   // then a session it already has is not known, and no signature is asked for.
@@ -66,6 +67,7 @@ export function useSiweSession() {
         if (cancelled) return
         setRequiredChainId(session.chainId)
         setAnonymousSearch(session.anonymousSearch === true)
+        setTranscription(session.transcription === true)
         const address = isWalletConnected ? session.address : null
         setSessionAddress(address ?? undefined)
         setStatus(address ? 'signedIn' : 'signedOut')
@@ -156,6 +158,8 @@ export function useSiweSession() {
     requiredChainId,
     /** Visitors without a session may chat, only to search the catalogue. */
     anonymousSearch,
+    /** The message box may have a microphone: speech-to-text is configured. */
+    transcription,
     isOnRequiredChain: walletChainId === requiredChainId,
     /** The session was read for the wallet as it is connected now. */
     isSessionChecked,

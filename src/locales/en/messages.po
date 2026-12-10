@@ -8,11 +8,6 @@ msgstr ""
 "Language: en\n"
 
 #. js-lingui-explicit-id
-#: src/components/AccessRequests/DismissAll.tsx
-msgid "Dismiss all notifications?"
-msgstr "Dismiss all notifications?"
-
-#. js-lingui-explicit-id
 #: src/components/Privacy/PrivacyHeader.tsx
 #: src/i18n/contentMessages.ts
 #: src/pages/[slug].tsx
@@ -4628,6 +4623,11 @@ msgstr "Allow external content"
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
+msgid "Allow the microphone in your browser to dictate."
+msgstr "Allow the microphone in your browser to dictate."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
 msgid "Another metadata update is in progress for this asset."
 msgstr "Another metadata update is in progress for this asset."
 
@@ -4953,6 +4953,11 @@ msgstr "Dfns wallet is not connected."
 #: src/i18n/sourceMessages.ts
 msgid "DfnsEoaSigner requires a JsonRpcProvider."
 msgstr "DfnsEoaSigner requires a JsonRpcProvider."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Dictation is unavailable right now. Please try again."
+msgstr "Dictation is unavailable right now. Please try again."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
@@ -5436,6 +5441,11 @@ msgstr "No encrypted metadata received."
 #: src/i18n/sourceMessages.ts
 msgid "No initializeData found, please try again."
 msgstr "No initializeData found, please try again."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "No microphone was found."
+msgstr "No microphone was found."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
@@ -8744,6 +8754,21 @@ msgstr "Search, download or run a job…"
 
 #. js-lingui-explicit-id
 #: src/components/Chat/Composer.tsx
+msgid "Stop dictating"
+msgstr "Stop dictating"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/Composer.tsx
+msgid "Dictate"
+msgstr "Dictate"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/Composer.tsx
+msgid "Writing out what you said…"
+msgstr "Writing out what you said…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/Composer.tsx
 msgid "Stop"
 msgstr "Stop"
 
@@ -10848,6 +10873,11 @@ msgstr "Custom duration (seconds)"
 #: src/components/AccessRequests/DismissAll.tsx
 msgid "Dismiss all"
 msgstr "Dismiss all"
+
+#. js-lingui-explicit-id
+#: src/components/AccessRequests/DismissAll.tsx
+msgid "Dismiss all notifications?"
+msgstr "Dismiss all notifications?"
 
 #. js-lingui-explicit-id
 #: src/components/AccessRequests/DismissAll.tsx
@@ -13273,6 +13303,11 @@ msgid "Could not read presentation definition"
 msgstr "Could not read presentation definition"
 
 #. js-lingui-explicit-id
+#: src/@utils/wallet/policyServer.ts
+msgid "The policy server did not return a session for {value0}."
+msgstr "The policy server did not return a session for {value0}."
+
+#. js-lingui-explicit-id
 #: src/@utils/wallet/signerServerConnector.ts
 msgid "{method} requires a hex message."
 msgstr "{method} requires a hex message."
@@ -13474,6 +13509,3 @@ msgstr "Request cancelled."
 #: src/components/AccessRequests/DismissAll.tsx
 #~ msgid "Dismiss all notifications for the sent requests in this table?"
 #~ msgstr "Dismiss all notifications for the sent requests in this table?"
-
-msgid "The policy server did not return a session for {value0}."
-msgstr "The policy server did not return a session for {value0}."

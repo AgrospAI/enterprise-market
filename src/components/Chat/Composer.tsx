@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react'
 import { i18n } from '../../i18n/index'
 import { FormEvent, ReactElement, ReactNode, RefObject, useEffect } from 'react'
-import { SendIcon, SparkleIcon, StopIcon } from './icons'
+import { useDictation } from '@hooks/useDictation'
+import { MicIcon, SendIcon, SparkleIcon, StopIcon } from './icons'
 import styles from './index.module.css'
 
 /** The home page's message box, where the assistant does everything. */
@@ -39,6 +40,7 @@ export default function Composer({
   isLarge = false,
   placeholder,
   leading,
+  canDictate = false,
   children
 }: {
   value: string
@@ -52,10 +54,14 @@ export default function Composer({
   placeholder?: string
   /** Shown before the text, on the same line: what the box is. */
   leading?: ReactNode
+  /** Speech-to-text is configured: a microphone next to send, where the browser can record. */
+  canDictate?: boolean
   /** Shown under the box, inside its border: what is needed to send. */
   children?: ReactNode
 }): ReactElement {
   useLingui()
+
+  const dictation = useDictation({ value, onChange, enabled: canDictate })
 
   // The message box grows with the text, up to a few lines. It scrolls only
   // past them: a box measured before the font loaded, or at another width,
@@ -92,8 +98,21 @@ export default function Composer({
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (!value.trim() || isStreaming) return
+    // What is being said is not all written yet.
+    if (!value.trim() || isStreaming || dictation.isActive) return
     onSubmit()
+  }
+
+  function focusAtEnd() {
+    const input = inputRef.current
+    if (!input) return
+    input.focus()
+    input.setSelectionRange(input.value.length, input.value.length)
+  }
+
+  function toggleDictation() {
+    if (dictation.status === 'listening') dictation.stop()
+    else if (dictation.status === 'idle') dictation.start(focusAtEnd)
   }
 
   return (
@@ -112,12 +131,52 @@ export default function Composer({
           placeholder={placeholder ?? i18n._('Search, download or run a job…')}
           rows={1}
           value={value}
+          // The words being said would overwrite what is typed meanwhile.
+          readOnly={dictation.isActive}
+          aria-busy={dictation.isActive || undefined}
           data-autofocus
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => {
+            dictation.clearError()
+            onChange(event.target.value)
+          }}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey) handleSubmit(event)
           }}
         />
+        {dictation.isSupported && (
+          <button
+            type="button"
+            className={[
+              styles.micButton,
+              dictation.status === 'listening' && styles.recording,
+              (dictation.status === 'finishing' ||
+                dictation.status === 'starting') &&
+                styles.finishing
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            aria-label={
+              dictation.status === 'listening'
+                ? i18n._('Stop dictating')
+                : i18n._('Dictate')
+            }
+            aria-pressed={dictation.status === 'listening'}
+            title={
+              dictation.status === 'listening'
+                ? i18n._('Stop dictating')
+                : dictation.status === 'finishing'
+                ? i18n._('Writing out what you said…')
+                : i18n._('Dictate')
+            }
+            disabled={
+              dictation.status === 'starting' ||
+              dictation.status === 'finishing'
+            }
+            onClick={toggleDictation}
+          >
+            <MicIcon />
+          </button>
+        )}
         {isStreaming ? (
           <button
             type="button"
@@ -134,12 +193,17 @@ export default function Composer({
             className={styles.sendButton}
             aria-label={i18n._('Send')}
             title={i18n._('Send')}
-            disabled={!value.trim()}
+            disabled={!value.trim() || dictation.isActive}
           >
             <SendIcon />
           </button>
         )}
       </div>
+      {dictation.error && (
+        <p className={styles.dictationError} role="alert">
+          {i18n._(dictation.error)}
+        </p>
+      )}
       {children}
     </form>
   )

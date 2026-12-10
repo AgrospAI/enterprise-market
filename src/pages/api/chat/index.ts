@@ -19,7 +19,7 @@ import { getChatConfig } from './_config'
 import { createLlmCaller } from './_llm'
 import { runChatLoop } from './_loop'
 import { connectMcp } from './_mcp'
-import { createRateLimiter } from './_rateLimit'
+import { clientAddress, createRateLimiter } from './_rateLimit'
 
 export const config = {
   api: { bodyParser: { sizeLimit: '256kb' }, responseLimit: false }
@@ -31,25 +31,6 @@ let takeRateLimit: ReturnType<typeof createRateLimiter> | undefined
 let takeAnonymousRateLimit: ReturnType<typeof createRateLimiter> | undefined
 // Wallets, and network addresses of visitors without a session, with a request running.
 const activeKeys = new Set<string>()
-
-/**
- * The network address of a visitor without a session, for their rate limit.
- * Behind the market's proxy it is the first X-Forwarded-For entry; a client can
- * forge that header where no proxy overwrites it.
- */
-export function clientAddress(req: NextApiRequest): string {
-  const forwarded = req.headers['x-forwarded-for']
-  const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)
-    ?.split(',')[0]
-    ?.trim()
-  const real = req.headers['x-real-ip']
-  return (
-    first ||
-    (typeof real === 'string' ? real.trim() : '') ||
-    req.socket?.remoteAddress ||
-    'unknown'
-  )
-}
 
 /**
  * Accepts only user and assistant text, and the results of one job on a user

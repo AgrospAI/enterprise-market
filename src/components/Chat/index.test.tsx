@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useRouter } from 'next/router'
 import { useAccount, useSwitchChain } from 'wagmi'
 import { useSiweSession } from '@hooks/useSiweSession'
@@ -78,6 +78,7 @@ function setSession(overrides = {}) {
     status: 'signedOut',
     sessionAddress: undefined,
     requiredChainId: 11155420,
+    transcription: false,
     anonymousSearch: false,
     isOnRequiredChain: true,
     isSessionChecked: true,
@@ -637,6 +638,214 @@ describe('Chat', () => {
           { role: 'user', content: 'Find datasets about soil or crops' }
         ]
       })
+    })
+  })
+
+  describe('dictation', () => {
+    let processor: { onaudioprocess?: (event: unknown) => void } | undefined
+    const stopTrack = jest.fn()
+    const getUserMedia = jest.fn()
+
+    class FakeAudioContext {
+      sampleRate = 16_000
+      state = 'running'
+      destination = {}
+      createMediaStreamSource() {
+        return { connect: jest.fn() }
+      }
+
+      // No audioWorklet: the fallback, which jsdom can run.
+      createScriptProcessor() {
+        processor = { connect: jest.fn() } as typeof processor
+        return processor
+      }
+
+      close() {
+        return Promise.resolve()
+      }
+    }
+
+    const RealWebSocket = window.WebSocket
+
+    /** The streaming service's side of the connection. */
+    class FakeSocket {
+      static readonly OPEN = 1
+      static last: FakeSocket | undefined
+      readyState = 0
+      binaryType = 'blob'
+      sent: unknown[] = []
+      onopen: (() => void) | null = null
+      onmessage: ((message: { data: unknown }) => void) | null = null
+      onclose: (() => void) | null = null
+
+      constructor(public url: string) {
+        FakeSocket.last = this
+        setTimeout(() => {
+          this.readyState = 1
+          this.onopen?.()
+        })
+      }
+
+      get isOpen() {
+        return this.readyState === 1
+      }
+
+      send(data: unknown) {
+        this.sent.push(data)
+      }
+
+      close() {
+        this.readyState = 3
+      }
+
+      /** Samples of audio sent so far. */
+      audio() {
+        return this.sent
+          .filter((data): data is Int16Array => data instanceof Int16Array)
+          .reduce((total, pcm) => total + pcm.length, 0)
+      }
+
+      emit(event: object) {
+        act(() => this.onmessage?.({ data: JSON.stringify(event) }))
+      }
+    }
+
+    /** `seconds` of loud audio, as the microphone gives it. */
+    function speak(seconds: number) {
+      for (let i = 0; i < (seconds * 16_000) / 2048; i++) {
+        processor?.onaudioprocess?.({
+          inputBuffer: {
+            getChannelData: () => new Float32Array(2048).fill(0.2)
+          }
+        })
+      }
+    }
+
+    beforeEach(() => {
+      setSession({
+        status: 'signedIn',
+        sessionAddress: ADDRESS,
+        transcription: true
+      })
+      processor = undefined
+      getUserMedia.mockResolvedValue({ getTracks: () => [{ stop: stopTrack }] })
+      Object.defineProperty(navigator, 'mediaDevices', {
+        configurable: true,
+        value: { getUserMedia }
+      })
+      ;(window as any).AudioContext = FakeAudioContext
+      FakeSocket.last = undefined
+      ;(window as any).WebSocket = FakeSocket
+    })
+
+    afterEach(() => {
+      delete (navigator as any).mediaDevices
+      delete (window as any).AudioContext
+      ;(window as any).WebSocket = RealWebSocket
+    })
+
+    it('has no microphone without speech-to-text', () => {
+      setSession({ status: 'signedIn', sessionAddress: ADDRESS })
+      renderChat()
+      openPanel()
+      expect(screen.getByLabelText('Message')).toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: 'Dictate' })
+      ).not.toBeInTheDocument()
+    })
+
+    it('writes what is said into the box as it is said', async () => {
+      fetchMock.mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ url: 'wss://asr.test/v1/listen', token: 'pass' })
+      })
+      renderChat()
+      openPanel()
+      const input = screen.getByLabelText('Message') as HTMLTextAreaElement
+      fireEvent.change(input, { target: { value: 'Please:' } })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
+      await waitFor(() => expect(FakeSocket.last?.isOpen).toBe(true))
+      const socket = FakeSocket.last!
+      expect(fetchMock).toHaveBeenCalledWith('/api/chat/dictation', {
+        method: 'POST'
+      })
+      expect(socket.url).toBe('wss://asr.test/v1/listen')
+      expect(JSON.parse(socket.sent[0] as string)).toEqual({
+        type: 'start',
+        token: 'pass'
+      })
+
+      // Said while connecting: kept, and sent once the service is ready.
+      speak(0.5)
+      expect(socket.audio()).toBe(0)
+      socket.emit({ type: 'ready', sample_rate: 16_000 })
+      expect(socket.audio()).toBe(8192)
+      const stop = await screen.findByRole('button', {
+        name: 'Stop dictating'
+      })
+      expect(input).toHaveAttribute('readonly')
+      expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
+
+      speak(0.25)
+      expect(socket.audio()).toBe(8192 + 4096)
+      socket.emit({ type: 'partial', id: 1, text: 'Find olive' })
+      expect(input.value).toBe('Please: Find olive')
+      socket.emit({ type: 'final', id: 1, text: 'Find olive oil data.' })
+      socket.emit({ type: 'partial', id: 2, text: 'Show' })
+      expect(input.value).toBe('Please: Find olive oil data. Show')
+
+      fireEvent.click(stop)
+      expect(stopTrack).toHaveBeenCalled()
+      expect(JSON.parse(socket.sent.at(-1) as string)).toEqual({
+        type: 'stop'
+      })
+      speak(0.25)
+      expect(socket.audio()).toBe(8192 + 4096)
+      socket.emit({ type: 'final', id: 2, text: 'Show the open ones.' })
+      socket.emit({ type: 'done', reason: 'stop' })
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Dictate' })).toBeEnabled()
+      )
+      expect(input.value).toBe(
+        'Please: Find olive oil data. Show the open ones.'
+      )
+      expect(input).not.toHaveAttribute('readonly')
+      expect(socket.isOpen).toBe(false)
+      expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled()
+    })
+
+    it('says so when the service refuses', async () => {
+      fetchMock.mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ url: 'wss://asr.test/v1/listen', token: 'pass' })
+      })
+      renderChat()
+      openPanel()
+      fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
+      await waitFor(() => expect(FakeSocket.last?.isOpen).toBe(true))
+      FakeSocket.last!.emit({ type: 'error', code: 'busy' })
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Dictation is unavailable right now. Please try again.'
+      )
+      expect(stopTrack).toHaveBeenCalled()
+      expect(screen.getByRole('button', { name: 'Dictate' })).toBeEnabled()
+    })
+
+    it('says so when the microphone is not allowed', async () => {
+      getUserMedia.mockRejectedValue(
+        Object.assign(new Error('denied'), { name: 'NotAllowedError' })
+      )
+      renderChat()
+      openPanel()
+      fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Allow the microphone in your browser to dictate.'
+      )
+      // Nothing is streamed without a microphone.
+      expect(FakeSocket.last).toBeUndefined()
     })
   })
 
