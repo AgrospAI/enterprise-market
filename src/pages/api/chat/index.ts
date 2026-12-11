@@ -254,10 +254,11 @@ export default async function handler(
       observe: recorder?.observer
     })
   } catch (error) {
-    // Conversation content is never logged, and upstream details stay here.
+    // Conversation content is never logged: upstream details go to the log and the trace.
     if (!controller.signal.aborted || !res.destroyed) {
       console.error('Chat request failed:', (error as Error)?.message)
     }
+    recorder?.failed((error as Error)?.message)
     ending = timedOut
       ? 'timeout'
       : controller.signal.aborted

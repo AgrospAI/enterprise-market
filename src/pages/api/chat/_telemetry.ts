@@ -183,6 +183,8 @@ export interface TurnTrace {
   settings: Record<string, unknown>
   status: TurnStatus
   errorKind?: string
+  /** What the failure said ("The language model answered HTTP 400: Model not found"). */
+  errorMessage?: string
   rounds: number
   llmCalls: LlmCallRecord[]
   promptTokens?: number
@@ -195,6 +197,9 @@ export interface TurnTrace {
   tools: ToolObservation[]
   intents: IntentRecord[]
 }
+
+/** Longest error message kept in a trace. */
+export const MAX_ERROR_MESSAGE_LENGTH = 300
 
 /** How the request ended, when the handler knows better than the stream. */
 export type TurnEnding = 'timeout' | 'aborted' | 'exception'
@@ -243,6 +248,7 @@ export function createTurnRecorder({
   let guardDropped = 0
   let historyRemoved = 0
   let errorKind: string | undefined
+  let errorMessage: string | undefined
   let askedToSignIn = false
 
   const observer: LoopObserver = {
@@ -297,6 +303,11 @@ export function createTurnRecorder({
         if (event.usage.model) servedModel = event.usage.model
       }
     },
+    /** The message of the error that ended the request, cut to one short line. */
+    failed(message: string | undefined) {
+      const line = message?.replace(/\s+/g, ' ').trim()
+      if (line) errorMessage = line.slice(0, MAX_ERROR_MESSAGE_LENGTH)
+    },
     finish(ending?: TurnEnding, now = Date.now()): TurnTrace {
       const status: TurnStatus =
         ending === 'timeout' || ending === 'aborted'
@@ -322,6 +333,9 @@ export function createTurnRecorder({
           ? {
               errorKind: ending === 'exception' ? ending : errorKind ?? 'error'
             }
+          : {}),
+        ...(status !== 'ok' && status !== 'sign_in' && errorMessage
+          ? { errorMessage }
           : {}),
         rounds: llmCalls.length,
         llmCalls,

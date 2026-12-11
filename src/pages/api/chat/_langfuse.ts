@@ -75,7 +75,11 @@ export function turnToObservations(
     endTime: end,
     level: LEVELS[trace.status],
     ...(trace.errorKind || trace.status !== 'ok'
-      ? { statusMessage: trace.errorKind ?? trace.status }
+      ? {
+          statusMessage: [trace.errorKind ?? trace.status, trace.errorMessage]
+            .filter(Boolean)
+            .join(': ')
+        }
       : {})
   }
   const rounds = trace.llmCalls.map(
@@ -147,6 +151,7 @@ export function turnToObservations(
     model: trace.model,
     status: trace.status,
     errorKind: trace.errorKind,
+    errorMessage: trace.errorMessage,
     anonymous: trace.anonymous,
     locale: trace.locale,
     settings: trace.settings,

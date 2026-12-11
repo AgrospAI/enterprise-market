@@ -141,6 +141,31 @@ describe('turnToObservations', () => {
       'signed-in'
     ])
   })
+
+  it('says what the failure said', () => {
+    const turn = createTurnRecorder({
+      turnId: TURN,
+      conversationId: CONVERSATION,
+      anonymous: true,
+      model: 'configured',
+      appVersion: 'abc123',
+      settings: {},
+      startedAt: START
+    })
+    turn.failed('The language model answered HTTP 400: Model not found')
+    const tree = turnToObservations(
+      turn.finish('exception', START + 170),
+      spanId
+    )
+    expect(tree.observations[0]).toMatchObject({
+      level: 'ERROR',
+      statusMessage:
+        'exception: The language model answered HTTP 400: Model not found'
+    })
+    expect(tree.traceAttributes['langfuse.trace.metadata.errorMessage']).toBe(
+      'The language model answered HTTP 400: Model not found'
+    )
+  })
 })
 
 describe('toOtlp', () => {

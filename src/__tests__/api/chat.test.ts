@@ -1230,6 +1230,38 @@ describe('createLlmCaller', () => {
     })
   })
 
+  it('says why the model refused, from its JSON only', async () => {
+    const { createLlmCaller } = jest.requireActual(
+      '../../pages/api/chat/_llm'
+    ) as typeof import('../../pages/api/chat/_llm')
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(
+        new Response('{"detail":"Model not found"}', { status: 400 })
+      )
+    const call = createLlmCaller(
+      { llmBaseUrl: 'http://llm.test/api', llmApiKey: 'key', llmModel: 'm' },
+      new AbortController().signal
+    )
+    await expect(
+      call([{ role: 'user', content: 'x' }], undefined, () => undefined)
+    ).rejects.toThrow('The language model answered HTTP 400: Model not found')
+  })
+
+  it('reads the reason of an upstream error and nothing else', () => {
+    const { upstreamReason } = jest.requireActual(
+      '../../pages/api/chat/_llm'
+    ) as typeof import('../../pages/api/chat/_llm')
+    expect(upstreamReason('{"error":{"message":"Bad   request "}}')).toBe(
+      'Bad request'
+    )
+    expect(upstreamReason({ message: 'Overloaded' })).toBe('Overloaded')
+    expect(upstreamReason({ error: 'Unauthorized' })).toBe('Unauthorized')
+    expect(upstreamReason('<html>Bad gateway</html>')).toBeUndefined()
+    expect(upstreamReason({ messages: ['lo que escribió'] })).toBeUndefined()
+    expect(upstreamReason({ detail: 'x'.repeat(500) })).toHaveLength(200)
+  })
+
   it('leaves the thinking to the server when it is turned on', async () => {
     const { createLlmCaller } = jest.requireActual(
       '../../pages/api/chat/_llm'
@@ -1611,7 +1643,8 @@ describe('POST /api/chat', () => {
       expect(events().at(-1)).toEqual({ type: 'done' })
       expect(jest.mocked(sendTurn).mock.calls[0][1]).toMatchObject({
         status: 'error',
-        errorKind: 'exception'
+        errorKind: 'exception',
+        errorMessage: 'down'
       })
       expect(console.error).toHaveBeenCalledWith(
         'Chat telemetry send failed:',

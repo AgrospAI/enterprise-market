@@ -3,6 +3,7 @@
  */
 import {
   FEEDBACK_TOKEN_TTL_MS,
+  MAX_ERROR_MESSAGE_LENGTH,
   createTurnRecorder,
   feedbackToken,
   getTelemetryConfig,
@@ -231,6 +232,21 @@ describe('createTurnRecorder', () => {
       status: 'error',
       errorKind: 'exception'
     })
+
+    const failed = recorder()
+    failed.failed('  The language model answered\n HTTP 400: Model not found ')
+    expect(failed.finish('exception').errorMessage).toBe(
+      'The language model answered HTTP 400: Model not found'
+    )
+    const long = recorder()
+    long.failed('x'.repeat(1000))
+    expect(long.finish('exception').errorMessage).toHaveLength(
+      MAX_ERROR_MESSAGE_LENGTH
+    )
+    // A message without a failure is not kept.
+    const fine = recorder()
+    fine.failed('stale')
+    expect(fine.finish()).not.toHaveProperty('errorMessage')
 
     expect(recorder().finish('timeout').status).toBe('timeout')
     expect(recorder().finish('aborted').status).toBe('aborted')
