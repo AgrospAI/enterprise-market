@@ -4,6 +4,7 @@ import {
   adoptAnonymousChat,
   clearChatHistory,
   isChatStale,
+  newConversationId,
   readSavedChat,
   writeChatHistory
 } from '@utils/chatHistory'
@@ -97,6 +98,7 @@ export interface PreviousChat {
   reason: 'stale' | 'deleted'
   messages: ChatMessage[]
   updatedAt?: number
+  conversationId?: string
 }
 
 /**
@@ -117,6 +119,8 @@ export function useChat(
   const abortRef = useRef<AbortController>()
   // Intents received in this page. Saved ones are shown, but cannot run again.
   const liveIntents = useRef(new WeakSet<ChatIntent>())
+  // Names the conversation shown in chat telemetry; a new one gets a new id.
+  const conversationId = useRef<string>()
 
   const cancelRequest = useCallback(() => {
     abortRef.current?.abort()
@@ -133,9 +137,11 @@ export function useChat(
     if (saved.messages.length && isChatStale(saved)) {
       setMessages([])
       setPrevious({ reason: 'stale', ...saved })
+      conversationId.current = undefined
     } else {
       setMessages(saved.messages)
       setPrevious(undefined)
+      conversationId.current = saved.conversationId
     }
   }, [address, cancelRequest])
 
@@ -160,6 +166,10 @@ export function useChat(
         { role: 'user', content, ...(attachment ? { attachment } : {}) }
       ]
       setMessages(history)
+      if (!before.length || !conversationId.current) {
+        conversationId.current = newConversationId()
+      }
+      const conversation = conversationId.current
       // A new conversation replaces the one put aside when it is saved.
       setPrevious(undefined)
       setError(undefined)
@@ -191,7 +201,10 @@ export function useChat(
         const response = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ messages: toRequestMessages(history) }),
+          body: JSON.stringify({
+            messages: toRequestMessages(history),
+            conversationId: conversation
+          }),
           signal: controller.signal
         })
         if (response.status === 401) {
@@ -247,7 +260,7 @@ export function useChat(
         if (abortRef.current === controller) {
           const final = answer.trim() || intents.length ? withAnswer() : history
           setMessages(final)
-          writeChatHistory(address, final)
+          writeChatHistory(address, final, undefined, conversation)
         }
       }
     },
@@ -285,7 +298,18 @@ export function useChat(
   /** Deletes the conversation. It can be brought back until a new message. */
   const clear = useCallback(() => {
     cancelRequest()
-    setPrevious(messages.length ? { reason: 'deleted', messages } : undefined)
+    setPrevious(
+      messages.length
+        ? {
+            reason: 'deleted',
+            messages,
+            ...(conversationId.current
+              ? { conversationId: conversationId.current }
+              : {})
+          }
+        : undefined
+    )
+    conversationId.current = undefined
     setMessages([])
     setError(undefined)
     setUsage(undefined)
@@ -298,7 +322,13 @@ export function useChat(
     setPrevious(undefined)
     setError(undefined)
     setUsage(undefined)
-    writeChatHistory(address, previous.messages)
+    conversationId.current = previous.conversationId
+    writeChatHistory(
+      address,
+      previous.messages,
+      undefined,
+      previous.conversationId
+    )
   }, [address, previous])
 
   const isLiveIntent = useCallback(

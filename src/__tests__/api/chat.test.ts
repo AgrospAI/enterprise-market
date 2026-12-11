@@ -28,6 +28,8 @@ import {
 } from '../../pages/api/chat/_loop'
 import { GLOSSARY } from '../../pages/api/chat/_glossary'
 import { connectMcp } from '../../pages/api/chat/_mcp'
+import { verifyFeedbackToken } from '../../pages/api/chat/_telemetry'
+import { sendTurn } from '../../pages/api/chat/_langfuse'
 import { createRateLimiter } from '../../pages/api/chat/_rateLimit'
 import {
   ALLOWED_TOOLS,
@@ -57,6 +59,11 @@ import { preparedAction } from 'src/@types/ChatIntent'
 
 jest.mock('../../pages/api/chat/_mcp', () => ({
   connectMcp: jest.fn()
+}))
+
+jest.mock('../../pages/api/chat/_langfuse', () => ({
+  ...jest.requireActual('../../pages/api/chat/_langfuse'),
+  sendTurn: jest.fn()
 }))
 
 const llmReplies: LlmReply[] = []
@@ -565,7 +572,11 @@ describe('runChatLoop', () => {
     })
     await run()
 
-    expect(events).toContainEqual({ type: 'intent', intent })
+    expect(events).toContainEqual({
+      type: 'intent',
+      intent,
+      intentId: expect.any(String)
+    })
     const told = (seen[1].messages.at(-1) as { content: string }).content
     expect(JSON.parse(told)).toMatchObject({
       prepared: 'Compute-to-Data job in the free environment',
@@ -592,7 +603,11 @@ describe('runChatLoop', () => {
     })
     await run()
 
-    expect(events).toContainEqual({ type: 'intent', intent })
+    expect(events).toContainEqual({
+      type: 'intent',
+      intent,
+      intentId: expect.any(String)
+    })
     const told = (seen[1].messages.at(-1) as { content: string }).content
     expect(JSON.parse(told)).toMatchObject({
       prepared: 'Compute-to-Data job in the paid environment',
@@ -1476,6 +1491,133 @@ describe('POST /api/chat', () => {
       { type: 'done' }
     ])
     expect(close).toHaveBeenCalled()
+  })
+
+  describe('with chat telemetry', () => {
+    const SECRET = 't'.repeat(32)
+    const CONVERSATION = '6f1c2b8e-3d4a-4f5b-9c6d-7e8f9a0b1c2d'
+
+    beforeEach(() => {
+      process.env.LANGFUSE_BASE_URL = 'http://langfuse.test'
+      process.env.LANGFUSE_PUBLIC_KEY = 'pk-lf-test'
+      process.env.LANGFUSE_SECRET_KEY = 'sk-lf-test'
+      process.env.CHAT_TELEMETRY_SECRET = SECRET
+      jest.mocked(sendTurn).mockResolvedValue(undefined)
+    })
+
+    afterEach(() => {
+      delete process.env.LANGFUSE_BASE_URL
+      delete process.env.LANGFUSE_PUBLIC_KEY
+      delete process.env.LANGFUSE_SECRET_KEY
+      delete process.env.CHAT_TELEMETRY_SECRET
+    })
+
+    it('names the turn first and records it after the answer', async () => {
+      const { address, token } = await session()
+      llmReplies.push(
+        {
+          content: '',
+          toolCalls: [toolCall('search_assets', { query: 'porcino' })],
+          usage: { promptTokens: 100, completionTokens: 10 }
+        },
+        {
+          content: 'Answer',
+          toolCalls: [],
+          usage: { promptTokens: 200, completionTokens: 20 }
+        }
+      )
+      const { done, events } = call(
+        {
+          body: {
+            messages: [{ role: 'user', content: 'busca porcino' }],
+            conversationId: CONVERSATION
+          }
+        },
+        token
+      )
+      await done
+
+      const [first] = events()
+      expect(first.type).toBe('turn')
+      const { turnId, feedbackToken } = first as {
+        turnId: string
+        feedbackToken: string
+      }
+      expect(verifyFeedbackToken(turnId, feedbackToken, SECRET)).toBe(true)
+
+      expect(sendTurn).toHaveBeenCalledTimes(1)
+      const trace = jest.mocked(sendTurn).mock.calls[0][1]
+      expect(trace).toMatchObject({
+        turnId,
+        conversationId: CONVERSATION,
+        anonymous: false,
+        model: 'model',
+        status: 'ok',
+        rounds: 2,
+        llmCalls: [
+          expect.objectContaining({
+            usage: { promptTokens: 100, completionTokens: 10 }
+          }),
+          expect.objectContaining({
+            usage: { promptTokens: 200, completionTokens: 20 }
+          })
+        ],
+        promptTokens: 300,
+        completionTokens: 30,
+        tools: [
+          {
+            name: 'search_assets',
+            result: 'result',
+            isError: false,
+            args: { query: 'porcino' }
+          }
+        ]
+      })
+      expect(trace.promptVersion).toMatch(/^[0-9a-f]{12}$/)
+      // The wallet is never kept, only a hash of it.
+      expect(JSON.stringify(trace).toLowerCase()).not.toContain(
+        address.toLowerCase().slice(2)
+      )
+      expect(trace.userHash).toMatch(/^[0-9a-f]{32}$/)
+    })
+
+    it('records nothing when the browser turns it off', async () => {
+      const { token } = await session()
+      const { done, events } = call(
+        {
+          body: {
+            messages: [{ role: 'user', content: 'hi' }],
+            telemetry: 'off'
+          }
+        },
+        token
+      )
+      await done
+
+      expect(events().some((event) => event.type === 'turn')).toBe(false)
+      expect(sendTurn).not.toHaveBeenCalled()
+    })
+
+    it('records a failed request, and a failed send does not affect it', async () => {
+      const { token } = await session()
+      jest.mocked(connectMcp).mockRejectedValueOnce(new Error('down'))
+      jest
+        .mocked(sendTurn)
+        .mockRejectedValueOnce(new Error('Langfuse answered 503'))
+      const { done, events } = call({}, token)
+      await done
+      await new Promise((resolve) => setImmediate(resolve))
+
+      expect(events().at(-1)).toEqual({ type: 'done' })
+      expect(jest.mocked(sendTurn).mock.calls[0][1]).toMatchObject({
+        status: 'error',
+        errorKind: 'exception'
+      })
+      expect(console.error).toHaveBeenCalledWith(
+        'Chat telemetry send failed:',
+        'Langfuse answered 503'
+      )
+    })
   })
 
   it('hides upstream errors from the browser', async () => {

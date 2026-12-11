@@ -18,6 +18,26 @@ export interface SavedChat {
   messages: ChatMessage[]
   /** When it was last written. Conversations saved before it was kept have none. */
   updatedAt?: number
+  /** Names the conversation in chat telemetry. Older saves have none. */
+  conversationId?: string
+}
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
+/**
+ * A new conversation's id: a random UUID. Not crypto.randomUUID, which pages
+ * served over plain HTTP do not have.
+ */
+export function newConversationId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  bytes[6] = (bytes[6] & 0x0f) | 0x40
+  bytes[8] = (bytes[8] & 0x3f) | 0x80
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(
+    12,
+    16
+  )}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }
 
 /**
@@ -91,9 +111,13 @@ export function readSavedChat(address: string): SavedChat {
     // Saved before the time was kept: a plain list of messages.
     if (Array.isArray(parsed)) return { messages: readMessages(parsed) }
     const updatedAt = Number(parsed?.updatedAt)
+    const conversationId = parsed?.conversationId
     return {
       messages: readMessages(parsed?.messages),
-      ...(Number.isFinite(updatedAt) && updatedAt > 0 ? { updatedAt } : {})
+      ...(Number.isFinite(updatedAt) && updatedAt > 0 ? { updatedAt } : {}),
+      ...(typeof conversationId === 'string' && UUID_RE.test(conversationId)
+        ? { conversationId }
+        : {})
     }
   } catch {
     return { messages: [] }
@@ -114,14 +138,16 @@ export function isChatStale(saved: SavedChat, now = Date.now()): boolean {
 export function writeChatHistory(
   address: string,
   messages: ChatMessage[],
-  now = Date.now()
+  now = Date.now(),
+  conversationId?: string
 ): void {
   try {
     storageFor(address).setItem(
       storageKey(address),
       JSON.stringify({
         updatedAt: now,
-        messages: messages.slice(-CHAT_HISTORY_LIMIT)
+        messages: messages.slice(-CHAT_HISTORY_LIMIT),
+        ...(conversationId ? { conversationId } : {})
       })
     )
   } catch {}
@@ -144,6 +170,15 @@ export function adoptAnonymousChat(address: string, now = Date.now()): void {
   if (!anonymous.messages.length) return
   const own = readSavedChat(address)
   const kept = isChatStale(own, now) ? [] : own.messages
-  writeChatHistory(address, [...kept, ...anonymous.messages], now)
+  // The visitor's conversation goes on: it keeps its id unless it is appended.
+  const conversationId = kept.length
+    ? own.conversationId
+    : anonymous.conversationId
+  writeChatHistory(
+    address,
+    [...kept, ...anonymous.messages],
+    now,
+    conversationId
+  )
   clearChatHistory(ANONYMOUS_CHAT)
 }

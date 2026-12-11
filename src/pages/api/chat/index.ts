@@ -16,10 +16,21 @@ import {
 } from '../siwe/_session'
 import { parsePreparedActions } from 'src/@types/ChatIntent'
 import { getChatConfig } from './_config'
-import { createLlmCaller } from './_llm'
-import { runChatLoop } from './_loop'
+import { CallLlm, createLlmCaller } from './_llm'
+import { ANONYMOUS_SYSTEM_PROMPT, SYSTEM_PROMPT, runChatLoop } from './_loop'
+import { sendTurn } from './_langfuse'
 import { connectMcp } from './_mcp'
 import { createRateLimiter } from './_rateLimit'
+import {
+  TurnEnding,
+  TurnRecorder,
+  createTurnRecorder,
+  feedbackToken,
+  getTelemetryConfig,
+  parseTelemetryRequest,
+  promptVersion,
+  userHash
+} from './_telemetry'
 
 export const config = {
   api: { bodyParser: { sizeLimit: '256kb' }, responseLimit: false }
@@ -98,6 +109,22 @@ export function parseMessages(body: unknown): ChatMessage[] | undefined {
   return parsed[parsed.length - 1].role === 'user' ? parsed : undefined
 }
 
+/** The browser's first language, as a short tag ("es", "ca-ES"). */
+function acceptedLanguage(req: NextApiRequest): string | undefined {
+  const header = req.headers['accept-language']
+  const first = (Array.isArray(header) ? header[0] : header)
+    ?.split(',')[0]
+    ?.split(';')[0]
+    ?.trim()
+  if (!first || first.length > 12) return undefined
+  const [language, region, ...rest] = first.split('-')
+  return /^[A-Za-z]{2,3}$/.test(language) &&
+    (region === undefined || /^[A-Za-z0-9]{2,8}$/.test(region)) &&
+    !rest.length
+    ? first
+    : undefined
+}
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
@@ -142,41 +169,100 @@ export default async function handler(
 
   activeKeys.add(key)
   const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+  let timedOut = false
+  const timeout = setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, REQUEST_TIMEOUT_MS)
   res.on('close', () => {
     if (!res.writableEnded) controller.abort()
   })
+
+  const settings = {
+    guard: process.env.CHAT_OUTPUT_GUARD !== '0',
+    historyCheck: process.env.CHAT_HISTORY_CHECK !== '0',
+    forceLookup: process.env.CHAT_FORCE_LOOKUP !== '0'
+  }
+  const telemetry = getTelemetryConfig()
+  const request = parseTelemetryRequest(req.body)
+  const recorder: TurnRecorder | undefined =
+    telemetry && request.level !== 'off'
+      ? createTurnRecorder({
+          conversationId: request.conversationId,
+          ...(address ? { userHash: userHash(address, telemetry.secret) } : {}),
+          anonymous: !address,
+          locale: acceptedLanguage(req),
+          model: chat.llmModel,
+          appVersion: process.env.COMMIT_REF || 'unknown',
+          settings: { ...settings, thinking: chat.llmThinking }
+        })
+      : undefined
 
   res.writeHead(200, {
     'Content-Type': 'application/x-ndjson; charset=utf-8',
     'X-Accel-Buffering': 'no'
   })
   const emit = (event: ChatStreamEvent) => {
+    recorder?.event(event)
     if (!res.destroyed) res.write(`${JSON.stringify(event)}\n`)
   }
+  if (telemetry && recorder) {
+    emit({
+      type: 'turn',
+      turnId: recorder.turnId,
+      feedbackToken: feedbackToken(recorder.turnId, telemetry.secret)
+    })
+  }
 
+  const callModel = createLlmCaller(chat, controller.signal)
+  // Every call to the model is a round of the loop, and its tokens count.
+  const callLlm: CallLlm = recorder
+    ? async (...args) => {
+        const startedAt = Date.now()
+        const reply = await callModel(...args)
+        recorder.llmCall({
+          startedAt,
+          endedAt: Date.now(),
+          ...(reply.usage ? { usage: reply.usage } : {}),
+          ...(reply.model ? { model: reply.model } : {})
+        })
+        return reply
+      }
+    : callModel
+
+  let ending: TurnEnding | undefined
   let mcp: Awaited<ReturnType<typeof connectMcp>> | undefined
   try {
     mcp = await connectMcp(chat, address, controller.signal)
+    recorder?.setPromptVersion(
+      promptVersion(
+        address ? SYSTEM_PROMPT : ANONYMOUS_SYSTEM_PROMPT,
+        mcp.tools
+      )
+    )
     await runChatLoop({
       messages,
       address,
       mcp,
-      callLlm: createLlmCaller(chat, controller.signal),
+      callLlm,
       emit,
       contextTokens: chat.llmContextTokens,
       trace:
         process.env.CHAT_EVAL_TRACE === '1' &&
         process.env.NODE_ENV === 'development',
-      guard: process.env.CHAT_OUTPUT_GUARD !== '0',
-      historyCheck: process.env.CHAT_HISTORY_CHECK !== '0',
-      forceLookup: process.env.CHAT_FORCE_LOOKUP !== '0'
+      ...settings,
+      observe: recorder?.observer
     })
   } catch (error) {
     // Conversation content is never logged, and upstream details stay here.
     if (!controller.signal.aborted || !res.destroyed) {
       console.error('Chat request failed:', (error as Error)?.message)
     }
+    ending = timedOut
+      ? 'timeout'
+      : controller.signal.aborted
+      ? 'aborted'
+      : 'exception'
     emit({
       type: 'error',
       message: controller.signal.aborted
@@ -189,5 +275,11 @@ export default async function handler(
     await mcp?.close().catch(() => undefined)
     emit({ type: 'done' })
     res.end()
+    // Sent after the answer, so the user never waits for it.
+    if (telemetry && recorder) {
+      sendTurn(telemetry, recorder.finish(ending)).catch((error) =>
+        console.error('Chat telemetry send failed:', (error as Error)?.message)
+      )
+    }
   }
 }
