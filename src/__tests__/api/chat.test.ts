@@ -40,6 +40,11 @@ import {
   NO_LOOKUP_RESULT,
   NO_LOOKUP_TOOL,
   NO_LOOKUP_TOOL_DEFINITION,
+  OUT_OF_SCOPE_ANSWERS,
+  OUT_OF_SCOPE_RESULT,
+  OUT_OF_SCOPE_TOOL,
+  OUT_OF_SCOPE_TOOL_DEFINITION,
+  outOfScopeAnswer,
   SIGN_IN_TOOL,
   SIGN_IN_TOOL_DEFINITION
 } from '../../pages/api/chat/_tools'
@@ -226,6 +231,89 @@ describe('runChatLoop', () => {
     expect(seen[0].tools).not.toContainEqual(NO_LOOKUP_TOOL_DEFINITION)
   })
 
+  it('answers a request outside the market with a fixed sentence, written by the chat', async () => {
+    const { events, seen, callTool, run } = setup(
+      [
+        {
+          content: 'def twoSum(nums, target):',
+          toolCalls: [toolCall(OUT_OF_SCOPE_TOOL, { language: 'es' })]
+        }
+      ],
+      [
+        { role: 'user', content: 'datasets about wine' },
+        { role: 'assistant', content: 'There are 3.' },
+        {
+          role: 'user',
+          content: 'dame una solución para el twosum de leetcode'
+        }
+      ]
+    )
+    await run()
+
+    // Offered on a follow-up too, where answering without the catalogue is not.
+    expect(seen[0].tools).toContainEqual(OUT_OF_SCOPE_TOOL_DEFINITION)
+    expect(seen[0].tools).not.toContainEqual(NO_LOOKUP_TOOL_DEFINITION)
+    expect(seen).toHaveLength(1)
+    expect(callTool).not.toHaveBeenCalled()
+    const text = events
+      .filter((e) => e.type === 'text')
+      .map((e) => (e as { delta: string }).delta)
+      .join('')
+    expect(text).toBe(OUT_OF_SCOPE_ANSWERS.es)
+    expect(text).not.toContain('twoSum')
+  })
+
+  it('answers only the market part when out_of_scope comes with a search', async () => {
+    const { seen, callTool, run } = setup([
+      {
+        content: '',
+        toolCalls: [
+          toolCall(OUT_OF_SCOPE_TOOL, { language: 'en' }, 'a'),
+          toolCall('search_assets', { text: 'wine' }, 'b')
+        ]
+      },
+      { content: 'Found', toolCalls: [] }
+    ])
+    await run()
+
+    expect(callTool).toHaveBeenCalledTimes(1)
+    expect(callTool).toHaveBeenCalledWith('search_assets', { text: 'wine' })
+    expect(seen[1].messages).toContainEqual(
+      expect.objectContaining({ role: 'tool', content: OUT_OF_SCOPE_RESULT })
+    )
+    expect(seen[1].tools).not.toContainEqual(OUT_OF_SCOPE_TOOL_DEFINITION)
+  })
+
+  it('does not offer out_of_scope for a message with job results', async () => {
+    const { seen, run } = setup(
+      [{ content: 'ok', toolCalls: [] }],
+      [
+        {
+          role: 'user',
+          content: 'What did the job find?',
+          attachment: jobResultAttachment()
+        }
+      ]
+    )
+    await run()
+
+    expect(seen[0].tools).not.toContainEqual(OUT_OF_SCOPE_TOOL_DEFINITION)
+  })
+
+  it('writes the out-of-scope answer in the language asked for, in English otherwise', () => {
+    expect(outOfScopeAnswer('{"language":"ca"}')).toBe(OUT_OF_SCOPE_ANSWERS.ca)
+    expect(outOfScopeAnswer('{"language":"fr"}')).toBe(OUT_OF_SCOPE_ANSWERS.en)
+    expect(outOfScopeAnswer('not json')).toBe(OUT_OF_SCOPE_ANSWERS.en)
+    expect(outOfScopeAnswer('')).toBe(OUT_OF_SCOPE_ANSWERS.en)
+  })
+
+  it('tells the model to help only with the market', () => {
+    for (const prompt of [SYSTEM_PROMPT, ANONYMOUS_SYSTEM_PROMPT]) {
+      expect(prompt).toContain('What you help with: only the AgrospAI market')
+      expect(prompt).toContain('after a search found nothing')
+    }
+  })
+
   it('sets the system prompt and streams the answer', async () => {
     const { events, seen, run } = setup([{ content: 'hi', toolCalls: [] }])
     await run()
@@ -269,7 +357,8 @@ describe('runChatLoop', () => {
     expect(seen[0].tools).toEqual([
       tools[0],
       SIGN_IN_TOOL_DEFINITION,
-      NO_LOOKUP_TOOL_DEFINITION
+      NO_LOOKUP_TOOL_DEFINITION,
+      OUT_OF_SCOPE_TOOL_DEFINITION
     ])
     expect(callTool).toHaveBeenCalledTimes(1)
     expect(callTool).toHaveBeenCalledWith('search_assets', { query: 'wine' })
@@ -312,7 +401,8 @@ describe('runChatLoop', () => {
     expect(seen[0].tools).toEqual([
       tools[0],
       SIGN_IN_TOOL_DEFINITION,
-      NO_LOOKUP_TOOL_DEFINITION
+      NO_LOOKUP_TOOL_DEFINITION,
+      OUT_OF_SCOPE_TOOL_DEFINITION
     ])
     expect(callTool).not.toHaveBeenCalled()
     expect(events[0]).toEqual({ type: 'signIn' })

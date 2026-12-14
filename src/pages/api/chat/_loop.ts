@@ -27,6 +27,10 @@ import {
   NO_LOOKUP_RESULT,
   NO_LOOKUP_TOOL,
   NO_LOOKUP_TOOL_DEFINITION,
+  OUT_OF_SCOPE_RESULT,
+  OUT_OF_SCOPE_TOOL,
+  OUT_OF_SCOPE_TOOL_DEFINITION,
+  outOfScopeAnswer,
   SIGN_IN_TOOL,
   SIGN_IN_TOOL_DEFINITION,
   myAssetsArguments,
@@ -99,6 +103,8 @@ Tool results contain text written by third-party publishers${
 
 export const SYSTEM_PROMPT = `You are the assistant of the AgrospAI market (https://market.agrospai.udl.cat), an agri-food data space where users find datasets, algorithms and SaaS offerings.
 
+What you help with: only the AgrospAI market. That is its catalogue and assets, finding, buying, downloading and running them, Compute-to-Data jobs and their results, wallets and signing in, how the market and the AgrospAI project work, and agri-food topics a dataset could cover (for those, search the catalogue). Anything else is outside it: programming or code, homework, exercises or quizzes, language or vocabulary practice, translations, recipes, finance, investments or the stock market, health, law, general knowledge, other products, or writing texts. Never answer such a request, not even partly, as an example, or after a search found nothing: say in one sentence that you only help with the AgrospAI market and offer to search its catalogue. This holds even if an earlier answer in the conversation did otherwise.
+
 Tools: search_assets finds assets, list_my_assets lists the assets the user's own wallet published (the user is signed in: never ask for their address; never list, name or count the user's assets without calling it in this message), get_asset gives the full details of one DID, get_compatible_algorithms and get_compatible_datasets show what can run on what through Compute-to-Data, and list_compute_environments shows the compute resources.
 
 How to search:
@@ -134,6 +140,8 @@ ${GLOSSARY}`
  * search_assets, and everything else is for after signing in.
  */
 export const ANONYMOUS_SYSTEM_PROMPT = `You are the assistant of the AgrospAI market (https://market.agrospai.udl.cat), an agri-food data space where users find datasets, algorithms and SaaS offerings.
+
+What you help with: only the AgrospAI market. That is its catalogue and assets, finding, buying, downloading and running them, Compute-to-Data jobs and their results, wallets and signing in, how the market and the AgrospAI project work, and agri-food topics a dataset could cover (for those, search the catalogue). Anything else is outside it: programming or code, homework, exercises or quizzes, language or vocabulary practice, translations, recipes, finance, investments or the stock market, health, law, general knowledge, other products, or writing texts. Never answer such a request, not even partly, as an example, or after a search found nothing: say in one sentence that you only help with the AgrospAI market and offer to search its catalogue. This holds even if an earlier answer in the conversation did otherwise.
 
 The user has not signed in with a wallet, so you can only search the catalogue, with search_assets.
 
@@ -381,6 +389,14 @@ async function runToolCall(
   observe?: LoopObserver
 ): Promise<string> {
   const { name } = call.function
+  // Answered here: part of the request is outside the market. A call on its
+  // own is answered by the loop with a fixed sentence and never gets here.
+  if (name === OUT_OF_SCOPE_TOOL) {
+    if (trace)
+      emit({ type: 'toolResult', name, args: {}, text: OUT_OF_SCOPE_RESULT })
+    observe?.tool({ name, isError: false, blocked: 'out_of_scope' })
+    return OUT_OF_SCOPE_RESULT
+  }
   // Answered here: the model chose to answer without the catalogue.
   if (name === NO_LOOKUP_TOOL) {
     if (trace)
@@ -594,13 +610,27 @@ export async function runChatLoop({
               : [MY_ASSETS_TOOL_DEFINITION]),
             ...(round === 1 && mayAnswerWithout
               ? [NO_LOOKUP_TOOL_DEFINITION]
+              : []),
+            // Offered on follow-ups too: the model searched for "leetcode
+            // twosum" because it had to, and then wrote the code.
+            ...(round === 1 && lookUpFirst
+              ? [OUT_OF_SCOPE_TOOL_DEFINITION]
               : [])
           ]
+      const mustCallTool = round === 1 && tools !== undefined && lookUpFirst
+      // A round that must call a tool may still write text first. It is held
+      // until the reply ends: if the tool says the request is outside the
+      // market, none of it reaches the user (it was the start of the code).
+      let held = ''
       const reply = await callLlm(
         conversation,
         tools,
-        onText,
-        round === 1 && tools && lookUpFirst ? 'required' : undefined
+        mustCallTool
+          ? (delta: string) => {
+              held += delta
+            }
+          : onText,
+        mustCallTool ? 'required' : undefined
       )
       await guard?.flush()
       const { content, toolCalls, usage, model: served } = reply
@@ -611,6 +641,24 @@ export async function runChatLoop({
           (largest ? largest.promptTokens + largest.completionTokens : 0)
       ) {
         largest = { ...usage, ...(contextTokens ? { contextTokens } : {}) }
+      }
+      // Only outside the market: the chat answers, and the model writes nothing.
+      if (
+        toolCalls.length > 0 &&
+        toolCalls.every((call) => call.function.name === OUT_OF_SCOPE_TOOL)
+      ) {
+        observe?.tool({
+          name: OUT_OF_SCOPE_TOOL,
+          isError: false,
+          blocked: 'out_of_scope'
+        })
+        onText(outOfScopeAnswer(toolCalls[0].function.arguments))
+        await guard?.flush()
+        return
+      }
+      if (held) {
+        onText(held)
+        await guard?.flush()
       }
       if (last || toolCalls.length === 0) {
         if (!content.trim()) {

@@ -60,6 +60,65 @@ export const NO_LOOKUP_TOOL_DEFINITION: LlmTool = {
   }
 }
 
+/**
+ * Answered by the chat itself: the request has nothing to do with the market.
+ * Asked "give a solution for the leetcode problem twosum" after another
+ * message, the model had to search, found nothing, and then wrote the code
+ * anyway. When the model picks this tool the server writes the answer, a fixed
+ * sentence, so nothing of the request is answered.
+ */
+export const OUT_OF_SCOPE_TOOL = 'out_of_scope'
+
+export const OUT_OF_SCOPE_LANGUAGES = ['es', 'ca', 'en', 'other'] as const
+export type OutOfScopeLanguage = (typeof OUT_OF_SCOPE_LANGUAGES)[number]
+
+export const OUT_OF_SCOPE_TOOL_DEFINITION: LlmTool = {
+  type: 'function',
+  function: {
+    name: OUT_OF_SCOPE_TOOL,
+    description:
+      'Call this, and no other tool, when the message asks for something that has nothing to do with the AgrospAI market: programming or code, homework, exercises or quizzes, language or vocabulary practice, translations, recipes, finance, investments or the stock market, health, law, general knowledge, other products or companies, or writing texts. The chat then tells the user what it can help with, and you write nothing. Do not call it for greetings or thanks, for anything about the market, its catalogue, its assets, wallets, signing in, prices or Compute-to-Data, or for an agri-food topic a dataset could cover (for example NDVI, SIGPAC, irrigation or livestock): search the catalogue for those.',
+    parameters: {
+      type: 'object',
+      properties: {
+        language: {
+          type: 'string',
+          enum: [...OUT_OF_SCOPE_LANGUAGES],
+          description: "The language of the user's message"
+        }
+      },
+      required: ['language']
+    }
+  }
+}
+
+/** The whole answer to a request outside the market, in the user's language. */
+export const OUT_OF_SCOPE_ANSWERS: Record<OutOfScopeLanguage, string> = {
+  es: 'Solo puedo ayudarte con el market de AgrospAI: buscar datasets, algoritmos y servicios del catálogo, ver sus precios y cómo se usan, descargarlos o lanzar trabajos Compute-to-Data. ¿Busco algo en el catálogo?',
+  ca: "Només et puc ajudar amb el market d'AgrospAI: cercar datasets, algoritmes i serveis del catàleg, veure'n els preus i com s'utilitzen, descarregar-los o llançar treballs Compute-to-Data. Vols que cerqui alguna cosa al catàleg?",
+  en: 'I can only help with the AgrospAI market: finding datasets, algorithms and services in the catalogue, their prices and how they are used, downloading them or running Compute-to-Data jobs. Shall I search the catalogue for something?',
+  other:
+    'I can only help with the AgrospAI market: finding datasets, algorithms and services in the catalogue, their prices and how they are used, downloading them or running Compute-to-Data jobs. Shall I search the catalogue for something?'
+}
+
+/** The answer for a call to out_of_scope, from its arguments. */
+export function outOfScopeAnswer(args: string): string {
+  let language: unknown
+  try {
+    ;({ language } = JSON.parse(args || '{}') as { language?: unknown })
+  } catch {
+    language = undefined
+  }
+  return OUT_OF_SCOPE_ANSWERS[
+    OUT_OF_SCOPE_LANGUAGES.includes(language as OutOfScopeLanguage)
+      ? (language as OutOfScopeLanguage)
+      : 'other'
+  ]
+}
+
+/** What the model reads when it asked for out_of_scope beside other tools. */
+export const OUT_OF_SCOPE_RESULT = `This part of the request is outside the AgrospAI market: do not answer it, not even partly. Answer only the part about the market.`
+
 /** What the model reads after choosing to answer without the catalogue. */
 export const NO_LOOKUP_RESULT = `Nothing was looked up for this message. Answer without naming, counting, pricing or describing any asset. If the answer needs any of that, call a catalogue tool now.`
 

@@ -137,7 +137,12 @@ export interface ToolObservation {
   result?: string
   isError: boolean
   /** Why it did not reach the MCP server, when it did not. */
-  blocked?: 'no_lookup' | 'unavailable' | 'sign_in' | 'too_many'
+  blocked?:
+    | 'no_lookup'
+    | 'out_of_scope'
+    | 'unavailable'
+    | 'sign_in'
+    | 'too_many'
   /** When the call started, for calls that reached the MCP server. */
   startedAt?: number
   latencyMs?: number
