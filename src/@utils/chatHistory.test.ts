@@ -1,8 +1,11 @@
 import {
   CHAT_HISTORY_LIMIT,
   CHAT_HISTORY_TTL_MS,
+  ANONYMOUS_CHAT,
+  adoptAnonymousChat,
   clearChatHistory,
   isChatStale,
+  newConversationId,
   readChatHistory,
   readSavedChat,
   writeChatHistory
@@ -20,6 +23,42 @@ const message: ChatMessage = { role: 'user', content: 'hi' }
 describe('chat history', () => {
   beforeEach(() => window.localStorage.clear())
   afterEach(() => jest.restoreAllMocks())
+
+  it('keeps the id of the conversation, for chat telemetry', () => {
+    const id = newConversationId()
+    expect(id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+    )
+    writeChatHistory(ADDRESS, [message], 1000, id)
+    expect(readSavedChat(ADDRESS)).toEqual({
+      messages: [message],
+      updatedAt: 1000,
+      conversationId: id
+    })
+  })
+
+  it('ignores a saved conversation id that is not a UUID', () => {
+    window.localStorage.setItem(
+      `chat:${ADDRESS.toLowerCase()}`,
+      JSON.stringify({ messages: [message], conversationId: 'nope' })
+    )
+    expect(readSavedChat(ADDRESS).conversationId).toBeUndefined()
+  })
+
+  it("keeps the id of a visitor's conversation when they sign in", () => {
+    const id = newConversationId()
+    writeChatHistory(ANONYMOUS_CHAT, [message], Date.now(), id)
+    adoptAnonymousChat(ADDRESS)
+    expect(readSavedChat(ADDRESS).conversationId).toBe(id)
+  })
+
+  it("keeps the wallet's id when the visitor's conversation is appended to it", () => {
+    const own = newConversationId()
+    writeChatHistory(ADDRESS, [message], Date.now(), own)
+    writeChatHistory(ANONYMOUS_CHAT, [message], Date.now(), newConversationId())
+    adoptAnonymousChat(ADDRESS)
+    expect(readSavedChat(ADDRESS).conversationId).toBe(own)
+  })
 
   it('keeps one conversation per wallet', () => {
     writeChatHistory(ADDRESS, [message])

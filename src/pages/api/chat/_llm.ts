@@ -1,5 +1,37 @@
 import type { ChatConfig } from './_config'
 
+/** Longest reason kept from an upstream error, which is logged and sent to telemetry. */
+const MAX_REASON_LENGTH = 200
+
+/**
+ * The reason an upstream error gives ("Model not found"), from its JSON (`detail`,
+ * `error.message` or `message`), on one line and cut short. Only those fields are read, so a
+ * body that echoed the request would not carry the conversation into the logs.
+ */
+export function upstreamReason(body: unknown): string | undefined {
+  let value: unknown = body
+  if (typeof value === 'string') {
+    try {
+      value = JSON.parse(value)
+    } catch {
+      return undefined
+    }
+  }
+  if (!value || typeof value !== 'object') return undefined
+  const record = value as Record<string, unknown>
+  const nested = record.error as Record<string, unknown> | string | undefined
+  const reason = [
+    record.detail,
+    typeof nested === 'object' && nested ? nested.message : nested,
+    record.message
+  ].find((candidate): candidate is string => typeof candidate === 'string')
+  const line = reason?.replace(/\s+/g, ' ').trim()
+  if (!line) return undefined
+  return line.length > MAX_REASON_LENGTH
+    ? `${line.slice(0, MAX_REASON_LENGTH - 1)}…`
+    : line
+}
+
 export interface LlmTool {
   type: 'function'
   function: {
@@ -176,7 +208,14 @@ export function createLlmCaller(
       signal
     })
     if (!response.ok || !response.body) {
-      throw new Error(`The language model answered HTTP ${response.status}`)
+      const reason = upstreamReason(
+        await response.text().catch(() => undefined)
+      )
+      throw new Error(
+        `The language model answered HTTP ${response.status}${
+          reason ? `: ${reason}` : ''
+        }`
+      )
     }
 
     const assembler = createReplyAssembler(onText)

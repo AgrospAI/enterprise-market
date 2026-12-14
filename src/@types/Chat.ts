@@ -55,6 +55,10 @@ export interface ChatMessage {
 
 export interface ChatRequestBody {
   messages: ChatMessage[]
+  /** The same for every request of one conversation, for chat telemetry. */
+  conversationId?: string
+  /** What chat telemetry may keep of the request. */
+  telemetry?: 'off' | 'metadata' | 'content'
 }
 
 export type ChatToolStatus = 'running' | 'done' | 'error'
@@ -65,8 +69,13 @@ export type ChatStreamEvent =
   /** The text since the last tool call was the model's narration, not its answer. */
   | { type: 'narration' }
   | { type: 'tool'; name: string; status: ChatToolStatus }
+  /**
+   * Sent first when the request is recorded for chat telemetry: what names
+   * its trace, and the token that lets this browser rate the answer.
+   */
+  | { type: 'turn'; turnId: string; feedbackToken: string }
   /** A prepared action, validated by the server, for a confirmation card. */
-  | { type: 'intent'; intent: ChatIntent }
+  | { type: 'intent'; intent: ChatIntent; intentId?: string }
   /** A visitor without a session asked for more than searching. */
   | { type: 'signIn' }
   /**

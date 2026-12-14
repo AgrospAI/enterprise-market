@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto'
 import type {
   ChatMessage,
   ChatStreamEvent,
@@ -16,6 +17,7 @@ import { createAnswerGuard, mcpLookup } from './_guard'
 import { checkHistory, historyNote, rewriteHistory } from './_history'
 import type { CallLlm, LlmMessage, LlmToolCall } from './_llm'
 import type { McpSession } from './_mcp'
+import type { LoopObserver } from './_telemetry'
 import {
   isAllowedTool,
   isIntentTool,
@@ -73,9 +75,10 @@ function answerRules(isAnonymous: boolean): string {
 - If the user disagrees, insists or says something does not exist, check it again with the tools and answer with what they return, even if it contradicts the user or your earlier answer. If your earlier answer named something the tools do not return, say plainly that it was a mistake and that it is not in the catalogue, without making up why. Call an earlier answer a mistake only if it is in the conversation and said so. A figure in an earlier answer is not a source: do not defend or explain it, give the one the tools return now. Never give a reason why the user sees or remembers something different (a display problem, a cache, an update).
 - When nothing relevant is found, say so in one sentence and list nothing.
 - Keep it short: the whole answer under 120 words, not counting links. The user waits for every word.
+- If the user asks about several things or alternatives ("X or Y", "X and Y"), search each one on its own, with the user's own key terms (a name or acronym such as SIGPAC stays as it is), and answer about all of them: the most relevant of each.
 - Start with one sentence that answers directly. To say how many assets match, give the "total" of the search result, never a number you count or estimate, and only for that search's topic. A total counts what matched the search words, which can include assets with other names: say how many the search finds, never that they all have the name searched for. If no total answers the question (for example how many results share a name), list them instead of giving a number.
 - A search returns one page of its total: what you say about the results is about the ones returned, never about all of the total.
-- Show at most 3 assets, the most relevant first. If more match, the first sentence says how many there are.
+- Show at most 3 assets, the most relevant first. If more match, the first sentence says how many there are and that you show only the most relevant of them ("these are 3 of the 4"), never as if the list were all of them.
 - Show each asset as a list item: **[Name](marketUrl)** followed by a dash and one short sentence on what it contains, its price and how it is consumed (Compute-to-Data or download). Never write a bare URL.
 - Leave out results that are not relevant, without mentioning them.${
     isAnonymous
@@ -364,7 +367,7 @@ function emitIntent(
   }
   intents.count++
   emit({ type: 'tool', name, status: 'done' })
-  emit({ type: 'intent', intent })
+  emit({ type: 'intent', intent, intentId: randomUUID() })
   return describeIntent(intent, result.next)
 }
 
@@ -374,28 +377,43 @@ async function runToolCall(
   emit: (event: ChatStreamEvent) => void,
   intents: { address?: string; count: number },
   allowed: readonly string[],
-  trace = false
+  trace = false,
+  observe?: LoopObserver
 ): Promise<string> {
   const { name } = call.function
   // Answered here: the model chose to answer without the catalogue.
   if (name === NO_LOOKUP_TOOL) {
     if (trace)
       emit({ type: 'toolResult', name, args: {}, text: NO_LOOKUP_RESULT })
+    observe?.tool({ name, isError: false, blocked: 'no_lookup' })
     return NO_LOOKUP_RESULT
   }
   if (!isAllowedTool(name, allowed)) {
     emit({ type: 'tool', name: 'unavailable', status: 'error' })
+    observe?.tool({ name, isError: true, blocked: 'unavailable' })
     return `Error: the tool ${name} is not available`
   }
   // Answered here: the browser shows the button, nothing reaches the MCP server.
   if (name === SIGN_IN_TOOL) {
     emit({ type: 'signIn' })
+    observe?.tool({ name, isError: false, blocked: 'sign_in' })
     return SIGN_IN_SHOWN
   }
 
   emit({ type: 'tool', name, status: 'running' })
+  const started = Date.now()
+  let args: Record<string, unknown> | undefined
+  const observed = (result: string, isError: boolean) =>
+    observe?.tool({
+      name,
+      args,
+      result,
+      isError,
+      startedAt: started,
+      latencyMs: Date.now() - started
+    })
   try {
-    let args = parseToolArguments(call.function.arguments)
+    args = parseToolArguments(call.function.arguments)
     let mcpName = name
     if (name === MY_ASSETS_TOOL) {
       // The session's wallet, whatever the model wrote.
@@ -407,18 +425,31 @@ async function runToolCall(
     if (!isError && isIntentTool(name)) {
       const described = emitIntent(name, structured, emit, intents)
       if (trace) emit({ type: 'toolResult', name, args, text: described })
+      observed(described, described.startsWith('Error:'))
       return described
     }
     emit({ type: 'tool', name, status: isError ? 'error' : 'done' })
     const result = truncate(isError ? `Error: ${text}` : text)
     if (trace) emit({ type: 'toolResult', name, args, text: result })
+    observed(result, isError)
     return result
   } catch (error) {
     if ((error as Error)?.name === 'AbortError') throw error
     console.error(`Chat tool ${name} failed:`, (error as Error)?.message)
     emit({ type: 'tool', name, status: 'error' })
-    return `Error: the tool ${name} failed`
+    const result = `Error: the tool ${name} failed`
+    observed(result, true)
+    return result
   }
+}
+
+function tooManyCalls(call: LlmToolCall, observe?: LoopObserver): string {
+  observe?.tool({
+    name: call.function.name,
+    isError: true,
+    blocked: 'too_many'
+  })
+  return 'Error: too many tool calls at once'
 }
 
 /**
@@ -449,7 +480,8 @@ export async function runChatLoop({
   trace = false,
   guard: useGuard = true,
   historyCheck: useHistoryCheck = true,
-  forceLookup: useForceLookup = true
+  forceLookup: useForceLookup = true,
+  observe
 }: {
   messages: ChatMessage[]
   /**
@@ -473,6 +505,8 @@ export async function runChatLoop({
    * follow-ups and messages naming an asset, else one that may say none is needed.
    */
   forceLookup?: boolean
+  /** Reports tool calls and history checks to chat telemetry. */
+  observe?: LoopObserver
 }): Promise<void> {
   const isAnonymous = !address
   const allowed = toolsFor(isAnonymous)
@@ -493,6 +527,12 @@ export async function runChatLoop({
   ]
   if (checked && trace) {
     emit({ type: 'toolResult', name: 'history_check', args: {}, text: checked })
+  }
+  if (checked && observe) {
+    const { checkedNow } = JSON.parse(checked) as {
+      checkedNow: { exists: boolean }[]
+    }
+    observe.historyRemoved(checkedNow.filter((a) => !a.exists).length)
   }
   const emitText = (delta: string) => emit({ type: 'text', delta })
   const guard = useGuard
@@ -589,8 +629,16 @@ export async function runChatLoop({
       for (const [index, call] of toolCalls.entries()) {
         const result =
           index < MAX_TOOL_CALLS_PER_ROUND
-            ? await runToolCall(call, mcp, emit, intents, allowed, trace)
-            : 'Error: too many tool calls at once'
+            ? await runToolCall(
+                call,
+                mcp,
+                emit,
+                intents,
+                allowed,
+                trace,
+                observe
+              )
+            : tooManyCalls(call, observe)
         resultChars += result.length
         guard?.addToolResult(result)
         conversation.push({

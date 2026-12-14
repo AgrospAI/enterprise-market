@@ -261,6 +261,7 @@ describe('Chat', () => {
       const [path, init] = fetchMock.mock.calls[0]
       expect(path).toBe('/api/chat')
       expect(JSON.parse(init.body)).toEqual({
+        conversationId: expect.any(String),
         messages: [{ role: 'user', content: 'find wine data' }]
       })
     })
@@ -312,6 +313,7 @@ describe('Chat', () => {
       await screen.findByText('ok')
 
       expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+        conversationId: expect.any(String),
         messages: [
           { role: 'user', content: 'first' },
           { role: 'assistant', content: 'answer' },
@@ -340,11 +342,16 @@ describe('Chat', () => {
       await screen.findByText('ok')
 
       expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
+        conversationId: expect.any(String),
         messages: [
           { role: 'user', content: 'first' },
           { role: 'user', content: 'second' }
         ]
       })
+      // One conversation: both requests name the same one.
+      expect(JSON.parse(fetchMock.mock.calls[1][1].body).conversationId).toBe(
+        JSON.parse(fetchMock.mock.calls[0][1].body).conversationId
+      )
     })
 
     it('marks the messages the assistant no longer reads', async () => {
@@ -634,6 +641,7 @@ describe('Chat', () => {
 
       expect(await screen.findByText('Soil data')).toBeInTheDocument()
       expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+        conversationId: expect.any(String),
         messages: [
           { role: 'user', content: 'Find datasets about soil or crops' }
         ]
@@ -1050,6 +1058,7 @@ describe('Chat on the home page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send early' }))
     await screen.findByText('Here')
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      conversationId: expect.any(String),
       messages: [{ role: 'user', content: 'Find soil data' }]
     })
     expect(screen.getByLabelText('Message')).toHaveValue('')

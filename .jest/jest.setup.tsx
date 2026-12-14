@@ -66,3 +66,14 @@ jest.mock('@testing-library/react', () => {
     }
   }
 })
+
+// Chat telemetry is turned on by the tests that need it: a developer's .env, which next/jest
+// loads, must not send traces or change what the other tests expect.
+for (const name of [
+  'LANGFUSE_BASE_URL',
+  'LANGFUSE_PUBLIC_KEY',
+  'LANGFUSE_SECRET_KEY',
+  'CHAT_TELEMETRY_SECRET'
+]) {
+  delete process.env[name]
+}
