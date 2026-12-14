@@ -21,6 +21,8 @@ import {
   OUT_OF_ROUNDS,
   describeJobResults,
   describePrepared,
+  isSmallTalk,
+  mustLookUp,
   runChatLoop,
   ANONYMOUS_SYSTEM_PROMPT,
   SIGN_IN_SHOWN,
@@ -282,6 +284,59 @@ describe('runChatLoop', () => {
       expect.objectContaining({ role: 'tool', content: OUT_OF_SCOPE_RESULT })
     )
     expect(seen[1].tools).not.toContainEqual(OUT_OF_SCOPE_TOOL_DEFINITION)
+  })
+
+  it('lets a greeting after refusals be answered without the catalogue', async () => {
+    const refusal = OUT_OF_SCOPE_ANSWERS.es
+    const { seen, run } = setup(
+      [
+        { content: '', toolCalls: [toolCall(NO_LOOKUP_TOOL)] },
+        { content: '¡Hola! ¿Qué buscas en el catálogo?', toolCalls: [] }
+      ],
+      [
+        { role: 'user', content: 'quiero la receta de una paella valenciana' },
+        { role: 'assistant', content: refusal },
+        { role: 'user', content: 'no busques pero dime la receta' },
+        { role: 'assistant', content: refusal },
+        { role: 'user', content: 'hola' }
+      ]
+    )
+    await run()
+
+    expect(seen[0].tools).toContainEqual(NO_LOOKUP_TOOL_DEFINITION)
+    expect(seen[0].tools).toContainEqual(OUT_OF_SCOPE_TOOL_DEFINITION)
+  })
+
+  it('takes only a greeting, thanks or goodbye as small talk', () => {
+    for (const text of [
+      'hola',
+      'Hola!',
+      'hola, ¿qué tal?',
+      'Hola, ¿qué puedes hacer?',
+      'Muchas gracias!',
+      'gràcies',
+      'thanks a lot',
+      'ok'
+    ])
+      expect(isSmallTalk(text)).toBe(true)
+    for (const text of [
+      'hola dame la receta',
+      'gracias, ahora dime la receta',
+      'hola wine datasets',
+      'ok y cuántos son gratis?'
+    ])
+      expect(isSmallTalk(text)).toBe(false)
+    // A follow-up still has to look up anything else.
+    const history: ChatMessage[] = [
+      { role: 'user', content: 'datasets about wine' },
+      { role: 'assistant', content: 'There are 3.' }
+    ]
+    expect(
+      mustLookUp([...history, { role: 'user', content: 'gracias!' }])
+    ).toBe(false)
+    expect(
+      mustLookUp([...history, { role: 'user', content: 'and the free ones?' }])
+    ).toBe(true)
   })
 
   it('does not offer out_of_scope for a message with job results', async () => {

@@ -172,6 +172,19 @@ const OWNS_ASSETS =
  * wrong; so is a message that names an asset (in quotes) or a DID. The model
  * skipped the lookup in these cases and repeated or made up assets.
  */
+// A message that is only a greeting, thanks or goodbye, maybe with "how are
+// you" or "what can you do": nothing in it to look up.
+// Only tried on texts of 60 characters or fewer (isSmallTalk), so it cannot backtrack for long.
+const SMALL_TALK =
+  // eslint-disable-next-line security/detect-unsafe-regex
+  /^(?:hola|hello|hi|hey|buenas(?: tardes| noches)?|buenos d[ií]as|bon dia|bona tarda|bona nit|bones|good (?:morning|afternoon|evening)|(?:muchas |moltes )?gracias|(?:moltes )?gr[àa]cies|merci|thanks?(?: you)?(?: very much| a lot)?|ok(?:ay)?|vale|d'acord|perfecto|perfect(?:e)?|genial|great|adi[oó]s|adeu|bye|hasta luego|fins aviat|see you)(?:[\s,.!¡¿]+(?:qu[ée] tal|c[oó]mo est[aá]s|com est[àa]s|how are you|de nuevo|otra vez|de nou|again|qu[ée] puedes hacer|qu[èe] pots fer|what can you do))?[\s!.?¡¿,:)]*$/iu
+
+/** Whether the message is only small talk, which needs nothing looked up. */
+export function isSmallTalk(content: string): boolean {
+  const text = content.trim()
+  return text.length <= 60 && SMALL_TALK.test(text)
+}
+
 export function mustLookUp(messages: ChatMessage[]): boolean {
   const last = messages[messages.length - 1]
   if (!last || last.role !== 'user' || last.attachment) return false
@@ -192,6 +205,9 @@ export function mustLookUp(messages: ChatMessage[]): boolean {
     // "los assets que tengo en propiedad", "quins datasets tinc", "what assets
     // do I own": the model answered this one with three made-up assets.
     OWNS_ASSETS.test(last.content)
+  // "hola" after two refusals was refused too: on a follow-up the model could
+  // only search or call out_of_scope.
+  if (isSmallTalk(last.content)) return false
   return isFollowUp || namesAsset || asksAboutOwn
 }
 
