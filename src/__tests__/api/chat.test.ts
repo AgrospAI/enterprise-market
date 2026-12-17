@@ -104,7 +104,8 @@ describe('runChatLoop', () => {
     contextTokens?: number,
     /** null: a visitor without a session. */
     address: string | null = USER,
-    tools: LlmTool[] = []
+    tools: LlmTool[] = [],
+    trace = false
   ) {
     const events: ChatStreamEvent[] = []
     const seen: {
@@ -126,6 +127,7 @@ describe('runChatLoop', () => {
         mcp: { callTool, tools },
         emit: (event) => events.push(event),
         contextTokens,
+        trace,
         callLlm: async (messages, tools, onText, toolChoice) => {
           seen.push({ messages: [...messages], tools, toolChoice })
           const reply = replies.shift() ?? { content: 'end', toolCalls: [] }
@@ -265,6 +267,26 @@ describe('runChatLoop', () => {
     expect(text).not.toContain('twoSum')
   })
 
+  it('shows an eval which path refused, only when tracing', async () => {
+    const reply = () => [
+      {
+        content: '',
+        toolCalls: [toolCall(OUT_OF_SCOPE_TOOL, { language: 'en' })]
+      }
+    ]
+    const traced = setup(reply(), undefined, undefined, USER, [], true)
+    await traced.run()
+    expect(traced.events).toContainEqual({
+      type: 'toolResult',
+      name: OUT_OF_SCOPE_TOOL,
+      args: {},
+      text: OUT_OF_SCOPE_ANSWERS.en
+    })
+    const plain = setup(reply())
+    await plain.run()
+    expect(plain.events.map((e) => e.type)).toEqual(['text'])
+  })
+
   it('answers only the market part when out_of_scope comes with a search', async () => {
     const { seen, callTool, run } = setup([
       {
@@ -316,7 +338,11 @@ describe('runChatLoop', () => {
       'Muchas gracias!',
       'gràcies',
       'thanks a lot',
-      'ok'
+      'ok',
+      // Typed with the opening marks: these were taken for requests.
+      '¡Hola!',
+      '¡Muchas gracias!',
+      '¿Hola, qué tal?'
     ])
       expect(isSmallTalk(text)).toBe(true)
     for (const text of [
