@@ -16,18 +16,18 @@ the project is, its data sources, and deployment, see [README.md](README.md).
 
 ## Prerequisites
 
-| Tool                                                     | Version            | Notes                                        |
-| -------------------------------------------------------- | ------------------ | -------------------------------------------- |
-| [Node.js](https://nodejs.org/)                           | 22 (see `.nvmrc`)  | Run `nvm use` in the repo root               |
-| npm                                                      | Bundled with Node  | Use npm; the lockfile is `package-lock.json` |
-| [Infisical CLI](https://infisical.com/docs/cli/overview) | Latest             | Needed to pull/push shared secrets           |
-| GNU Make, Bash                                           | Any recent version | Used by `Makefile` and `scripts/`            |
-| Docker (optional)                                        | Any recent version | Only for running the production image        |
+| Tool                                                           | Version            | Notes                                        |
+| -------------------------------------------------------------- | ------------------ | -------------------------------------------- |
+| [Node.js](https://nodejs.org/)                                 | 22 (see `.nvmrc`)  | Run `nvm use` in the repo root               |
+| npm                                                            | Bundled with Node  | Use npm; the lockfile is `package-lock.json` |
+| [vault-sync](https://github.com/jordigarciaventura/vault-sync) | Latest             | Needed to pull/push shared secrets           |
+| Bash                                                           | Any recent version | Used by `scripts/`                           |
+| Docker (optional)                                              | Any recent version | Only for running the production image        |
 
-The `make secrets-*` commands check `infisical login status` and run
-`infisical login` for you when your session is missing or expired. The repo is
-already linked to the Infisical project through the committed
-`.infisical.json`.
+The committed `secrets.yaml` tells vault-sync which files to sync and where:
+the `enterprise-market` folder of the `vault-sync` project in the AgrospAI
+Infisical (`dev` environment). vault-sync asks you to log in when your session
+is missing or expired. Ask an administrator for access to the project.
 
 ## Getting started
 
@@ -35,7 +35,7 @@ already linked to the Infisical project through the committed
 git clone https://github.com/AgrospAI/enterprise-market.git
 cd enterprise-market
 nvm use                 # switch to the Node version in .nvmrc
-make secrets-pull       # write .env from Infisical (dev environment)
+vault-sync pull         # restore .env and the other secret files from Infisical
 npm install             # also installs the Husky git hooks
 npm start               # http://localhost:8008
 ```
@@ -53,33 +53,34 @@ cp .env.example .env
 ## Environment variables and secrets
 
 `.env` is the file the app reads. It is git-ignored and must never be
-committed. Shared values live in [Infisical](https://infisical.com/), and the
-`Makefile` syncs between the two:
+committed. The shared copies of the secret files listed in `secrets.yaml`
+(`.env`, `.env.local` and the asset-publication example's `.env` and keys)
+live in [Infisical](https://infisical.com/), and
+[vault-sync](https://github.com/jordigarciaventura/vault-sync) syncs them:
 
-| Command             | What it does                                                              |
-| ------------------- | ------------------------------------------------------------------------- |
-| `make secrets-pull` | Overwrite `.env` from Infisical. The previous file is kept as `.env.bak`. |
-| `make secrets-diff` | Show which keys differ between `.env` and Infisical (values are masked).  |
-| `make secrets-push` | Create or update Infisical keys from `.env`. Never deletes keys.          |
+| Command                   | What it does                                                         |
+| ------------------------- | -------------------------------------------------------------------- |
+| `vault-sync pull`         | Overwrite the local files with the shared copies. No backup is kept. |
+| `vault-sync push`         | Replace the shared copies with your local files, whole.              |
+| `vault-sync pull/push -n` | Dry run: list what would change without touching anything.           |
 
-All targets use the `dev` environment by default. Target another one with
-`INFISICAL_ENV`, e.g. `make secrets-pull INFISICAL_ENV=staging`. Run
-`make secrets-diff SHOW_VALUES=1` only when you actually need to see the
-unmasked values.
+`push` uploads whole files, so it overwrites changes others pushed in the
+meantime. Pull first, apply your change, then push.
 
 ### Adding a new environment variable
 
-1. Add it to `.env` with its value.
+1. Run `vault-sync pull` to get the latest shared files, then add it to `.env`
+   with its value.
 2. Document it in `.env.example` with a comment explaining its purpose and
    leave the value empty. This file is the reference for every variable.
 3. Prefix it with `NEXT_PUBLIC_` **only** if the browser needs it. Those
    values are inlined into the client bundle at build time and are public.
    Secrets (API keys, tokens, client secrets) must not use the prefix.
-4. Check what will change, then share it with the team:
+4. Check what will be uploaded, then share it with the team:
 
    ```bash
-   make secrets-diff
-   make secrets-push
+   vault-sync push --dry-run
+   vault-sync push
    ```
 
 5. If the variable must exist in deployed environments, add it there too and
@@ -123,7 +124,8 @@ in `.env.example` are set.
 
 The values pulled from Infisical point at the production AgrospAI services.
 Two of them only work inside the cluster, so override them in `.env.local`.
-It is git-ignored, and Next.js reads it on top of `.env`:
+It is git-ignored, Next.js reads it on top of `.env`, and `vault-sync pull`
+already restores one with these overrides:
 
 ```bash
 # .env.local
