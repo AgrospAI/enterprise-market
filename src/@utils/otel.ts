@@ -15,7 +15,7 @@ function logServerRequest(
   // Client responses are IncomingMessage and have no `req`. Server responses do.
   if (!('req' in response)) return
   const res = response
-  const req = res.req
+  const { req } = res
   const status = res.statusCode ?? 0
   const target = req?.url?.split('?')[0]
   console.log(
