@@ -71,7 +71,8 @@ function Steps({
     list_compute_environments: i18n._('Listed the compute environments'),
     prepare_compute_job: i18n._('Prepared a job'),
     prepare_download: i18n._('Prepared a download'),
-    get_user_location: i18n._('Checked your location')
+    get_user_location: i18n._('Checked your location'),
+    get_sigpac_parcel_at_point: i18n._('Looked up the SIGPAC parcel')
   }
   const toolCount = steps.filter((step) => step.type === 'tool').length
   return (
@@ -231,7 +232,7 @@ function ShareLocation({
       </Button>
       <p className={styles.hint}>
         {i18n._(
-          'Your browser asks for permission first. Your location is only used to answer this conversation.'
+          'Your browser asks for permission first. Your location is only used to answer this conversation, and to look up your SIGPAC parcel with FEGA, the Spanish agricultural agency.'
         )}
       </p>
       {error && <Alert state="error" text={ERRORS[error]} />}

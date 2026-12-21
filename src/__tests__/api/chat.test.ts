@@ -39,6 +39,7 @@ import {
   isAllowedTool,
   LOCATION_TOOL,
   MY_ASSETS_TOOL,
+  SIGPAC_TOOL,
   MY_ASSETS_TOOL_DEFINITION,
   NO_LOOKUP_RESULT,
   NO_LOOKUP_TOOL,
@@ -546,6 +547,8 @@ describe('runChatLoop', () => {
 
     expect(events.map((e) => e.type)).not.toContain('locationRequest')
     expect(SYSTEM_PROMPT).toContain(LOCATION_TOOL)
+    expect(SYSTEM_PROMPT).toContain(SIGPAC_TOOL)
+    expect(ANONYMOUS_SYSTEM_PROMPT).not.toContain(SIGPAC_TOOL)
     expect(ANONYMOUS_SYSTEM_PROMPT).not.toContain(LOCATION_TOOL)
   })
 
@@ -1129,6 +1132,7 @@ describe('allowed tools', () => {
       'get_asset',
       'get_compatible_algorithms',
       'get_compatible_datasets',
+      'get_sigpac_parcel_at_point',
       'get_user_location',
       'list_compute_environments',
       'list_my_assets',
@@ -1145,6 +1149,7 @@ describe('allowed tools', () => {
     expect(isAllowedTool('get_asset', ANONYMOUS_TOOLS)).toBe(false)
     expect(isAllowedTool('prepare_download', ANONYMOUS_TOOLS)).toBe(false)
     expect(isAllowedTool(LOCATION_TOOL, ANONYMOUS_TOOLS)).toBe(false)
+    expect(isAllowedTool(SIGPAC_TOOL, ANONYMOUS_TOOLS)).toBe(false)
   })
 })
 

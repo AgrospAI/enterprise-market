@@ -12,6 +12,9 @@ export const INTENT_TOOLS: readonly string[] = [
  */
 export const LOCATION_TOOL = 'get_user_location'
 
+/** From a point to the SIGPAC codes of the parcel there, with FEGA's public service. */
+export const SIGPAC_TOOL = 'get_sigpac_parcel_at_point'
+
 /**
  * The only MCP tools the chat may use. The model is offered these and nothing
  * else, and a call to any other name is refused, whatever the server lists: a
@@ -25,6 +28,7 @@ export const ALLOWED_TOOLS: readonly string[] = [
   'get_compatible_datasets',
   'list_compute_environments',
   LOCATION_TOOL,
+  SIGPAC_TOOL,
   ...INTENT_TOOLS
 ]
 

@@ -8799,6 +8799,11 @@ msgstr "Se ha consultado tu ubicación"
 
 #. js-lingui-explicit-id
 #: src/components/Chat/index.tsx
+msgid "Looked up the SIGPAC parcel"
+msgstr "Se ha consultado la parcela SIGPAC"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
 msgid "Share my location"
 msgstr "Compartir mi ubicación"
 
@@ -8809,8 +8814,8 @@ msgstr "Leyendo tu ubicación…"
 
 #. js-lingui-explicit-id
 #: src/components/Chat/index.tsx
-msgid "Your browser asks for permission first. Your location is only used to answer this conversation."
-msgstr "Tu navegador te pedirá permiso primero. Tu ubicación solo se usa para responder en esta conversación."
+msgid "Your browser asks for permission first. Your location is only used to answer this conversation, and to look up your SIGPAC parcel with FEGA, the Spanish agricultural agency."
+msgstr "Tu navegador te pedirá permiso primero. Tu ubicación solo se usa para responder en esta conversación y para consultar tu parcela SIGPAC en el FEGA, el organismo agrario español."
 
 #. js-lingui-explicit-id
 #: src/components/Chat/index.tsx
