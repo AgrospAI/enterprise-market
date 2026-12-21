@@ -3,6 +3,8 @@ import { getPostHogServer } from './@utils/posthogServer'
 
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
+    const { startTracing } = await import('./@utils/otel')
+    startTracing()
     getPostHogServer()
     const { logServer, SeverityNumber } = await import('./@utils/posthogLogs')
     await logServer({

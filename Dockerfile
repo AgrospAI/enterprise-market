@@ -56,6 +56,7 @@ RUN chmod +x /app/docker-entrypoint.sh
 USER nextjs
 
 EXPOSE 8008
+EXPOSE 9464
 ENV PORT=8008
 ENV HOSTNAME="0.0.0.0"
 

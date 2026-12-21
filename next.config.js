@@ -51,9 +51,17 @@ const nextConfig = {
   },
   // the markdown pages are read at request time, so they must survive tracing
   outputFileTracingIncludes: {
-    '/*': ['./content/pages/**/*']
+    '/*': ['./content/pages/**/*', './node_modules/@opentelemetry/**/*']
   },
-  serverExternalPackages: ['wagmi', 'viem', 'connectkit'],
+  serverExternalPackages: [
+    'wagmi',
+    'viem',
+    'connectkit',
+    '@opentelemetry/sdk-node',
+    '@opentelemetry/auto-instrumentations-node',
+    '@opentelemetry/exporter-prometheus',
+    '@opentelemetry/api'
+  ],
   experimental: {
     // Turbopack rejects loose ESM externals; retain Webpack's existing behavior.
     ...(process.env.TURBOPACK ? {} : { esmExternals: 'loose' })
