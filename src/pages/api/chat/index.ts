@@ -15,6 +15,7 @@ import {
   methodNotAllowed
 } from '../siwe/_session'
 import { parsePreparedActions } from 'src/@types/ChatIntent'
+import { parseUserLocation } from 'src/@utils/chat/location'
 import { getChatConfig } from './_config'
 import { CallLlm, createLlmCaller } from './_llm'
 import { ANONYMOUS_SYSTEM_PROMPT, SYSTEM_PROMPT, runChatLoop } from './_loop'
@@ -147,6 +148,14 @@ export default async function handler(
   if (!messages || (!address && messages.some((m) => m.attachment))) {
     return res.status(400).json({ error: 'Invalid messages' })
   }
+  // The position the user shared from their browser. Only a signed-in user
+  // has the tool that reads it; it is never logged.
+  const sentLocation = (req.body as { location?: unknown })?.location
+  const location =
+    sentLocation === undefined ? undefined : parseUserLocation(sentLocation)
+  if (sentLocation !== undefined && (!location || !address)) {
+    return res.status(400).json({ error: 'Invalid location' })
+  }
 
   activeKeys.add(key)
   const controller = new AbortController()
@@ -214,7 +223,13 @@ export default async function handler(
   let ending: TurnEnding | undefined
   let mcp: Awaited<ReturnType<typeof connectMcp>> | undefined
   try {
-    mcp = await connectMcp(chat, address, controller.signal)
+    mcp = await connectMcp(
+      chat,
+      address,
+      controller.signal,
+      undefined,
+      location
+    )
     recorder?.setPromptVersion(
       promptVersion(
         address ? SYSTEM_PROMPT : ANONYMOUS_SYSTEM_PROMPT,

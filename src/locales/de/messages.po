@@ -8794,6 +8794,41 @@ msgstr "Download vorbereitet"
 
 #. js-lingui-explicit-id
 #: src/components/Chat/index.tsx
+msgid "Checked your location"
+msgstr "Deinen Standort abgefragt"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Share my location"
+msgstr "Meinen Standort teilen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Reading your location…"
+msgstr "Standort wird gelesen…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Your browser asks for permission first. Your location is only used to answer this conversation."
+msgstr "Dein Browser fragt zuerst um Erlaubnis. Dein Standort wird nur für die Antworten in diesem Gespräch verwendet."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Location access is blocked for this site. Allow it in your browser settings, or give the SIGPAC code of the parcel."
+msgstr "Der Standortzugriff ist für diese Website gesperrt. Erlaube ihn in den Browsereinstellungen oder gib den SIGPAC-Code der Parzelle an."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Your location could not be read. Try again, or give the SIGPAC code of the parcel."
+msgstr "Dein Standort konnte nicht gelesen werden. Versuche es erneut oder gib den SIGPAC-Code der Parzelle an."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "This browser cannot share your location. Give the SIGPAC code of the parcel instead."
+msgstr "Dieser Browser kann deinen Standort nicht teilen. Gib stattdessen den SIGPAC-Code der Parzelle an."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
 msgid "Checked the market"
 msgstr "Marktplatz geprüft"
 

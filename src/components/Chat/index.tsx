@@ -30,6 +30,7 @@ import {
   JobResultAttachment
 } from 'src/@types/Chat'
 import type { ChatIntent } from 'src/@types/ChatIntent'
+import type { LocationErrorReason } from '@utils/chat/location'
 import IntentCard from './IntentCard'
 import { Suggestion, searchSuggestions, suggestionsFor } from './suggestions'
 import Composer, {
@@ -69,7 +70,8 @@ function Steps({
     get_compatible_datasets: i18n._('Checked compatible datasets'),
     list_compute_environments: i18n._('Listed the compute environments'),
     prepare_compute_job: i18n._('Prepared a job'),
-    prepare_download: i18n._('Prepared a download')
+    prepare_download: i18n._('Prepared a download'),
+    get_user_location: i18n._('Checked your location')
   }
   const toolCount = steps.filter((step) => step.type === 'tool').length
   return (
@@ -104,7 +106,8 @@ function Message({
   onRunningChange,
   onAskAboutResults,
   canAsk,
-  reportsOf
+  reportsOf,
+  footer
 }: {
   message: ChatMessage
   /** The answer is still being written. */
@@ -118,6 +121,8 @@ function Message({
   canAsk: boolean
   /** Links to the reports of a job read in this page; none after a reload. */
   reportsOf: (jobId: string) => JobReport[]
+  /** Shown under the answer, such as the button to share the location. */
+  footer?: ReactNode
 }): ReactElement {
   useLingui()
 
@@ -174,6 +179,62 @@ function Message({
           canAsk={canAsk}
         />
       ))}
+      {footer}
+    </div>
+  )
+}
+
+/**
+ * The latest answer needs to know where the user is: the browser reads the
+ * position only once they press the button and allow it.
+ */
+function ShareLocation({
+  purpose,
+  onShare,
+  isLocating,
+  error,
+  disabled
+}: {
+  purpose?: string
+  onShare: () => void
+  isLocating: boolean
+  error?: LocationErrorReason
+  disabled: boolean
+}): ReactElement {
+  useLingui()
+
+  const ERRORS: Record<LocationErrorReason, string> = {
+    denied: i18n._(
+      'Location access is blocked for this site. Allow it in your browser settings, or give the SIGPAC code of the parcel.'
+    ),
+    unavailable: i18n._(
+      'Your location could not be read. Try again, or give the SIGPAC code of the parcel.'
+    ),
+    unsupported: i18n._(
+      'This browser cannot share your location. Give the SIGPAC code of the parcel instead.'
+    )
+  }
+  return (
+    <div className={styles.shareLocation}>
+      {/* Written by the model: shown as text, never as HTML. */}
+      {purpose && <p className={styles.hint}>{purpose}</p>}
+      <Button
+        style="primary"
+        size="small"
+        type="button"
+        onClick={onShare}
+        disabled={disabled || isLocating}
+      >
+        {isLocating
+          ? i18n._('Reading your location…')
+          : i18n._('Share my location')}
+      </Button>
+      <p className={styles.hint}>
+        {i18n._(
+          'Your browser asks for permission first. Your location is only used to answer this conversation.'
+        )}
+      </p>
+      {error && <Alert state="error" text={ERRORS[error]} />}
     </div>
   )
 }
@@ -489,6 +550,9 @@ function Conversation({
     send,
     askAboutResults,
     resumeAfterSignIn,
+    shareLocation,
+    isLocating,
+    locationError,
     stop,
     clear,
     previous,
@@ -722,6 +786,23 @@ function Conversation({
               onAskAboutResults={askAndFollow}
               canAsk={!isStreaming}
               reportsOf={reportsOf}
+              footer={
+                !isSearchOnly &&
+                message.asksForLocation &&
+                index === messages.length - 1 ? (
+                  <ShareLocation
+                    purpose={message.asksForLocation.purpose}
+                    onShare={() => {
+                      followsLatest.current = true
+                      setIsAtBottom(true)
+                      shareLocation()
+                    }}
+                    isLocating={isLocating}
+                    error={locationError}
+                    disabled={isStreaming || isBusy}
+                  />
+                ) : undefined
+              }
             />
           </Fragment>
         ))}

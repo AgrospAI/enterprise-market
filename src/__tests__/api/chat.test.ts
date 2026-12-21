@@ -37,6 +37,7 @@ import {
   ALLOWED_TOOLS,
   ANONYMOUS_TOOLS,
   isAllowedTool,
+  LOCATION_TOOL,
   MY_ASSETS_TOOL,
   MY_ASSETS_TOOL_DEFINITION,
   NO_LOOKUP_RESULT,
@@ -491,6 +492,61 @@ describe('runChatLoop', () => {
       expect.objectContaining({ role: 'tool', content: SIGN_IN_SHOWN })
     )
     expect(ANONYMOUS_SYSTEM_PROMPT).toContain(SIGN_IN_TOOL)
+  })
+
+  it('asks the browser to share the location when the user has not', async () => {
+    const { events, seen, callTool, run } = setup([
+      {
+        content: '',
+        toolCalls: [toolCall(LOCATION_TOOL, { purpose: 'Para tu parcela' })]
+      },
+      { content: 'Press the button to share it.', toolCalls: [] }
+    ])
+    const result = {
+      shared: false,
+      reason: 'not_shared',
+      request: { kind: 'location', version: 1, purpose: 'Para tu parcela' },
+      next: 'The chat now shows them a button to share it.'
+    }
+    callTool.mockResolvedValueOnce({
+      text: JSON.stringify(result),
+      isError: false,
+      structured: result
+    })
+    await run()
+
+    expect(callTool).toHaveBeenCalledWith(LOCATION_TOOL, {
+      purpose: 'Para tu parcela'
+    })
+    expect(events).toContainEqual({
+      type: 'locationRequest',
+      purpose: 'Para tu parcela'
+    })
+    expect(seen[1].messages).toContainEqual(
+      expect.objectContaining({ role: 'tool', content: JSON.stringify(result) })
+    )
+  })
+
+  it('shows no button when the location was shared', async () => {
+    const { events, callTool, run } = setup([
+      { content: '', toolCalls: [toolCall(LOCATION_TOOL)] },
+      { content: 'Done', toolCalls: [] }
+    ])
+    const result = {
+      shared: true,
+      location: { latitude: 41.6, longitude: 0.62, accuracyMeters: 8 },
+      next: 'This is where the user is now.'
+    }
+    callTool.mockResolvedValueOnce({
+      text: JSON.stringify(result),
+      isError: false,
+      structured: result
+    })
+    await run()
+
+    expect(events.map((e) => e.type)).not.toContain('locationRequest')
+    expect(SYSTEM_PROMPT).toContain(LOCATION_TOOL)
+    expect(ANONYMOUS_SYSTEM_PROMPT).not.toContain(LOCATION_TOOL)
   })
 
   it('does not offer the sign-in tool to a signed-in user', async () => {
@@ -1073,6 +1129,7 @@ describe('allowed tools', () => {
       'get_asset',
       'get_compatible_algorithms',
       'get_compatible_datasets',
+      'get_user_location',
       'list_compute_environments',
       'list_my_assets',
       'prepare_compute_job',
@@ -1087,6 +1144,7 @@ describe('allowed tools', () => {
     expect(ANONYMOUS_TOOLS).toEqual(['search_assets', SIGN_IN_TOOL])
     expect(isAllowedTool('get_asset', ANONYMOUS_TOOLS)).toBe(false)
     expect(isAllowedTool('prepare_download', ANONYMOUS_TOOLS)).toBe(false)
+    expect(isAllowedTool(LOCATION_TOOL, ANONYMOUS_TOOLS)).toBe(false)
   })
 })
 
@@ -1674,6 +1732,70 @@ describe('POST /api/chat', () => {
 
     expect(out.status).toBe(200)
     expect(jest.mocked(connectMcp).mock.calls[0][1]).toBe(address)
+  })
+
+  it('forwards the location the user shared to the MCP session', async () => {
+    const { token } = await session()
+    const location = {
+      latitude: 41.6176,
+      longitude: 0.62,
+      accuracy: 8,
+      timestamp: Date.now()
+    }
+    const { done, out } = call(
+      {
+        body: {
+          messages: [{ role: 'user', content: 'NDVI here' }],
+          location: { ...location, altitude: 150 }
+        }
+      },
+      token
+    )
+    await done
+
+    expect(out.status).toBe(200)
+    expect(jest.mocked(connectMcp).mock.calls[0][4]).toEqual(location)
+  })
+
+  it('sends no location when the user shared none', async () => {
+    const { token } = await session()
+    const { done } = call({}, token)
+    await done
+    expect(jest.mocked(connectMcp).mock.calls[0][4]).toBeUndefined()
+  })
+
+  it('refuses an invalid location', async () => {
+    const { token } = await session()
+    const { done, out } = call(
+      {
+        body: {
+          messages: [{ role: 'user', content: 'here' }],
+          location: { latitude: 123, longitude: 0, accuracy: 5, timestamp: 1 }
+        }
+      },
+      token
+    )
+    await done
+    expect(out.status).toBe(400)
+    expect(out.json).toEqual({ error: 'Invalid location' })
+    expect(connectMcp).not.toHaveBeenCalled()
+  })
+
+  it('refuses a location from a visitor without a session', async () => {
+    const { done, out } = call({
+      headers: fromNewVisitor(),
+      body: {
+        messages: [{ role: 'user', content: 'here' }],
+        location: {
+          latitude: 41.6,
+          longitude: 0.62,
+          accuracy: 5,
+          timestamp: Date.now()
+        }
+      }
+    })
+    await done
+    expect(out.status).toBe(400)
   })
 
   it('streams events and closes the MCP session', async () => {

@@ -1,4 +1,5 @@
 import type { ChatIntent, PreparedAction } from './ChatIntent'
+import type { LocationRequest, UserLocation } from '@utils/chat/location'
 
 export type ChatRole = 'user' | 'assistant'
 
@@ -51,6 +52,11 @@ export interface ChatMessage {
    * shows the button to sign in (assistant messages only).
    */
   asksToSignIn?: boolean
+  /**
+   * The model needs to know where the user is and they have not shared it:
+   * the answer shows the button to share the location (assistant messages only).
+   */
+  asksForLocation?: LocationRequest
 }
 
 export interface ChatRequestBody {
@@ -59,6 +65,8 @@ export interface ChatRequestBody {
   conversationId?: string
   /** What chat telemetry may keep of the request. */
   telemetry?: 'off' | 'metadata' | 'content'
+  /** The position the user chose to share, for get_user_location. */
+  location?: UserLocation
 }
 
 export type ChatToolStatus = 'running' | 'done' | 'error'
@@ -78,6 +86,8 @@ export type ChatStreamEvent =
   | { type: 'intent'; intent: ChatIntent; intentId?: string }
   /** A visitor without a session asked for more than searching. */
   | { type: 'signIn' }
+  /** get_user_location found no current position: show the button to share it. */
+  | { type: 'locationRequest'; purpose?: string }
   /**
    * Tokens of the model's context in the largest call of the request, as the
    * model server counted them, and its window when it is configured.

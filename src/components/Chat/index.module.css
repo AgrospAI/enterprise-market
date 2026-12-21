@@ -942,3 +942,12 @@
   flex: 1;
   border-top: 1px dashed var(--border);
 }
+
+/* Under the answer that needs to know where the user is. */
+.shareLocation {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--spacer) / 3);
+  margin-top: calc(var(--spacer) / 2);
+}

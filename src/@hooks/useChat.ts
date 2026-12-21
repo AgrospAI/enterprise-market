@@ -24,6 +24,14 @@ import {
   MAX_PREPARED,
   preparedAction
 } from 'src/@types/ChatIntent'
+import {
+  type LocationErrorReason,
+  type LocationRequest,
+  type UserLocation,
+  LocationError,
+  isFreshLocation,
+  readBrowserLocation
+} from '@utils/chat/location'
 
 /** What the user asks when they send a job's results from its card. */
 export const RESULTS_QUESTION = 'What do the results of this job show?'
@@ -121,6 +129,11 @@ export function useChat(
   const liveIntents = useRef(new WeakSet<ChatIntent>())
   // Names the conversation shown in chat telemetry; a new one gets a new id.
   const conversationId = useRef<string>()
+  // The position the user shared in this page, sent while it is recent. It is
+  // never saved: after a reload the user is asked again.
+  const location = useRef<UserLocation>()
+  const [isLocating, setLocating] = useState(false)
+  const [locationError, setLocationError] = useState<LocationErrorReason>()
 
   const cancelRequest = useCallback(() => {
     abortRef.current?.abort()
@@ -131,6 +144,8 @@ export function useChat(
     cancelRequest()
     setError(undefined)
     setUsage(undefined)
+    location.current = undefined
+    setLocationError(undefined)
     if (address) adoptAnonymousChat(address)
     const saved = address ? readSavedChat(address) : { messages: [] }
     // It stays saved until a new message replaces it, so it can be continued.
@@ -173,6 +188,7 @@ export function useChat(
       // A new conversation replaces the one put aside when it is saved.
       setPrevious(undefined)
       setError(undefined)
+      setLocationError(undefined)
       setIsStreaming(true)
 
       const controller = new AbortController()
@@ -181,6 +197,7 @@ export function useChat(
       const steps: ChatStep[] = []
       const intents: ChatIntent[] = []
       let asksToSignIn = false
+      let asksForLocation: LocationRequest | undefined
       const withAnswer = (): ChatMessage[] => {
         const content = answer.trim()
         return content || steps.length || intents.length
@@ -191,11 +208,17 @@ export function useChat(
                 content,
                 ...(steps.length ? { steps: [...steps] } : {}),
                 ...(intents.length ? { intents: [...intents] } : {}),
-                ...(asksToSignIn ? { asksToSignIn } : {})
+                ...(asksToSignIn ? { asksToSignIn } : {}),
+                ...(asksForLocation ? { asksForLocation } : {})
               }
             ]
           : history
       }
+
+      if (location.current && !isFreshLocation(location.current)) {
+        location.current = undefined
+      }
+      const sharedLocation = location.current
 
       try {
         const response = await fetch('/api/chat', {
@@ -203,7 +226,8 @@ export function useChat(
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             messages: toRequestMessages(history),
-            conversationId: conversation
+            conversationId: conversation,
+            ...(sharedLocation ? { location: sharedLocation } : {})
           }),
           signal: controller.signal
         })
@@ -241,6 +265,10 @@ export function useChat(
           }
           if (event.type === 'signIn') {
             asksToSignIn = true
+            setMessages(withAnswer())
+          }
+          if (event.type === 'locationRequest') {
+            asksForLocation = event.purpose ? { purpose: event.purpose } : {}
             setMessages(withAnswer())
           }
           if (event.type === 'usage') setUsage(event.usage)
@@ -293,11 +321,45 @@ export function useChat(
     return true
   }, [messages, send])
 
+  /**
+   * The user pressed "Share my location" under the latest answer: the browser
+   * asks for permission, and the request that needed it is answered again with
+   * the position, replacing the answer that asked for it.
+   */
+  const shareLocation = useCallback(async () => {
+    const latest = messages[messages.length - 1]
+    const request = messages[messages.length - 2]
+    if (
+      isStreaming ||
+      isLocating ||
+      latest?.role !== 'assistant' ||
+      !latest.asksForLocation ||
+      request?.role !== 'user'
+    ) {
+      return
+    }
+    setLocationError(undefined)
+    setLocating(true)
+    try {
+      location.current = await readBrowserLocation()
+    } catch (err) {
+      setLocationError(
+        err instanceof LocationError ? err.reason : 'unavailable'
+      )
+      return
+    } finally {
+      setLocating(false)
+    }
+    send(request.content, request.attachment, messages.slice(0, -2))
+  }, [isLocating, isStreaming, messages, send])
+
   const stop = useCallback(() => abortRef.current?.abort(), [])
 
   /** Deletes the conversation. It can be brought back until a new message. */
   const clear = useCallback(() => {
     cancelRequest()
+    location.current = undefined
+    setLocationError(undefined)
     setPrevious(
       messages.length
         ? {
@@ -348,6 +410,9 @@ export function useChat(
     send,
     askAboutResults,
     resumeAfterSignIn,
+    shareLocation,
+    isLocating,
+    locationError,
     stop,
     clear,
     previous,

@@ -571,6 +571,104 @@ describe('Chat', () => {
       ])
     })
 
+    it('shares the location only when the user presses the button, and asks again', async () => {
+      const position = {
+        coords: { latitude: 41.6176, longitude: 0.62, accuracy: 8 },
+        timestamp: Date.now()
+      }
+      const getCurrentPosition = jest.fn((ok: PositionCallback) =>
+        ok(position as GeolocationPosition)
+      )
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: { getCurrentPosition }
+      })
+      fetchMock
+        .mockResolvedValueOnce(
+          streamResponse([
+            { type: 'tool', name: 'get_user_location', status: 'running' },
+            { type: 'tool', name: 'get_user_location', status: 'done' },
+            { type: 'locationRequest', purpose: 'Para tu parcela' },
+            { type: 'text', delta: 'Share your location to go on.' },
+            { type: 'done' }
+          ])
+        )
+        .mockResolvedValueOnce(
+          streamResponse([
+            { type: 'text', delta: 'Your parcel is ready.' },
+            { type: 'done' }
+          ])
+        )
+      renderChat()
+      openPanel()
+      sendMessage('NDVI of the parcel where I am')
+
+      await screen.findByText('Share your location to go on.')
+      expect(screen.getByText('Para tu parcela')).toBeInTheDocument()
+      expect(getCurrentPosition).not.toHaveBeenCalled()
+      expect(JSON.parse(fetchMock.mock.calls[0][1].body)).not.toHaveProperty(
+        'location'
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: 'Share my location' }))
+      expect(
+        await screen.findByText('Your parcel is ready.')
+      ).toBeInTheDocument()
+      expect(getCurrentPosition).toHaveBeenCalledTimes(1)
+      const body = JSON.parse(fetchMock.mock.calls[1][1].body)
+      // The answer that asked is replaced by the one with the location.
+      expect(body.messages).toEqual([
+        { role: 'user', content: 'NDVI of the parcel where I am' }
+      ])
+      expect(body.location).toEqual({
+        latitude: 41.6176,
+        longitude: 0.62,
+        accuracy: 8,
+        timestamp: position.timestamp
+      })
+      expect(
+        screen.queryByRole('button', { name: 'Share my location' })
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByText('Share your location to go on.')
+      ).not.toBeInTheDocument()
+    })
+
+    it('says so when the browser refuses the location', async () => {
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: {
+          getCurrentPosition: (
+            _ok: PositionCallback,
+            fail: PositionErrorCallback
+          ) =>
+            fail({
+              code: 1,
+              PERMISSION_DENIED: 1,
+              POSITION_UNAVAILABLE: 2,
+              TIMEOUT: 3
+            } as GeolocationPositionError)
+        }
+      })
+      fetchMock.mockResolvedValueOnce(
+        streamResponse([
+          { type: 'locationRequest' },
+          { type: 'text', delta: 'Share your location to go on.' },
+          { type: 'done' }
+        ])
+      )
+      renderChat()
+      openPanel()
+      sendMessage('NDVI here')
+      await screen.findByText('Share your location to go on.')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Share my location' }))
+      expect(
+        await screen.findByText(/Location access is blocked for this site/)
+      ).toBeInTheDocument()
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
+
     it('leaves the conversation when the server says the session ended', async () => {
       fetchMock.mockResolvedValue({ ok: false, status: 401, body: null })
       renderChat()
