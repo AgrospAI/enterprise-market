@@ -1,4 +1,5 @@
 import type { ChatConfig } from './_config'
+import { createModelTextFilter } from './_markup'
 
 /** Longest reason kept from an upstream error, which is logged and sent to telemetry. */
 const MAX_REASON_LENGTH = 200
@@ -80,9 +81,19 @@ interface ToolCallDelta {
   function?: { name?: string; arguments?: string }
 }
 
-/** Assembles a reply from the deltas of an OpenAI-compatible stream. */
+/**
+ * Assembles a reply from the deltas of an OpenAI-compatible stream. Text meant
+ * for the model only is left out of the content and of onText, and a tool
+ * call written as text becomes a tool call (_markup.ts).
+ */
 export function createReplyAssembler(onText: (delta: string) => void) {
   let content = ''
+  const filter = createModelTextFilter()
+  const show = (text: string) => {
+    if (!text) return
+    content += text
+    onText(text)
+  }
   const calls = new Map<number, LlmToolCall>()
   let usage: LlmUsage | undefined
   let model: string | undefined
@@ -102,10 +113,7 @@ export function createReplyAssembler(onText: (delta: string) => void) {
       }
     },
     add(delta?: { content?: string | null; tool_calls?: ToolCallDelta[] }) {
-      if (delta?.content) {
-        content += delta.content
-        onText(delta.content)
-      }
+      if (delta?.content) show(filter.write(delta.content))
       delta?.tool_calls?.forEach((part, position) => {
         const index = part.index ?? position
         const call = calls.get(index) ?? {
@@ -120,12 +128,20 @@ export function createReplyAssembler(onText: (delta: string) => void) {
       })
     },
     reply(): LlmReply {
-      const toolCalls = [...calls.entries()]
+      show(filter.end())
+      const toolCalls: LlmToolCall[] = [...calls.entries()]
         .sort(([a], [b]) => a - b)
         .map(([index, call]) => ({
           ...call,
           id: call.id || `call_${index}`
         }))
+      filter.toolCalls().forEach((call, index) =>
+        toolCalls.push({
+          id: `call_text_${index}`,
+          type: 'function',
+          function: call
+        })
+      )
       return {
         content,
         toolCalls,
