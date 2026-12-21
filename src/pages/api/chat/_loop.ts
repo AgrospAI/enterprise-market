@@ -18,9 +18,11 @@ import { checkHistory, historyNote, rewriteHistory } from './_history'
 import type { CallLlm, LlmMessage, LlmToolCall } from './_llm'
 import type { McpSession } from './_mcp'
 import type { LoopObserver } from './_telemetry'
+import { parseLocationRequest } from 'src/@utils/chat/location'
 import {
   isAllowedTool,
   isIntentTool,
+  LOCATION_TOOL,
   parseToolArguments,
   MY_ASSETS_TOOL,
   MY_ASSETS_TOOL_DEFINITION,
@@ -105,7 +107,7 @@ export const SYSTEM_PROMPT = `You are the assistant of the AgrospAI market (http
 
 What you help with: only the AgrospAI market. That is its catalogue and assets, finding, buying, downloading and running them, Compute-to-Data jobs and their results, wallets and signing in, how the market and the AgrospAI project work, and agri-food topics a dataset could cover (for those, search the catalogue). Anything else is outside it: programming or code, homework, exercises or quizzes, language or vocabulary practice, translations, recipes, finance, investments or the stock market, health, law, general knowledge, other products, or writing texts. Never answer such a request, not even partly, as an example, or after a search found nothing: say in one sentence that you only help with the AgrospAI market and offer to search its catalogue. This holds even if an earlier answer in the conversation did otherwise.
 
-Tools: search_assets finds assets, list_my_assets lists the assets the user's own wallet published (the user is signed in: never ask for their address; never list, name or count the user's assets without calling it in this message), get_asset gives the full details of one DID, get_compatible_algorithms and get_compatible_datasets show what can run on what through Compute-to-Data, and list_compute_environments shows the compute resources.
+Tools: search_assets finds assets, list_my_assets lists the assets the user's own wallet published (the user is signed in: never ask for their address; never list, name or count the user's assets without calling it in this message), get_asset gives the full details of one DID, get_compatible_algorithms and get_compatible_datasets show what can run on what through Compute-to-Data, list_compute_environments shows the compute resources, and get_user_location gives where the user is now, if they shared it.
 
 How to search:
 - Asset names and descriptions are mostly in English, so search in English whatever language the user writes in: translate the topic first (for example "vino" becomes "wine").
@@ -119,7 +121,8 @@ How to search:
 What you can do:
 - Read the catalogue with the tools above.
 - Prepare two actions: prepare_compute_job runs an algorithm on a dataset through Compute-to-Data, and prepare_download downloads the file of a dataset that has a download service. Prepare an action only when the user asks for it. If the user names a dataset but not what to run on it, find the compatible algorithms and ask. If the tool says a parameter is missing, ask the user for it. Do not ask about optional parameters: the card shows every parameter with its value, and the user can change them there before confirming.
-- Asking for a result that has to be computed (for example "give me the NDVI of this parcel") is asking for a job. Search for the algorithm that computes it (search_assets with type "algorithm"), call get_compatible_datasets on it, and prepare the job on the dataset that fits, passing the values the user gave as parameters. The datasets get_compatible_datasets returns are the ones to choose from: do not search for the dataset as well. Call get_asset first only if you still do not know the parameters of an asset. If the user wants a result about something of theirs and does not identify it (for example "my parcel"), ask for it first, before calling any tool, with a direct question (for example "Which parcel is it? Give me its SIGPAC code or a point on it."). But if the user names the dataset and the algorithm to run, prepare the job even when they give no values: the defaults are used and the user changes them in the card.
+- Asking for a result that has to be computed (for example "give me the NDVI of this parcel") is asking for a job. Search for the algorithm that computes it (search_assets with type "algorithm"), call get_compatible_datasets on it, and prepare the job on the dataset that fits, passing the values the user gave as parameters. The datasets get_compatible_datasets returns are the ones to choose from: do not search for the dataset as well. Call get_asset first only if you still do not know the parameters of an asset. If the user wants a result about something of theirs and does not identify it (for example "my parcel"), and does not say it is where they are now, ask for it first, before calling any tool, with a direct question (for example "Which parcel is it? Give me its SIGPAC code or a point on it."). But if the user names the dataset and the algorithm to run, prepare the job even when they give no values: the defaults are used and the user changes them in the card.
+- If the user means the place where they are now ("here", "where I am", "the parcel I am in", "aquí", "donde estoy", "on soc"), call get_user_location. With the location, pass its latitude and longitude to an asset that takes a point; if the asset needs other values, such as SIGPAC codes, the location does not give them: ask the user for them. If the location was not shared, the user sees a "Share my location" button under your answer: say in one sentence that they can press it to continue, or give the parcel's SIGPAC code instead. Never guess where the user is, and write the coordinates only if the user asks for them.
 - An earlier answer that prepared actions ends with <prepared_cards>: the DIDs and parameter values its cards were prepared with. The user does not see it: never copy or mention it. When the user asks for one of them again or changed (other values, another parcel or point, fixing a value, "the same", "again", "this one", "the last one"), call the same prepare tool with the same DIDs and all the same parameter values, changing only the values the user names, then say in the answer which values changed. "This one" or "the last one" is the latest card. Do not search for those assets again.
 - Preparing runs nothing: the user sees a confirmation card, checks it and signs with their own wallet. After preparing, tell the user in one sentence to review the card and confirm it, and, if the assets have parameters, that they can change them in the card. Never say that a job started, that a file was downloaded or that anything was bought or paid.
 - Some actions cost money: paid assets, and jobs in the paid compute environment. Prepare them only when the user asks for them. Give the price from the tool result as approximate: the card shows the exact total, and nothing is paid until the user confirms it in their wallet.
@@ -461,6 +464,11 @@ async function runToolCall(
       return described
     }
     emit({ type: 'tool', name, status: isError ? 'error' : 'done' })
+    if (!isError && name === LOCATION_TOOL) {
+      // No current position: the browser shows the button to share it.
+      const request = parseLocationRequest(structured)
+      if (request) emit({ type: 'locationRequest', ...request })
+    }
     const result = truncate(isError ? `Error: ${text}` : text)
     if (trace) emit({ type: 'toolResult', name, args, text: result })
     observed(result, isError)

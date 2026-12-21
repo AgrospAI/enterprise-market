@@ -8794,6 +8794,41 @@ msgstr "Se ha preparado una descarga"
 
 #. js-lingui-explicit-id
 #: src/components/Chat/index.tsx
+msgid "Checked your location"
+msgstr "Se ha consultado tu ubicación"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Share my location"
+msgstr "Compartir mi ubicación"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Reading your location…"
+msgstr "Leyendo tu ubicación…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Your browser asks for permission first. Your location is only used to answer this conversation."
+msgstr "Tu navegador te pedirá permiso primero. Tu ubicación solo se usa para responder en esta conversación."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Location access is blocked for this site. Allow it in your browser settings, or give the SIGPAC code of the parcel."
+msgstr "El acceso a la ubicación está bloqueado para este sitio. Permítelo en los ajustes del navegador o indica el código SIGPAC de la parcela."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Your location could not be read. Try again, or give the SIGPAC code of the parcel."
+msgstr "No se ha podido leer tu ubicación. Inténtalo de nuevo o indica el código SIGPAC de la parcela."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "This browser cannot share your location. Give the SIGPAC code of the parcel instead."
+msgstr "Este navegador no puede compartir tu ubicación. Indica en su lugar el código SIGPAC de la parcela."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
 msgid "Checked the market"
 msgstr "Se ha consultado el mercado"
 

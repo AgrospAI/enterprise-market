@@ -7,6 +7,12 @@ export const INTENT_TOOLS: readonly string[] = [
 ]
 
 /**
+ * Gives the position the user shared from their browser, or asks the chat to
+ * show the button to share it (see src/@utils/chat/location.ts).
+ */
+export const LOCATION_TOOL = 'get_user_location'
+
+/**
  * The only MCP tools the chat may use. The model is offered these and nothing
  * else, and a call to any other name is refused, whatever the server lists: a
  * server in shared mode also exposes tools that act with its service wallet.
@@ -18,6 +24,7 @@ export const ALLOWED_TOOLS: readonly string[] = [
   'get_compatible_algorithms',
   'get_compatible_datasets',
   'list_compute_environments',
+  LOCATION_TOOL,
   ...INTENT_TOOLS
 ]
 

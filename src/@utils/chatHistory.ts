@@ -4,6 +4,10 @@ import {
   parseJobResultAttachment
 } from 'src/@types/Chat'
 import { parseChatIntent } from 'src/@types/ChatIntent'
+import {
+  LOCATION_PURPOSE_MAX_CHARS,
+  type LocationRequest
+} from '@utils/chat/location'
 
 export const CHAT_HISTORY_LIMIT = 50
 /**
@@ -73,6 +77,16 @@ function isChatStep(value: unknown): value is ChatStep {
   )
 }
 
+/** A saved request to share the location: only its purpose, if it fits. */
+function readLocationRequest(value: unknown): LocationRequest | undefined {
+  if (typeof value !== 'object' || value === null) return undefined
+  const { purpose } = value as LocationRequest
+  return typeof purpose === 'string' &&
+    purpose.length <= LOCATION_PURPOSE_MAX_CHARS
+    ? { purpose }
+    : {}
+}
+
 function readMessage(message: ChatMessage): ChatMessage {
   const steps = Array.isArray(message.steps)
     ? message.steps.filter(isChatStep)
@@ -86,13 +100,18 @@ function readMessage(message: ChatMessage): ChatMessage {
       : undefined
   const { role, content } = message
   const asksToSignIn = role === 'assistant' && message.asksToSignIn === true
+  const asksForLocation =
+    role === 'assistant'
+      ? readLocationRequest(message.asksForLocation)
+      : undefined
   return {
     role,
     content,
     ...(steps.length ? { steps } : {}),
     ...(intents.length ? { intents } : {}),
     ...(attachment ? { attachment } : {}),
-    ...(asksToSignIn ? { asksToSignIn } : {})
+    ...(asksToSignIn ? { asksToSignIn } : {}),
+    ...(asksForLocation ? { asksForLocation } : {})
   }
 }
 
