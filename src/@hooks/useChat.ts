@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { LoggerInstance } from '@oceanprotocol/lib'
 import {
+  ANONYMOUS_CHAT,
   adoptAnonymousChat,
   clearChatHistory,
   isChatStale,
@@ -227,6 +228,9 @@ export function useChat(
           body: JSON.stringify({
             messages: toRequestMessages(history),
             conversationId: conversation,
+            // The panel shows the search-only chat: the server answers it as
+            // such, even with a session left from a wallet now disconnected.
+            ...(address === ANONYMOUS_CHAT ? { searchOnly: true } : {}),
             ...(sharedLocation ? { location: sharedLocation } : {})
           }),
           signal: controller.signal

@@ -123,7 +123,14 @@ export default async function handler(
   }
 
   // Without a session the visitor may only search the catalogue (see _loop.ts).
-  const address = await getVerifiedSiweAddress(req, siwe)
+  // So may a browser that shows the search-only chat: a session can outlive
+  // the wallet that signed it, and the page then hides what it would add, such
+  // as the button to share the location.
+  const isSearchOnly =
+    (req.body as { searchOnly?: unknown } | undefined)?.searchOnly === true
+  const address = isSearchOnly
+    ? undefined
+    : await getVerifiedSiweAddress(req, siwe)
   if (!address && chat.anonymousRateLimitPerMinute === 0) {
     return res.status(401).json({ error: 'No session' })
   }

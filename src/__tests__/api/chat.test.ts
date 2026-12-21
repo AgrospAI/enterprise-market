@@ -462,6 +462,17 @@ describe('runChatLoop', () => {
     expect(GLOSSARY.length).toBeLessThan(4000)
   })
 
+  it('asks a visitor without a session to sign in to use their location', () => {
+    // Without a session there is no button to share it: signing in comes first.
+    expect(ANONYMOUS_SYSTEM_PROMPT).toContain('mi ubicación')
+    expect(ANONYMOUS_SYSTEM_PROMPT).toContain(
+      'Sharing their location is only possible once signed in'
+    )
+    expect(SIGN_IN_TOOL_DEFINITION.function.description).toContain(
+      'the place where they are now'
+    )
+  })
+
   it('asks a visitor without a session to sign in, without the MCP server', async () => {
     const tools = ['search_assets'].map(
       (name): LlmTool => ({
@@ -1653,6 +1664,24 @@ describe('POST /api/chat', () => {
     expect(out.status).toBe(200)
     expect(jest.mocked(connectMcp).mock.calls[0][1]).toBeUndefined()
     expect(events()).toContainEqual({ type: 'text', delta: 'Found' })
+  })
+
+  it('answers as search-only when the browser shows that chat, despite a session', async () => {
+    const { token } = await session()
+    llmReplies.push({ content: 'Found', toolCalls: [] })
+    const { done, out } = call(
+      {
+        body: {
+          messages: [{ role: 'user', content: 'hi' }],
+          searchOnly: true
+        }
+      },
+      token
+    )
+    await done
+
+    expect(out.status).toBe(200)
+    expect(jest.mocked(connectMcp).mock.calls[0][1]).toBeUndefined()
   })
 
   it('refuses job results from a visitor without a session', async () => {

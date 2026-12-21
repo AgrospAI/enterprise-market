@@ -5948,8 +5948,8 @@ msgstr "Zeitüberschreitung beim Warten auf das Festlegen von Berechtigungen"
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
-msgid "To download data, buy it or run jobs, connect your wallet and sign in."
-msgstr "Um Daten herunterzuladen, zu kaufen oder Jobs auszuführen, verbinden Sie Ihre Wallet und melden Sie sich an."
+msgid "To download data, buy it, run jobs or use your location, connect your wallet and sign in."
+msgstr "Um Daten herunterzuladen, zu kaufen, Jobs auszuführen oder Ihren Standort zu nutzen, verbinden Sie Ihre Wallet und melden Sie sich an."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts

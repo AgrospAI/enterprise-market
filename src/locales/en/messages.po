@@ -5968,8 +5968,8 @@ msgstr "Timeout waiting for permissions to be set"
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
-msgid "To download data, buy it or run jobs, connect your wallet and sign in."
-msgstr "To download data, buy it or run jobs, connect your wallet and sign in."
+msgid "To download data, buy it, run jobs or use your location, connect your wallet and sign in."
+msgstr "To download data, buy it, run jobs or use your location, connect your wallet and sign in."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts

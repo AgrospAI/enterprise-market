@@ -5948,8 +5948,8 @@ msgstr "Tiempo de espera a la espera de que se establezcan los permisos"
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
-msgid "To download data, buy it or run jobs, connect your wallet and sign in."
-msgstr "Para descargar datos, comprarlos o ejecutar trabajos, conecta tu monedero e inicia sesión."
+msgid "To download data, buy it, run jobs or use your location, connect your wallet and sign in."
+msgstr "Para descargar datos, comprarlos, ejecutar trabajos o usar tu ubicación, conecta tu monedero e inicia sesión."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts

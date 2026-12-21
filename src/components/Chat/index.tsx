@@ -325,7 +325,7 @@ const BUSY_REASON = 'Wait until the action in progress finishes'
  * searching: not before, as most visitors only search.
  */
 export const SIGN_IN_FOR_MORE =
-  'To download data, buy it or run jobs, connect your wallet and sign in.'
+  'To download data, buy it, run jobs or use your location, connect your wallet and sign in.'
 // How far from the end still counts as reading the latest message.
 const BOTTOM_SLACK_PX = 32
 

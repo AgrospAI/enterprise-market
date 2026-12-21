@@ -46,7 +46,7 @@ export const SIGN_IN_TOOL_DEFINITION: LlmTool = {
   function: {
     name: SIGN_IN_TOOL,
     description:
-      'Shows the user the button to connect a wallet and sign in. Call it, without asking first, when the user asks for anything that needs their wallet: to download, buy, run a Compute-to-Data job, check which algorithms run on a dataset, read job results, or see their own assets, jobs or purchases.',
+      'Shows the user the button to connect a wallet and sign in. Call it, without asking first, when the user asks for anything that needs their wallet: to download, buy, run a Compute-to-Data job, check which algorithms run on a dataset, read job results, see their own assets, jobs or purchases, or use the place where they are now (their location, the parcel they are in).',
     parameters: { type: 'object', properties: {} }
   }
 }
