@@ -219,7 +219,7 @@ function ShareLocation({
 
   const ERRORS: Record<LocationErrorReason, string> = {
     denied: i18n._(
-      'Location access is blocked for this site. Allow it in your browser settings, or give the SIGPAC code of the parcel.'
+      'Location access is blocked for this site. Allow it in your browser settings (on a Mac, also in System Settings → Privacy & Security → Location Services), or give the SIGPAC code of the parcel.'
     ),
     unavailable: i18n._(
       'Your location could not be read. Try again, or give the SIGPAC code of the parcel.'

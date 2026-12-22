@@ -8839,8 +8839,8 @@ msgstr "Your browser asks for permission first. Your location is only used to an
 
 #. js-lingui-explicit-id
 #: src/components/Chat/index.tsx
-msgid "Location access is blocked for this site. Allow it in your browser settings, or give the SIGPAC code of the parcel."
-msgstr "Location access is blocked for this site. Allow it in your browser settings, or give the SIGPAC code of the parcel."
+msgid "Location access is blocked for this site. Allow it in your browser settings (on a Mac, also in System Settings → Privacy & Security → Location Services), or give the SIGPAC code of the parcel."
+msgstr "Location access is blocked for this site. Allow it in your browser settings (on a Mac, also in System Settings → Privacy & Security → Location Services), or give the SIGPAC code of the parcel."
 
 #. js-lingui-explicit-id
 #: src/components/Chat/index.tsx
@@ -8851,6 +8851,16 @@ msgstr "Your location could not be read. Try again, or give the SIGPAC code of t
 #: src/components/Chat/index.tsx
 msgid "This browser cannot share your location. Give the SIGPAC code of the parcel instead."
 msgstr "This browser cannot share your location. Give the SIGPAC code of the parcel instead."
+
+#. js-lingui-explicit-id
+#: src/components/@shared/PasskeyPrompt/index.tsx
+msgid "Confirm with your passkey"
+msgstr "Confirm with your passkey"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/PasskeyPrompt/index.tsx
+msgid "Your Dfns wallet signs with your passkey. Press Continue to open it."
+msgstr "Your Dfns wallet signs with your passkey. Press Continue to open it."
 
 #. js-lingui-explicit-id
 #: src/components/Chat/index.tsx

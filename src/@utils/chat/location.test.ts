@@ -116,6 +116,52 @@ describe('readBrowserLocation', () => {
       TIMEOUT: 3
     } as GeolocationPositionError)
 
+  it('says the location is blocked when the browser already refuses it', async () => {
+    const browser = geolocation(() => undefined)
+    const permissions = {
+      query: jest.fn().mockResolvedValue({ state: 'denied' })
+    } as unknown as Permissions
+
+    await expect(
+      readBrowserLocation(browser, 60_000, permissions)
+    ).rejects.toMatchObject({ reason: 'denied' })
+    expect(browser.getCurrentPosition).not.toHaveBeenCalled()
+  })
+
+  it('asks the browser when the permission is not known yet', async () => {
+    const browser = geolocation((ok) =>
+      ok({
+        coords: { latitude: 41.6, longitude: 0.6, accuracy: 10 },
+        timestamp: Date.now()
+      } as GeolocationPosition)
+    )
+    const permissions = {
+      query: jest.fn().mockRejectedValue(new TypeError('unsupported'))
+    } as unknown as Permissions
+
+    await expect(
+      readBrowserLocation(browser, 60_000, permissions)
+    ).resolves.toMatchObject({ accuracy: 10 })
+  })
+
+  it('gives up when the browser never answers', async () => {
+    jest.useFakeTimers()
+    try {
+      // A permission prompt that never shows: no callback is ever called.
+      const read = readBrowserLocation(
+        geolocation(() => undefined),
+        60_000
+      )
+      const refused = expect(read).rejects.toMatchObject({
+        reason: 'unavailable'
+      })
+      await jest.advanceTimersByTimeAsync(60_000)
+      await refused
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
   it('reads a precise position', async () => {
     const browser = geolocation((ok) =>
       ok({
