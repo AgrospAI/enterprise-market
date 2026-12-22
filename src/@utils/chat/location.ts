@@ -17,6 +17,12 @@ export interface UserLocation {
   timestamp: number
 }
 
+/**
+ * A position less precise than this cannot tell one parcel from the next: a
+ * laptop in the field, with no Wi-Fi around, is placed by its IP address,
+ * often kilometres away. A phone's GPS gives a few metres.
+ */
+export const LOCATION_MAX_ACCURACY_M = 100
 /** A position older than this is not where the user is now: it is not sent. */
 export const LOCATION_MAX_AGE_MS = 10 * 60 * 1000
 /** The MCP server refuses positions further ahead of its clock than this. */
@@ -63,6 +69,10 @@ export function parseUserLocation(
   return { latitude, longitude, accuracy, timestamp }
 }
 
+export function isPreciseLocation(location: UserLocation): boolean {
+  return location.accuracy <= LOCATION_MAX_ACCURACY_M
+}
+
 export function isFreshLocation(
   location: UserLocation,
   now = Date.now()
@@ -102,7 +112,11 @@ export function parseLocationRequest(
     : {}
 }
 
-export type LocationErrorReason = 'unsupported' | 'denied' | 'unavailable'
+export type LocationErrorReason =
+  | 'unsupported'
+  | 'denied'
+  | 'unavailable'
+  | 'imprecise'
 
 export class LocationError extends Error {
   constructor(readonly reason: LocationErrorReason) {
@@ -114,7 +128,7 @@ export class LocationError extends Error {
 /**
  * Asks the browser for the user's position. The browser shows its own
  * permission prompt the first time; this is only called when the user pressed
- * the button.
+ * the button. A position too rough to find a parcel is refused, not sent.
  */
 export function readBrowserLocation(
   geolocation: Geolocation | undefined = typeof navigator === 'undefined'
@@ -134,8 +148,10 @@ export function readBrowserLocation(
           accuracy: position.coords.accuracy,
           timestamp: Math.round(position.timestamp)
         })
-        if (location) resolve(location)
-        else reject(new LocationError('unavailable'))
+        if (!location) reject(new LocationError('unavailable'))
+        else if (!isPreciseLocation(location)) {
+          reject(new LocationError('imprecise'))
+        } else resolve(location)
       },
       (error) =>
         reject(

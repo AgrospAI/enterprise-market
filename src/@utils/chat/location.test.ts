@@ -133,6 +133,23 @@ describe('readBrowserLocation', () => {
     ).toMatchObject({ enableHighAccuracy: true })
   })
 
+  it('refuses a position too rough to find a parcel', async () => {
+    const at = (accuracy: number) =>
+      geolocation((ok) =>
+        ok({
+          coords: { latitude: 41.6176, longitude: 0.62, accuracy },
+          timestamp: Date.now()
+        } as GeolocationPosition)
+      )
+    await expect(readBrowserLocation(at(100))).resolves.toMatchObject({
+      accuracy: 100
+    })
+    // A laptop without Wi-Fi around, placed by its IP address.
+    await expect(readBrowserLocation(at(5000))).rejects.toEqual(
+      new LocationError('imprecise')
+    )
+  })
+
   it('says why it failed', async () => {
     await expect(readBrowserLocation(undefined)).rejects.toEqual(
       new LocationError('unsupported')

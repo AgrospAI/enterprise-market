@@ -8834,6 +8834,11 @@ msgstr "Este navegador no puede compartir tu ubicación. Indica en su lugar el c
 
 #. js-lingui-explicit-id
 #: src/components/Chat/index.tsx
+msgid "Your location is only approximate, too rough to find your parcel: without Wi-Fi nearby, a computer is placed by its internet connection. Open the chat on your phone in the field, its GPS is precise, or give the SIGPAC code of the parcel."
+msgstr "Tu ubicación es solo aproximada, demasiado para encontrar tu parcela: sin wifi cerca, un ordenador se sitúa por su conexión a internet. Abre el chat desde el móvil en el campo, su GPS es preciso, o indica el código SIGPAC de la parcela."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
 msgid "Checked the market"
 msgstr "Se ha consultado el mercado"
 

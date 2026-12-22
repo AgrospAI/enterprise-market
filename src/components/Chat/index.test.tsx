@@ -669,6 +669,36 @@ describe('Chat', () => {
       expect(fetchMock).toHaveBeenCalledTimes(1)
     })
 
+    it('recommends the phone when the location is too rough', async () => {
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: {
+          getCurrentPosition: (ok: PositionCallback) =>
+            ok({
+              coords: { latitude: 40.4, longitude: -3.7, accuracy: 25_000 },
+              timestamp: Date.now()
+            } as GeolocationPosition)
+        }
+      })
+      fetchMock.mockResolvedValueOnce(
+        streamResponse([
+          { type: 'locationRequest' },
+          { type: 'text', delta: 'Share your location to go on.' },
+          { type: 'done' }
+        ])
+      )
+      renderChat()
+      openPanel()
+      sendMessage('NDVI here')
+      await screen.findByText('Share your location to go on.')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Share my location' }))
+      expect(
+        await screen.findByText(/Open the chat on your phone in the field/)
+      ).toBeInTheDocument()
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
+
     it('leaves the conversation when the server says the session ended', async () => {
       fetchMock.mockResolvedValue({ ok: false, status: 401, body: null })
       renderChat()

@@ -1815,6 +1815,28 @@ describe('POST /api/chat', () => {
     expect(connectMcp).not.toHaveBeenCalled()
   })
 
+  it('refuses a location too rough to find a parcel', async () => {
+    const { token } = await session()
+    const { done, out } = call(
+      {
+        body: {
+          messages: [{ role: 'user', content: 'here' }],
+          location: {
+            latitude: 41.6,
+            longitude: 0.62,
+            accuracy: 5000,
+            timestamp: Date.now()
+          }
+        }
+      },
+      token
+    )
+    await done
+    expect(out.status).toBe(400)
+    expect(out.json).toEqual({ error: 'Invalid location' })
+    expect(connectMcp).not.toHaveBeenCalled()
+  })
+
   it('refuses a location from a visitor without a session', async () => {
     const { done, out } = call({
       headers: fromNewVisitor(),
