@@ -1,6 +1,7 @@
 import { i18n } from '../../i18n/index'
 import { DfnsApiClient, DfnsAuthenticator, DfnsError } from '@dfns/sdk'
 import { WebAuthnSigner } from '@dfns/sdk-browser'
+import { ClickGatedPasskeySigner } from './passkeyGate'
 import { decodeJwt } from 'jose'
 import {
   type Address,
@@ -669,12 +670,14 @@ export function dfnsConnector() {
 
         const dfnsConfig = assertDfnsConfig()
         let registeredUsername: string | undefined
-        const webAuthnSigner = new WebAuthnSigner({
-          relyingParty: {
-            id: dfnsConfig.relyingPartyId,
-            name: i18n._('AgrospAI Marketplace')
-          }
-        })
+        const webAuthnSigner = new ClickGatedPasskeySigner(
+          new WebAuthnSigner({
+            relyingParty: {
+              id: dfnsConfig.relyingPartyId,
+              name: i18n._('AgrospAI Marketplace')
+            }
+          })
+        )
         const authenticator = new DfnsAuthenticator({
           baseUrl: dfnsConfig.apiUrl,
           signer: webAuthnSigner

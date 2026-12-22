@@ -21,6 +21,7 @@ import { useWalletAuthSync } from '@hooks/useWalletAuthSync'
 import { useConnectorSupportedChains } from '@hooks/useDfnsWalletsByChain'
 import { useDfnsSsoReturn } from '@hooks/useDfnsConnect'
 import DfnsRegistrationModal from '@shared/DfnsRegistrationModal'
+import PasskeyPrompt from '@shared/PasskeyPrompt'
 import NetworkWarningModal from './NetworkWarningModal'
 import SsiWalletManager from '@components/Header/SsiWallet/SsiWalletManager'
 
@@ -252,6 +253,8 @@ export default function App({
         onSubmit={dfnsSsoReturn.submitRegistrationCode}
         onClose={() => dfnsSsoReturn.setIsRegistrationModalOpen(false)}
       />
+
+      <PasskeyPrompt />
 
       <ToastContainer position="bottom-right" newestOnTop />
     </div>
