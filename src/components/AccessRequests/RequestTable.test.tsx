@@ -218,7 +218,15 @@ it('shows an error when marking activity as seen fails', () => {
 
 it.each([
   ['es', 'Estado', 'Aprobada', 'Revisar solicitud 1', 'Revisar solicitud 2'],
-  ['de', 'Status', 'Genehmigt', 'Anfrage 1 prüfen', 'Anfrage 2 prüfen']
+  ['de', 'Status', 'Genehmigt', 'Anfrage 1 prüfen', 'Anfrage 2 prüfen'],
+  [
+    'ca',
+    'Estat',
+    'Aprovada',
+    'Revisa la sol·licitud 1',
+    'Revisa la sol·licitud 2'
+  ],
+  ['zh', '状态', '已批准', '审核请求 1', '审核请求 2']
 ])(
   'keeps status filter values stable in %s and updates when the locale changes',
   (locale, label, approved, first, second) => {

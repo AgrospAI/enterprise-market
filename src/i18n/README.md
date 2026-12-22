@@ -1,6 +1,6 @@
 # Translations
 
-English is the source language. Lingui 6 uses the complete English message as its ID, including named placeholders and ICU plurals. Editable catalogs live in `src/locales/{en,es,de}/messages.po`; compiled `messages.ts` files are generated. Edit PO files, never compiled catalogs.
+English is the source language. Lingui 6 uses the complete English message as its ID, including named placeholders and ICU plurals. Editable catalogs live in `src/locales/{en,es,de,ca,zh}/messages.po`; compiled `messages.ts` files are generated. Edit PO files, never compiled catalogs.
 
 ## Choosing a translation strategy
 
@@ -86,7 +86,7 @@ For example, to add French:
 1. Add `fr` to `locales` in `lingui.config.ts`.
 2. Run `npm run lingui:extract` to create `src/locales/fr/messages.po`, and fill every translation in its `msgstr` fields.
 3. Run `npm run lingui:compile` to generate `src/locales/fr/messages.ts`.
-4. In `src/i18n/index.ts`, import the French `messages`, add `fr` to the exported `locales` tuple, and include it in `i18n.load({ en, es, de, fr })`. The `Locale` type and `isLocale()` derive from that tuple.
+4. In `src/i18n/index.ts`, import the French `messages`, add `fr` to the exported `locales` tuple, and include it in `i18n.load({ en, es, de, ca, zh, fr })`. The `Locale` type and `isLocale()` derive from that tuple.
 5. Add `<option value="fr" lang="fr">Français</option>` in `LanguageSwitcher.tsx`.
 6. Run `npm run lingui:check` and verify switching to French, reloading with its saved cookie, and using a French browser preference. Check long labels, interpolation, plurals, rich text, and retained form input.
 
@@ -97,12 +97,13 @@ All catalogs are imported eagerly. Adding a locale requires both extraction conf
 ```sh
 npm run lingui:extract
 # Edit src/locales/es/messages.po, src/locales/de/messages.po,
+# src/locales/ca/messages.po, src/locales/zh/messages.po,
 # and any other configured target catalogs.
 npm run lingui:compile
 npm run lingui:check
 ```
 
-Find the entry by its English `msgid` and source-reference comments. For a wrong Spanish/German translation, correct that locale's `msgstr` while keeping `msgid` intact. For wrong English copy, edit the original TSX/TS, JSON, or English Markdown source, then extract again. Because English text is the ID, changing it creates a new message: translate the new entry in every target catalog and review the old one for removal.
+Find the entry by its English `msgid` and source-reference comments. For a wrong Spanish, German, Catalan, or Chinese translation, correct that locale's `msgstr` while keeping `msgid` intact. For wrong English copy, edit the original TSX/TS, JSON, or English Markdown source, then extract again. Because English text is the ID, changing it creates a new message: translate the new entry in every target catalog and review the old one for removal.
 
 Preserve placeholder names, rich-text tag numbers, and ICU syntax; translate the words around them. Supply the plural categories required by the target language. Resolve fuzzy entries after reviewing them, including removing the `fuzzy` flag once approved. Strict compilation catches missing translations and invalid messages; it does not assess translation quality. Development (`npm start`) and production builds compile catalogs automatically, but do not run extraction automatically. Restart/recompile after editing PO files, then verify the affected screen in each language.
 

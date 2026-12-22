@@ -337,6 +337,32 @@ test('updates file viewer text, accessible names and plural counts when the loca
     expect(
       screen.getByRole('button', { name: 'list (2 Elemente)' })
     ).toBeInTheDocument()
+    act(() => i18n.activate('ca'))
+    expect(
+      screen.getByRole('navigation', { name: 'Pàgines CSV' })
+    ).toHaveTextContent('Pàgina 1 de 1')
+    expect(
+      screen.getByRole('button', { name: 'Copia el JSON' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'nested (1 clau)' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'list (2 elements)' })
+    ).toBeInTheDocument()
+    act(() => i18n.activate('zh'))
+    expect(
+      screen.getByRole('navigation', { name: 'CSV 页面' })
+    ).toHaveTextContent('第 1 页，共 1 页')
+    expect(
+      screen.getByRole('button', { name: '复制 JSON' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'nested（1 个键）' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'list（2 项）' })
+    ).toBeInTheDocument()
   } finally {
     unmount()
     act(() => i18n.activate('en'))

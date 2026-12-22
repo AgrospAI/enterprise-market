@@ -52,7 +52,8 @@
   /* Filter and sort */
 
   --font-family-base: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system,
-    'Segoe UI', Roboto, Arial, sans-serif;
+    'Segoe UI', Roboto, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC',
+    'Microsoft YaHei', sans-serif;
   --font-family-heading: var(--font-family-base);
   --font-family-monospace: ui-monospace, 'SF Mono', Menlo, Monaco, Consolas,
     'Liberation Mono', monospace;

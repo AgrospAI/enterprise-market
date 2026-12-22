@@ -21,6 +21,13 @@ export const supportedLanguages: Language[] = [
     direction: 'ltr'
   },
   {
+    code: 'ca',
+    get name() {
+      return i18n._('Catalan')
+    },
+    direction: 'ltr'
+  },
+  {
     code: 'fr',
     get name() {
       return i18n._('French')

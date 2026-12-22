@@ -53,6 +53,13 @@ test('updates publish content and agreement prefixes without translating protoco
   }
   i18n.activate('de')
   expect(contentPublishForm.submission.title).not.toBe('Enviar')
+  i18n.activate('ca')
+  expect(contentPublishForm.metadata.title).toBe("Metadades de l'actiu")
+  expect(contentPublishForm.submission.title).toBe('Envia')
+  i18n.activate('zh')
+  expect(contentPublishForm.metadata.title).toBe('资产元数据')
+  expect(contentPublishForm.submission.title).toBe('提交')
+  expect(i18n._('IPFS')).toBe('IPFS')
 })
 
 test('updates asset card labels when the language changes', () => {
@@ -67,6 +74,14 @@ test('updates asset card labels when the language changes', () => {
   expect(screen.getByText('Conjunto de datos')).toBeInTheDocument()
   expect(screen.getByText('Algoritmo')).toBeInTheDocument()
   expect(screen.getByText('Descarga')).toBeInTheDocument()
+  act(() => i18n.activate('ca'))
+  expect(screen.getByText('Conjunt de dades')).toBeInTheDocument()
+  expect(screen.getByText('Algorisme')).toBeInTheDocument()
+  expect(screen.getByText('Descàrrega')).toBeInTheDocument()
+  act(() => i18n.activate('zh'))
+  expect(screen.getByText('数据集')).toBeInTheDocument()
+  expect(screen.getByText('算法')).toBeInTheDocument()
+  expect(screen.getByText('下载')).toBeInTheDocument()
 })
 
 test('keeps storage protocol labels and their icons in Spanish', () => {
@@ -136,4 +151,12 @@ test('localizes suggested prompts while preserving asset identifiers', () => {
   const german = suggestionsFor('/asset/[did]', did)
   expect(german[0].label).toBe('Was ist dieses Asset und was kostet es?')
   expect(german[0].prompt).toBe(`Was ist das Asset ${did} und was kostet es?`)
+  i18n.activate('ca')
+  const catalan = suggestionsFor('/asset/[did]', did)
+  expect(catalan[0].label).toBe('Què és aquest actiu i quant costa?')
+  expect(catalan[0].prompt).toBe(`Què és l'actiu ${did} i quant costa?`)
+  i18n.activate('zh')
+  const chinese = suggestionsFor('/asset/[did]', did)
+  expect(chinese[0].label).toBe('这个资产是什么，费用是多少？')
+  expect(chinese[0].prompt).toBe(`资产 ${did} 是什么，费用是多少？`)
 })

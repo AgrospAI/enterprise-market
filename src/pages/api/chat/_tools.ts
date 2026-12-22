@@ -80,7 +80,14 @@ export const NO_LOOKUP_TOOL_DEFINITION: LlmTool = {
  */
 export const OUT_OF_SCOPE_TOOL = 'out_of_scope'
 
-export const OUT_OF_SCOPE_LANGUAGES = ['es', 'ca', 'en', 'other'] as const
+export const OUT_OF_SCOPE_LANGUAGES = [
+  'es',
+  'ca',
+  'en',
+  'de',
+  'zh',
+  'other'
+] as const
 export type OutOfScopeLanguage = (typeof OUT_OF_SCOPE_LANGUAGES)[number]
 
 export const OUT_OF_SCOPE_TOOL_DEFINITION: LlmTool = {
@@ -108,6 +115,8 @@ export const OUT_OF_SCOPE_ANSWERS: Record<OutOfScopeLanguage, string> = {
   es: 'Solo puedo ayudarte con el market de AgrospAI: buscar datasets, algoritmos y servicios del catálogo, ver sus precios y cómo se usan, descargarlos o lanzar trabajos Compute-to-Data. ¿Busco algo en el catálogo?',
   ca: "Només et puc ajudar amb el market d'AgrospAI: cercar datasets, algoritmes i serveis del catàleg, veure'n els preus i com s'utilitzen, descarregar-los o llançar treballs Compute-to-Data. Vols que cerqui alguna cosa al catàleg?",
   en: 'I can only help with the AgrospAI market: finding datasets, algorithms and services in the catalogue, their prices and how they are used, downloading them or running Compute-to-Data jobs. Shall I search the catalogue for something?',
+  de: 'Ich kann nur beim AgrospAI-Markt helfen: Datensätze, Algorithmen und Dienste im Katalog finden, ihre Preise und Nutzung sehen, sie herunterladen oder Compute-to-Data-Jobs starten. Soll ich etwas im Katalog suchen?',
+  zh: '我只能协助 AgrospAI 市场相关事宜：在目录中查找数据集、算法和服务，查看价格与用法，下载它们或运行 Compute-to-Data 任务。需要我在目录中搜索吗？',
   other:
     'I can only help with the AgrospAI market: finding datasets, algorithms and services in the catalogue, their prices and how they are used, downloading them or running Compute-to-Data jobs. Shall I search the catalogue for something?'
 }

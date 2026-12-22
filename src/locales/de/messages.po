@@ -4997,6 +4997,11 @@ msgstr "Docker-Image-Tag ist erforderlich"
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
+msgid "ERROR"
+msgstr "FEHLER"
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
 msgid "EURAU"
 msgstr "EURAU"
 
@@ -5232,6 +5237,11 @@ msgstr "Ungültiger Ordnerpfad."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
+msgid "Invalid location"
+msgstr "Ungültiger Standort"
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
 msgid "Invalid message"
 msgstr "Ungültige Nachricht"
 
@@ -5269,6 +5279,11 @@ msgstr "Ungültige wallet_switchEthereumChain-Ketten-ID."
 #: src/i18n/sourceMessages.ts
 msgid "JSON Wallet connector not found."
 msgstr "JSON Wallet-Connector nicht gefunden."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+msgid "Langfuse answered {value0}"
+msgstr "Langfuse antwortete {value0}"
 
 #. js-lingui-explicit-id
 #: src/components/@shared/FormInput/InputElement/Radio/Option.tsx
@@ -5788,8 +5803,8 @@ msgstr "Der Job benötigt eine Bestellung für jedes Asset."
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
-msgid "The language model answered HTTP {value0}"
-msgstr "Das Sprachmodell hat mit HTTP {value0} geantwortet"
+msgid "The language model answered HTTP {value0}{value1}"
+msgstr "Das Sprachmodell antwortete HTTP {value0}{value1}"
 
 #. js-lingui-explicit-id
 #: src/i18n/sourceMessages.ts
@@ -6717,6 +6732,7 @@ msgstr "Zurück"
 
 #. js-lingui-explicit-id
 #: src/components/@shared/DfnsRegistrationModal/index.tsx
+#: src/components/@shared/PasskeyPrompt/index.tsx
 #: src/components/@shared/WizardActions/index.tsx
 #: src/components/ComputeWizard/SuccessState.tsx
 #: src/components/Publish/Actions/index.tsx
@@ -8804,56 +8820,6 @@ msgstr "SIGPAC-Parzelle abgefragt"
 
 #. js-lingui-explicit-id
 #: src/components/Chat/index.tsx
-msgid "Share my location"
-msgstr "Meinen Standort teilen"
-
-#. js-lingui-explicit-id
-#: src/components/Chat/index.tsx
-msgid "Reading your location…"
-msgstr "Standort wird gelesen…"
-
-#. js-lingui-explicit-id
-#: src/components/Chat/index.tsx
-msgid "Your browser asks for permission first. Your location is only used to answer this conversation, and to look up your SIGPAC parcel with FEGA, the Spanish agricultural agency."
-msgstr "Dein Browser fragt zuerst um Erlaubnis. Dein Standort wird nur für die Antworten in diesem Gespräch verwendet und um deine SIGPAC-Parzelle beim FEGA, der spanischen Agrarbehörde, abzufragen."
-
-#. js-lingui-explicit-id
-#: src/components/Chat/index.tsx
-msgid "Location access is blocked for this site. Allow it in your browser settings (on a Mac, also in System Settings → Privacy & Security → Location Services), or give the SIGPAC code of the parcel."
-msgstr "Der Standortzugriff ist für diese Website gesperrt. Erlaube ihn in den Browsereinstellungen (auf einem Mac auch in Systemeinstellungen → Datenschutz & Sicherheit → Ortungsdienste) oder gib den SIGPAC-Code der Parzelle an."
-
-#. js-lingui-explicit-id
-#: src/components/Chat/index.tsx
-msgid "Your location could not be read. Try again, or give the SIGPAC code of the parcel."
-msgstr "Dein Standort konnte nicht gelesen werden. Versuche es erneut oder gib den SIGPAC-Code der Parzelle an."
-
-#. js-lingui-explicit-id
-#: src/components/Chat/index.tsx
-msgid "This browser cannot share your location. Give the SIGPAC code of the parcel instead."
-msgstr "Dieser Browser kann deinen Standort nicht teilen. Gib stattdessen den SIGPAC-Code der Parzelle an."
-
-#. js-lingui-explicit-id
-#: src/components/@shared/PasskeyPrompt/index.tsx
-msgid "Confirm with your passkey"
-msgstr "Mit deinem Passkey bestätigen"
-
-#. js-lingui-explicit-id
-#: src/components/@shared/PasskeyPrompt/index.tsx
-msgid "Your Dfns wallet signs with your passkey. Press Continue to open it."
-msgstr "Deine Dfns-Wallet signiert mit deinem Passkey. Drücke Weiter, um ihn zu öffnen."
-
-#. js-lingui-explicit-id
-#: src/components/Chat/index.tsx
-msgid "Your location is only approximate, too rough to find your parcel. Open the chat on your phone in the field, outdoors so its GPS is precise, or give the SIGPAC code of the parcel."
-msgstr "Dein Standort ist nur ungefähr bekannt, zu ungenau, um deine Parzelle zu finden. Öffne den Chat auf dem Feld mit deinem Handy, im Freien, damit sein GPS genau ist, oder gib den SIGPAC-Code der Parzelle an."
-
-#. js-lingui-explicit-id
-#: src/components/Chat/index.tsx
-msgid "Your location is only approximate, within {distance}, too rough to find your parcel. Open the chat on your phone in the field, outdoors so its GPS is precise, or give the SIGPAC code of the parcel."
-msgstr "Dein Standort ist nur ungefähr bekannt, auf {distance} genau, zu ungenau, um deine Parzelle zu finden. Öffne den Chat auf dem Feld mit deinem Handy, im Freien, damit sein GPS genau ist, oder gib den SIGPAC-Code der Parzelle an."
-
-#. js-lingui-explicit-id
-#: src/components/Chat/index.tsx
 msgid "Checked the market"
 msgstr "Marktplatz geprüft"
 
@@ -8882,6 +8848,46 @@ msgstr "Protokoll von {algorithm} mit {dataset}"
 #: src/components/Chat/IntentCard/index.tsx
 msgid "Open {name}"
 msgstr "{name} öffnen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Location access is blocked for this site. Allow it in your browser settings (on a Mac, also in System Settings → Privacy & Security → Location Services), or give the SIGPAC code of the parcel."
+msgstr "Der Standortzugriff ist für diese Website gesperrt. Erlaube ihn in den Browsereinstellungen (auf einem Mac auch in Systemeinstellungen → Datenschutz & Sicherheit → Ortungsdienste) oder gib den SIGPAC-Code der Parzelle an."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Your location could not be read. Try again, or give the SIGPAC code of the parcel."
+msgstr "Dein Standort konnte nicht gelesen werden. Versuche es erneut oder gib den SIGPAC-Code der Parzelle an."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "This browser cannot share your location. Give the SIGPAC code of the parcel instead."
+msgstr "Dieser Browser kann deinen Standort nicht teilen. Gib stattdessen den SIGPAC-Code der Parzelle an."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Your location is only approximate, too rough to find your parcel. Open the chat on your phone in the field, outdoors so its GPS is precise, or give the SIGPAC code of the parcel."
+msgstr "Dein Standort ist nur ungefähr bekannt, zu ungenau, um deine Parzelle zu finden. Öffne den Chat auf dem Feld mit deinem Handy, im Freien, damit sein GPS genau ist, oder gib den SIGPAC-Code der Parzelle an."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Your location is only approximate, within {distance}, too rough to find your parcel. Open the chat on your phone in the field, outdoors so its GPS is precise, or give the SIGPAC code of the parcel."
+msgstr "Dein Standort ist nur ungefähr bekannt, auf {distance} genau, zu ungenau, um deine Parzelle zu finden. Öffne den Chat auf dem Feld mit deinem Handy, im Freien, damit sein GPS genau ist, oder gib den SIGPAC-Code der Parzelle an."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Reading your location…"
+msgstr "Standort wird gelesen…"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Share my location"
+msgstr "Meinen Standort teilen"
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+msgid "Your browser asks for permission first. Your location is only used to answer this conversation, and to look up your SIGPAC parcel with FEGA, the Spanish agricultural agency."
+msgstr "Dein Browser fragt zuerst um Erlaubnis. Dein Standort wird nur für die Antworten in diesem Gespräch verwendet und um deine SIGPAC-Parzelle beim FEGA, der spanischen Agrarbehörde, abzufragen."
 
 #. js-lingui-explicit-id
 #: src/components/Chat/index.tsx
@@ -9788,6 +9794,11 @@ msgstr "Spanisch"
 
 #. js-lingui-explicit-id
 #: src/components/Asset/languageType.ts
+msgid "Catalan"
+msgstr "Katalanisch"
+
+#. js-lingui-explicit-id
+#: src/components/Asset/languageType.ts
 msgid "French"
 msgstr "Französisch"
 
@@ -9992,6 +10003,7 @@ msgstr "Verbinden Sie sich mit dem Netzwerk des Assets, um Änderungen zu überm
 
 #. js-lingui-explicit-id
 #: src/components/@shared/DfnsRegistrationModal/index.tsx
+#: src/components/@shared/PasskeyPrompt/index.tsx
 #: src/components/AccessRequests/DismissAll.tsx
 #: src/components/Asset/AssetActions/DidSelector/index.tsx
 #: src/components/Asset/Edit/FormActions.tsx
@@ -11716,6 +11728,16 @@ msgstr "Irgendein von:"
 #: src/components/@shared/PolicyEditor/AdvancedOptions/VpRequiredCredentialsSection.tsx
 msgid "Add new"
 msgstr "Neu hinzufügen"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/PasskeyPrompt/index.tsx
+msgid "Confirm with your passkey"
+msgstr "Mit deinem Passkey bestätigen"
+
+#. js-lingui-explicit-id
+#: src/components/@shared/PasskeyPrompt/index.tsx
+msgid "Your Dfns wallet signs with your passkey. Press Continue to open it."
+msgstr "Deine Dfns-Wallet signiert mit deinem Passkey. Drücke Weiter, um ihn zu öffnen."
 
 #. js-lingui-explicit-id
 #: src/components/@shared/Pagination/index.tsx
@@ -13525,6 +13547,16 @@ msgstr "Herausgeberadresse: {value0}"
 #: src/@context/Profile/index.tsx
 msgid "Request cancelled."
 msgstr "Anfrage abgebrochen."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
+#~ msgid "Location access is blocked for this site. Allow it in your browser settings, or give the SIGPAC code of the parcel."
+#~ msgstr "Der Standortzugriff ist für diese Website gesperrt. Erlaube ihn in den Browsereinstellungen oder gib den SIGPAC-Code der Parzelle an."
+
+#. js-lingui-explicit-id
+#: src/i18n/sourceMessages.ts
+#~ msgid "The language model answered HTTP {value0}"
+#~ msgstr "Das Sprachmodell hat mit HTTP {value0} geantwortet"
 
 #. js-lingui-explicit-id
 #: src/components/AccessRequests/DismissAll.tsx

@@ -157,6 +157,7 @@ export const sourceMessages = [
   /* i18n */ { id: 'Docker image or tag not found.' },
   /* i18n */ { id: 'Docker image tag is invalid' },
   /* i18n */ { id: 'Docker image tag is required' },
+  /* i18n */ { id: 'ERROR' },
   /* i18n */ { id: 'EURAU' },
   /* i18n */ { id: 'EURC' },
   /* i18n */ { id: 'Edge' },
@@ -212,6 +213,7 @@ export const sourceMessages = [
   /* i18n */ { id: 'Invalid extracted file size.' },
   /* i18n */ { id: 'Invalid folder entry.' },
   /* i18n */ { id: 'Invalid folder path.' },
+  /* i18n */ { id: 'Invalid location' },
   /* i18n */ { id: 'Invalid message' },
   /* i18n */ { id: 'Invalid messages' },
   /* i18n */ { id: 'Invalid redirect' },
@@ -220,6 +222,7 @@ export const sourceMessages = [
   /* i18n */ { id: 'Invalid signature' },
   /* i18n */ { id: 'Invalid wallet_switchEthereumChain chain id.' },
   /* i18n */ { id: 'JSON Wallet connector not found.' },
+  /* i18n */ { id: 'Langfuse answered {value0}' },
   /* i18n */ { id: 'License Terms' },
   /* i18n */ { id: 'Maximum number of credentials required' },
   /* i18n */ { id: 'Message must be 2048 bytes or fewer.' },
@@ -368,7 +371,7 @@ export const sourceMessages = [
   /* i18n */ { id: 'The escrow deposit was not confirmed.' },
   /* i18n */ { id: 'The job has no results to read yet.' },
   /* i18n */ { id: 'The job needs an order for each asset.' },
-  /* i18n */ { id: 'The language model answered HTTP {value0}' },
+  /* i18n */ { id: 'The language model answered HTTP {value0}{value1}' },
   /* i18n */ { id: 'The language model returned an error' },
   /* i18n */ { id: 'The model returned no answer.' },
   /* i18n */ { id: 'The new datatoken has incompatible pricing.' },
@@ -421,7 +424,7 @@ export const sourceMessages = [
   /* i18n */ { id: 'Timed out waiting for token allowance update.' },
   /* i18n */ { id: 'Timeout waiting for permissions to be set' },
   /* i18n */ {
-    id: 'To download data, buy it or run jobs, connect your wallet and sign in.'
+    id: 'To download data, buy it, run jobs or use your location, connect your wallet and sign in.'
   },
   /* i18n */ { id: 'Too many requests' },
   /* i18n */ { id: 'Too many selected algorithms or publishers.' },

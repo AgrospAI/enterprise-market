@@ -50,6 +50,12 @@ export default function LanguageSwitcher() {
         <option value="de" lang="de">
           Deutsch
         </option>
+        <option value="ca" lang="ca">
+          Català
+        </option>
+        <option value="zh" lang="zh">
+          中文
+        </option>
       </select>
     </div>
   )

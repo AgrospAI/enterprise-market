@@ -2,7 +2,7 @@ import { formatter } from '@lingui/format-po'
 import type { LinguiConfig } from '@lingui/conf'
 
 const config: LinguiConfig = {
-  locales: ['en', 'es', 'de'],
+  locales: ['en', 'es', 'de', 'ca', 'zh'],
   sourceLocale: 'en',
   catalogs: [
     {

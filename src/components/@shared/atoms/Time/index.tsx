@@ -1,4 +1,4 @@
-import { enUS, es, de } from 'date-fns/locale'
+import { enUS, es, de, ca, zhCN } from 'date-fns/locale'
 import { useLingui } from '@lingui/react'
 import { ReactElement, useEffect, useState } from 'react'
 import { format, formatDistance } from 'date-fns'
@@ -19,7 +19,7 @@ export default function Time({
   className
 }: TimeProps): ReactElement {
   const { i18n } = useLingui()
-  const locale = { en: enUS, es, de }[i18n.locale] || enUS
+  const locale = { en: enUS, es, de, ca, zh: zhCN }[i18n.locale] || enUS
 
   const [dateIso, setDateIso] = useState<string>()
   const [dateNew, setDateNew] = useState<Date>()
