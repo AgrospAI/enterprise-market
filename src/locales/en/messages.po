@@ -8854,8 +8854,8 @@ msgstr "This browser cannot share your location. Give the SIGPAC code of the par
 
 #. js-lingui-explicit-id
 #: src/components/Chat/index.tsx
-msgid "Your location is only approximate, too rough to find your parcel: without Wi-Fi nearby, a computer is placed by its internet connection. Open the chat on your phone in the field, its GPS is precise, or give the SIGPAC code of the parcel."
-msgstr "Your location is only approximate, too rough to find your parcel: without Wi-Fi nearby, a computer is placed by its internet connection. Open the chat on your phone in the field, its GPS is precise, or give the SIGPAC code of the parcel."
+msgid "Your location is only approximate, too rough to find your parcel. Open the chat on your phone in the field, outdoors so its GPS is precise, or give the SIGPAC code of the parcel."
+msgstr "Your location is only approximate, too rough to find your parcel. Open the chat on your phone in the field, outdoors so its GPS is precise, or give the SIGPAC code of the parcel."
 
 #. js-lingui-explicit-id
 #: src/components/Chat/index.tsx

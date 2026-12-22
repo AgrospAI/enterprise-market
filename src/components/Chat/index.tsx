@@ -215,7 +215,7 @@ function ShareLocation({
       'This browser cannot share your location. Give the SIGPAC code of the parcel instead.'
     ),
     imprecise: i18n._(
-      'Your location is only approximate, too rough to find your parcel: without Wi-Fi nearby, a computer is placed by its internet connection. Open the chat on your phone in the field, its GPS is precise, or give the SIGPAC code of the parcel.'
+      'Your location is only approximate, too rough to find your parcel. Open the chat on your phone in the field, outdoors so its GPS is precise, or give the SIGPAC code of the parcel.'
     )
   }
   return (
