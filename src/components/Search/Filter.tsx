@@ -283,6 +283,7 @@ export default function Filter({
         <Accordion
           title={i18n._('Filters')}
           defaultExpanded={expanded}
+          fitContent
           badgeNumber={selectedFiltersCount}
           action={
             selectedFiltersCount > 0 && (

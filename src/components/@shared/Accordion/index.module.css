@@ -92,8 +92,13 @@
 .open .content {
   max-height: 35rem;
   visibility: visible;
-  overflow-y: scroll;
+  overflow-y: auto;
   transition: 0.3s max-height;
+}
+
+.open.fitContent .content {
+  max-height: none;
+  overflow: visible;
 }
 
 .open .compactContent {

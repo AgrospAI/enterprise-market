@@ -110,7 +110,7 @@ export default function Sort({
   return (
     <>
       <div className={styles.sidePositioning}>
-        <Accordion title={i18n._('Sort')} defaultExpanded={expanded}>
+        <Accordion title={i18n._('Sort')} defaultExpanded={expanded} fitContent>
           <div className={styles.sortList}>
             <div className={styles.sortType}>
               <h5 className={styles.sortTypeLabel}>

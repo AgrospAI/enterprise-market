@@ -13,6 +13,7 @@ export default function Accordion({
   defaultExpanded = false,
   badgeNumber,
   compact,
+  fitContent,
   rightContent,
   titleClassName,
   action,
@@ -22,6 +23,7 @@ export default function Accordion({
   defaultExpanded?: boolean
   badgeNumber?: number
   compact?: boolean
+  fitContent?: boolean
   rightContent?: ReactNode
   titleClassName?: string
   action?: ReactNode
@@ -39,7 +41,7 @@ export default function Accordion({
   }
 
   return (
-    <div className={cx({ actions: true, open })}>
+    <div className={cx({ actions: true, open, fitContent })}>
       <h3
         className={`${headingClassName} ${titleClassName || ''}`}
         onClick={handleClick}

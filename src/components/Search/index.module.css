@@ -72,10 +72,22 @@
 @media screen and (min-width: 65rem) {
   .container {
     flex-direction: row;
+    align-items: flex-start;
   }
   .filterContainer {
+    position: sticky;
+    /* clear the sticky site header */
+    top: calc(var(--menu-height) + 8px);
+    align-self: flex-start;
+    flex-shrink: 0;
     flex-direction: column;
+    flex-wrap: nowrap;
     width: 16rem;
+    max-height: calc(100dvh - var(--menu-height) - 16px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
     border-right: 1px solid var(--border);
   }
   .filterContainer > div {
@@ -93,11 +105,13 @@
 @media screen and (min-width: 1500px) {
   .container {
     flex-direction: row;
+    align-items: flex-start;
     gap: calc(var(--spacer) / 0.8);
     padding-right: 1rem;
   }
   .filterContainer {
     flex-direction: column;
+    flex-wrap: nowrap;
     width: 15rem;
     border-right: 1px solid var(--border);
   }
