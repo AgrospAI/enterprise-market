@@ -119,7 +119,14 @@ export type LocationErrorReason =
   | 'imprecise'
 
 export class LocationError extends Error {
-  constructor(readonly reason: LocationErrorReason) {
+  /**
+   * @param accuracy For 'imprecise': the radius the browser gave, in metres,
+   * so the user is told how far off it is.
+   */
+  constructor(
+    readonly reason: LocationErrorReason,
+    readonly accuracy?: number
+  ) {
     super(`Location ${reason}`)
     this.name = 'LocationError'
   }
@@ -150,7 +157,7 @@ export function readBrowserLocation(
         })
         if (!location) reject(new LocationError('unavailable'))
         else if (!isPreciseLocation(location)) {
-          reject(new LocationError('imprecise'))
+          reject(new LocationError('imprecise', location.accuracy))
         } else resolve(location)
       },
       (error) =>

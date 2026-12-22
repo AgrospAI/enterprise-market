@@ -145,9 +145,10 @@ describe('readBrowserLocation', () => {
       accuracy: 100
     })
     // A laptop without Wi-Fi around, placed by its IP address.
-    await expect(readBrowserLocation(at(5000))).rejects.toEqual(
-      new LocationError('imprecise')
-    )
+    await expect(readBrowserLocation(at(5000))).rejects.toMatchObject({
+      reason: 'imprecise',
+      accuracy: 5000
+    })
   })
 
   it('says why it failed', async () => {

@@ -26,7 +26,6 @@ import {
   preparedAction
 } from 'src/@types/ChatIntent'
 import {
-  type LocationErrorReason,
   type LocationRequest,
   type UserLocation,
   LocationError,
@@ -134,7 +133,7 @@ export function useChat(
   // never saved: after a reload the user is asked again.
   const location = useRef<UserLocation>()
   const [isLocating, setLocating] = useState(false)
-  const [locationError, setLocationError] = useState<LocationErrorReason>()
+  const [locationError, setLocationError] = useState<LocationError>()
 
   const cancelRequest = useCallback(() => {
     abortRef.current?.abort()
@@ -348,7 +347,7 @@ export function useChat(
       location.current = await readBrowserLocation()
     } catch (err) {
       setLocationError(
-        err instanceof LocationError ? err.reason : 'unavailable'
+        err instanceof LocationError ? err : new LocationError('unavailable')
       )
       return
     } finally {

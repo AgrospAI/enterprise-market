@@ -8839,6 +8839,11 @@ msgstr "Tu ubicación es solo aproximada, demasiado para encontrar tu parcela. A
 
 #. js-lingui-explicit-id
 #: src/components/Chat/index.tsx
+msgid "Your location is only approximate, within {distance}, too rough to find your parcel. Open the chat on your phone in the field, outdoors so its GPS is precise, or give the SIGPAC code of the parcel."
+msgstr "Tu ubicación es solo aproximada, con un margen de {distance}, demasiado para encontrar tu parcela. Abre el chat desde el móvil en el campo, al aire libre para que su GPS sea preciso, o indica el código SIGPAC de la parcela."
+
+#. js-lingui-explicit-id
+#: src/components/Chat/index.tsx
 msgid "Checked the market"
 msgstr "Se ha consultado el mercado"
 

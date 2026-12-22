@@ -30,7 +30,7 @@ import {
   JobResultAttachment
 } from 'src/@types/Chat'
 import type { ChatIntent } from 'src/@types/ChatIntent'
-import type { LocationErrorReason } from '@utils/chat/location'
+import type { LocationError, LocationErrorReason } from '@utils/chat/location'
 import IntentCard from './IntentCard'
 import { Suggestion, searchSuggestions, suggestionsFor } from './suggestions'
 import Composer, {
@@ -186,6 +186,19 @@ function Message({
 }
 
 /**
+ * How far off a position is, as the user reads it: kilometres from 1 km, with
+ * one decimal below 10 km, and metres below that.
+ */
+function formatDistance(metres: number): string {
+  const inKm = metres >= 1000
+  return new Intl.NumberFormat(i18n.locale, {
+    style: 'unit',
+    unit: inKm ? 'kilometer' : 'meter',
+    maximumFractionDigits: inKm && metres < 10_000 ? 1 : 0
+  }).format(inKm ? metres / 1000 : metres)
+}
+
+/**
  * The latest answer needs to know where the user is: the browser reads the
  * position only once they press the button and allow it.
  */
@@ -199,7 +212,7 @@ function ShareLocation({
   purpose?: string
   onShare: () => void
   isLocating: boolean
-  error?: LocationErrorReason
+  error?: LocationError
   disabled: boolean
 }): ReactElement {
   useLingui()
@@ -214,9 +227,15 @@ function ShareLocation({
     unsupported: i18n._(
       'This browser cannot share your location. Give the SIGPAC code of the parcel instead.'
     ),
-    imprecise: i18n._(
-      'Your location is only approximate, too rough to find your parcel. Open the chat on your phone in the field, outdoors so its GPS is precise, or give the SIGPAC code of the parcel.'
-    )
+    imprecise:
+      error?.accuracy === undefined
+        ? i18n._(
+            'Your location is only approximate, too rough to find your parcel. Open the chat on your phone in the field, outdoors so its GPS is precise, or give the SIGPAC code of the parcel.'
+          )
+        : i18n._(
+            'Your location is only approximate, within {distance}, too rough to find your parcel. Open the chat on your phone in the field, outdoors so its GPS is precise, or give the SIGPAC code of the parcel.',
+            { distance: formatDistance(error.accuracy) }
+          )
   }
   return (
     <div className={styles.shareLocation}>
@@ -238,7 +257,7 @@ function ShareLocation({
           'Your browser asks for permission first. Your location is only used to answer this conversation, and to look up your SIGPAC parcel with FEGA, the Spanish agricultural agency.'
         )}
       </p>
-      {error && <Alert state="error" text={ERRORS[error]} />}
+      {error && <Alert state="error" text={ERRORS[error.reason]} />}
     </div>
   )
 }

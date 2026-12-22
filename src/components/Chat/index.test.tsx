@@ -694,7 +694,9 @@ describe('Chat', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Share my location' }))
       expect(
-        await screen.findByText(/Open the chat on your phone in the field/)
+        await screen.findByText(
+          /approximate, within 25 km,.*Open the chat on your phone in the field/
+        )
       ).toBeInTheDocument()
       expect(fetchMock).toHaveBeenCalledTimes(1)
     })
