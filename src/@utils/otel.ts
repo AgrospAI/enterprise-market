@@ -8,6 +8,14 @@ const globalForOtel = globalThis as typeof globalThis & {
   __agrospaiOtelStarted?: boolean
 }
 
+function requestPath(url?: string): string {
+  return url?.split('?')[0] || ''
+}
+
+function isMetricsRequest(url?: string): boolean {
+  return requestPath(url) === '/metrics'
+}
+
 function logServerRequest(
   span: Span,
   response: IncomingMessage | ServerResponse
@@ -17,7 +25,9 @@ function logServerRequest(
   const res = response
   const { req } = res
   const status = res.statusCode ?? 0
-  const target = req?.url?.split('?')[0]
+  const target = requestPath(req?.url)
+  // Prometheus scrapes /metrics every few seconds. Those lines bury user requests.
+  if (isMetricsRequest(target)) return
   console.log(
     JSON.stringify({
       level: status >= 500 ? 'error' : 'info',
@@ -45,6 +55,8 @@ export function startTracing(): void {
   process.env.OTEL_TRACES_EXPORTER ||= 'otlp'
   process.env.OTEL_METRICS_EXPORTER ||= 'none'
   process.env.OTEL_LOGS_EXPORTER ||= 'none'
+  // Next.js emits extra route, render, and fetch spans when this is set.
+  process.env.NEXT_OTEL_VERBOSE ||= '1'
 
   const port = Number(process.env.OTEL_EXPORTER_PROMETHEUS_PORT || 9464)
   const sdk = new NodeSDK({
@@ -59,10 +71,16 @@ export function startTracing(): void {
       getNodeAutoInstrumentations({
         '@opentelemetry/instrumentation-fs': { enabled: false },
         '@opentelemetry/instrumentation-http': {
+          ignoreIncomingRequestHook(request) {
+            return isMetricsRequest(request.url)
+          },
           responseHook(span, response) {
             logServerRequest(span, response)
           }
-        }
+        },
+        // Keep outbound fetch spans and traceparent injection for Ocean Node,
+        // Aquarius, IPFS, and chain RPC calls.
+        '@opentelemetry/instrumentation-undici': { enabled: true }
       })
     ]
   })
