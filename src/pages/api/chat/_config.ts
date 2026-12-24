@@ -71,6 +71,7 @@ export function getChatConfig(): ChatConfig | undefined {
   }
 }
 
+const DEFAULT_TRANSCRIPTION_MODEL = 'qwen3-asr-1.7b'
 const DEFAULT_DICTATION_AUDIENCE = 'qwen3-asr-realtime'
 /** Dictation sessions a wallet (or network address) may start in a minute. */
 const DEFAULT_DICTATION_RATE_LIMIT_PER_MINUTE = 20
@@ -83,6 +84,11 @@ export interface DictationConfig {
   /** Must match the service's TOKEN_AUDIENCE. */
   audience: string
   rateLimitPerMinute: number
+  /**
+   * OpenAI-compatible endpoint that transcribes the whole recording once the
+   * user stops. Unset, the text stays as it was streamed.
+   */
+  transcription?: { baseUrl: string; apiKey: string; model: string }
 }
 
 let warnedAboutDictation = false
@@ -106,7 +112,10 @@ export function getDictationConfig(): DictationConfig | undefined {
     STT_REALTIME_URL: url,
     STT_REALTIME_SIGNING_KEY: pem,
     STT_REALTIME_AUDIENCE: audience,
-    STT_RATE_LIMIT_PER_MINUTE: rateLimit
+    STT_RATE_LIMIT_PER_MINUTE: rateLimit,
+    STT_URL: transcriptionUrl,
+    STT_API_KEY: transcriptionKey,
+    STT_MODEL: transcriptionModel
   } = process.env
   if (!url || !pem) return undefined
   const signingKey = readSigningKey(pem)
@@ -128,6 +137,15 @@ export function getDictationConfig(): DictationConfig | undefined {
     signingKey,
     audience: audience?.trim() || DEFAULT_DICTATION_AUDIENCE,
     rateLimitPerMinute:
-      limit > 0 ? limit : DEFAULT_DICTATION_RATE_LIMIT_PER_MINUTE
+      limit > 0 ? limit : DEFAULT_DICTATION_RATE_LIMIT_PER_MINUTE,
+    ...(transcriptionUrl && transcriptionKey
+      ? {
+          transcription: {
+            baseUrl: transcriptionUrl.replace(/\/+$/, ''),
+            apiKey: transcriptionKey,
+            model: transcriptionModel?.trim() || DEFAULT_TRANSCRIPTION_MODEL
+          }
+        }
+      : {})
   }
 }

@@ -96,6 +96,14 @@ export default function Composer({
     }
   }, [value, inputRef])
 
+  const isFinishing = dictation.status === 'finishing'
+  const micLabel =
+    dictation.status === 'listening'
+      ? i18n._('Stop dictating')
+      : isFinishing
+      ? i18n._('Writing out what you said…')
+      : i18n._('Dictate')
+
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     // What is being said is not all written yet.
@@ -126,7 +134,9 @@ export default function Composer({
         {leading}
         <textarea
           ref={inputRef}
-          className={styles.input}
+          className={
+            isFinishing ? `${styles.input} ${styles.rewriting}` : styles.input
+          }
           aria-label={i18n._('Message')}
           placeholder={placeholder ?? i18n._('Search, download or run a job…')}
           rows={1}
@@ -149,29 +159,15 @@ export default function Composer({
             className={[
               styles.micButton,
               dictation.status === 'listening' && styles.recording,
-              (dictation.status === 'finishing' ||
-                dictation.status === 'starting') &&
-                styles.finishing
+              dictation.status === 'starting' && styles.starting,
+              isFinishing && styles.finishing
             ]
               .filter(Boolean)
               .join(' ')}
-            aria-label={
-              dictation.status === 'listening'
-                ? i18n._('Stop dictating')
-                : i18n._('Dictate')
-            }
+            aria-label={micLabel}
             aria-pressed={dictation.status === 'listening'}
-            title={
-              dictation.status === 'listening'
-                ? i18n._('Stop dictating')
-                : dictation.status === 'finishing'
-                ? i18n._('Writing out what you said…')
-                : i18n._('Dictate')
-            }
-            disabled={
-              dictation.status === 'starting' ||
-              dictation.status === 'finishing'
-            }
+            title={micLabel}
+            disabled={dictation.status === 'starting' || isFinishing}
             onClick={toggleDictation}
           >
             <MicIcon />

@@ -6,6 +6,8 @@ export interface DictationTicket {
   url: string
   /** Single use, and valid for about a minute. */
   token: string
+  /** Whether /api/chat/transcribe can transcribe all of it again at the end. */
+  canRewrite?: boolean
 }
 
 /** What the streaming service sends, as JSON text frames. */

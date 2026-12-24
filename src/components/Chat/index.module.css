@@ -681,10 +681,42 @@
   animation: mic-pulse 1.6s ease-out infinite;
 }
 
-/* Writing out the last of what was said. */
-.micButton.finishing {
+/* Waiting for the microphone, or for the service. */
+.micButton.starting {
   color: var(--destructive);
   opacity: 0.6;
+}
+
+/* Writing out what was said: a ring turns around the microphone. */
+.micButton.finishing {
+  position: relative;
+  color: var(--deck-blue);
+  opacity: 1;
+}
+
+.micButton.finishing:hover {
+  background: none;
+}
+
+.micButton.finishing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--deck-blue-25);
+  border-top-color: var(--deck-blue);
+  border-radius: 50%;
+  animation: steps-spin 0.8s linear infinite;
+}
+
+/* Meanwhile the text pulses: it is about to change. */
+.input.rewriting {
+  animation: text-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes text-pulse {
+  50% {
+    opacity: 0.4;
+  }
 }
 
 @keyframes mic-pulse {
@@ -702,6 +734,15 @@
 @media (prefers-reduced-motion: reduce) {
   .micButton.recording {
     animation: none;
+  }
+
+  .micButton.finishing::after {
+    animation-duration: 2.4s;
+  }
+
+  .input.rewriting {
+    animation: none;
+    opacity: 0.6;
   }
 }
 

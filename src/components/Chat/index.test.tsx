@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useRouter } from 'next/router'
 import { useAccount, useSwitchChain } from 'wagmi'
+import { MIN_FINISHING_MS } from '@hooks/useDictation'
 import { useSiweSession } from '@hooks/useSiweSession'
 import { ChatPanelProvider, useChatPanel } from '@context/ChatPanel'
 import Chat, { ContextMeter, SIGN_IN_FOR_MORE, suggestionsFor } from '.'
@@ -952,6 +953,145 @@ describe('Chat', () => {
       expect(input).not.toHaveAttribute('readonly')
       expect(socket.isOpen).toBe(false)
       expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled()
+    })
+
+    /** Dictates two utterances and stops; `rewrite` answers the final pass. */
+    async function dictateAndStop(rewrite: () => Promise<unknown>) {
+      fetchMock.mockImplementation((url: string) =>
+        url === '/api/chat/transcribe'
+          ? rewrite()
+          : Promise.resolve({
+              ok: true,
+              status: 200,
+              json: async () => ({
+                url: 'wss://asr.test/v1/listen',
+                token: 'pass',
+                canRewrite: true
+              })
+            })
+      )
+      renderChat()
+      openPanel()
+      const input = screen.getByLabelText('Message') as HTMLTextAreaElement
+      fireEvent.change(input, { target: { value: 'Please:' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
+      await waitFor(() => expect(FakeSocket.last?.isOpen).toBe(true))
+      const socket = FakeSocket.last!
+      speak(0.5)
+      socket.emit({ type: 'ready', sample_rate: 16_000 })
+      speak(0.25)
+      return { input, socket }
+    }
+
+    const rewrites = () =>
+      fetchMock.mock.calls.filter(([url]) => url === '/api/chat/transcribe')
+
+    it('rewrites all of it from the whole recording once stopped', async () => {
+      let answer: (response: unknown) => void = () => undefined
+      const { input, socket } = await dictateAndStop(
+        () => new Promise((resolve) => (answer = resolve))
+      )
+      socket.emit({ type: 'final', id: 1, text: 'Find all of oil.' })
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Stop dictating' })
+      )
+      socket.emit({ type: 'final', id: 2, text: 'Data.' })
+      expect(rewrites()).toHaveLength(0)
+      socket.emit({ type: 'done', reason: 'stop' })
+
+      // Said before and after connecting, as 16-bit samples.
+      expect(rewrites()).toHaveLength(1)
+      expect(rewrites()[0][1].body.size).toBe((8192 + 4096) * 2)
+      // The streamed text stays, locked, until the new one replaces it.
+      expect(input.value).toBe('Please: Find all of oil. Data.')
+      expect(input).toHaveAttribute('readonly')
+      expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
+      expect(
+        screen.getByRole('button', { name: 'Writing out what you said…' })
+      ).toBeDisabled()
+
+      await act(async () =>
+        answer({
+          ok: true,
+          status: 200,
+          json: async () => ({ text: 'Find olive oil data.' })
+        })
+      )
+      await waitFor(() =>
+        expect(input.value).toBe('Please: Find olive oil data.')
+      )
+      expect(input).not.toHaveAttribute('readonly')
+      expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled()
+    })
+
+    it('rewrites it too when the service ends a long dictation', async () => {
+      const { input, socket } = await dictateAndStop(async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ text: 'Find olive oil data.' })
+      }))
+      socket.emit({ type: 'final', id: 1, text: 'Find all of oil.' })
+      socket.emit({ type: 'done', reason: 'limit' })
+      await waitFor(() =>
+        expect(input.value).toBe('Please: Find olive oil data.')
+      )
+      expect(stopTrack).toHaveBeenCalled()
+      expect(rewrites()).toHaveLength(1)
+    })
+
+    it('shows the loading state long enough not to flicker', async () => {
+      const { input, socket } = await dictateAndStop(async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ text: 'Find olive oil data.' })
+      }))
+      socket.emit({ type: 'final', id: 1, text: 'Find all of oil.' })
+      const stop = await screen.findByRole('button', { name: 'Stop dictating' })
+      const stoppedAt = performance.now()
+      fireEvent.click(stop)
+      socket.emit({ type: 'done', reason: 'stop' })
+      // Answered at once: the old text and the loading state stay a moment.
+      await act(async () => undefined)
+      expect(rewrites()).toHaveLength(1)
+      expect(input.value).toBe('Please: Find all of oil.')
+      expect(input).toHaveAttribute('aria-busy', 'true')
+      await waitFor(() =>
+        expect(input.value).toBe('Please: Find olive oil data.')
+      )
+      // Timers may fire a little early.
+      expect(performance.now() - stoppedAt).toBeGreaterThan(
+        MIN_FINISHING_MS - 10
+      )
+      expect(input).not.toHaveAttribute('aria-busy')
+    })
+
+    it('keeps what was streamed when it cannot be rewritten', async () => {
+      const { input, socket } = await dictateAndStop(async () => ({
+        ok: false,
+        status: 502
+      }))
+      socket.emit({ type: 'final', id: 1, text: 'Find olive oil.' })
+      socket.emit({ type: 'done', reason: 'stop' })
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Dictate' })).toBeEnabled()
+      )
+      expect(rewrites()).toHaveLength(1)
+      expect(input.value).toBe('Please: Find olive oil.')
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('does not transcribe a recording without words', async () => {
+      const { input, socket } = await dictateAndStop(async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ text: 'Thank you.' })
+      }))
+      socket.emit({ type: 'done', reason: 'stop' })
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Dictate' })).toBeEnabled()
+      )
+      expect(rewrites()).toHaveLength(0)
+      expect(input.value).toBe('Please:')
     })
 
     it('says so when the service refuses', async () => {

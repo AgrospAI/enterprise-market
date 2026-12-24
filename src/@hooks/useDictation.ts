@@ -10,6 +10,10 @@ export const MAX_DICTATION_MS = 5 * 60_000
 /** How long the service may take to answer: to open, and to finish. */
 const CONNECT_TIMEOUT_MS = 10_000
 const FINISH_TIMEOUT_MS = 10_000
+/** How long to wait for the whole of it, before keeping what was streamed. */
+const REWRITE_TIMEOUT_MS = 20_000
+/** The loading state is shown at least this long, so that it does not flicker. */
+export const MIN_FINISHING_MS = 300
 /** Audio kept while the connection opens: past this, the oldest is dropped. */
 const MAX_PENDING_SAMPLES = 16_000 * 10
 
@@ -93,7 +97,15 @@ interface Session {
   /** Recorded before the connection was ready. */
   pending: Int16Array[]
   pendingSamples: number
+  /** All the audio sent, to transcribe it again at the end; unset if it cannot. */
+  recording?: Int16Array[]
   isStopping: boolean
+  /** When the loading state was first shown. */
+  finishingSince?: number
+  /** The service is done: the text is being rewritten, or about to unlock. */
+  isFinishing?: boolean
+  /** Being transcribed as a whole: aborted if the user leaves. */
+  rewrite?: AbortController
   timers: ReturnType<typeof setTimeout>[]
   onFinished?: () => void
 }
@@ -112,6 +124,30 @@ async function requestTicket(): Promise<DictationTicket | undefined> {
   }
 }
 
+/** All that was said, transcribed at once; undefined if that failed. */
+async function requestTranscript(
+  recording: Int16Array[],
+  signal: AbortSignal
+): Promise<string | undefined> {
+  try {
+    const response = await fetch('/api/chat/transcribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: new Blob(recording as BlobPart[]),
+      signal
+    })
+    if (!response.ok) {
+      LoggerInstance.error('[dictation] Not rewritten', response.status)
+      return undefined
+    }
+    const { text } = (await response.json()) as { text?: string }
+    return text?.trim() || undefined
+  } catch (err) {
+    if (!signal.aborted) LoggerInstance.error('[dictation] Not rewritten', err)
+    return undefined
+  }
+}
+
 function errorOf(error: unknown): keyof typeof DICTATION_ERRORS {
   const name = (error as DOMException)?.name
   if (name === 'NotAllowedError' || name === 'SecurityError') return 'denied'
@@ -125,7 +161,9 @@ function errorOf(error: unknown): keyof typeof DICTATION_ERRORS {
  * Dictation into a text box: while the user speaks, what they say is written
  * after the text that was there, and corrected as more of it is heard. The
  * audio streams to the speech-to-text service, which finds the pauses and
- * sends the words back; /api/chat/dictation hands out the pass to it.
+ * sends the words back; /api/chat/dictation hands out the pass to it. Once
+ * they stop, all of it is transcribed again at once, which is more accurate,
+ * and replaces what was streamed.
  */
 export function useDictation({
   value,
@@ -165,7 +203,8 @@ export function useDictation({
     current.context = undefined
   }, [])
 
-  const release = useCallback(
+  /** Closes the microphone and the connection. */
+  const disconnect = useCallback(
     (current: Session) => {
       current.timers.forEach(clearTimeout)
       stopRecording(current)
@@ -175,19 +214,58 @@ export function useDictation({
         socket.onclose = null
         if (socket.readyState <= WebSocket.OPEN) socket.close()
       }
-      if (session.current === current) session.current = undefined
     },
     [stopRecording]
   )
 
-  const finish = useCallback(
+  const release = useCallback(
     (current: Session) => {
+      disconnect(current)
+      current.rewrite?.abort()
+      if (session.current === current) session.current = undefined
+    },
+    [disconnect]
+  )
+
+  /** Shows that the text is still being worked on. */
+  const showFinishing = useCallback((current: Session) => {
+    current.finishingSince ??= performance.now()
+    setStatus('finishing')
+  }, [])
+
+  const finish = useCallback(
+    async (current: Session) => {
+      if (session.current !== current || current.isFinishing) return
+      current.isFinishing = true
+      current.isStopping = true
+      disconnect(current)
+      let text: string | undefined
+      // Without words there was only silence, for which the model makes some up.
+      if (current.recording?.length && transcriptOf(current.utterances)) {
+        const rewrite = new AbortController()
+        current.rewrite = rewrite
+        showFinishing(current)
+        const timer = setTimeout(() => rewrite.abort(), REWRITE_TIMEOUT_MS)
+        text = await requestTranscript(current.recording, rewrite.signal)
+        clearTimeout(timer)
+      }
+      if (current.finishingSince !== undefined) {
+        const shown = performance.now() - current.finishingSince
+        if (shown < MIN_FINISHING_MS) {
+          await new Promise((resolve) =>
+            setTimeout(resolve, MIN_FINISHING_MS - shown)
+          )
+        }
+      }
+      // Gone, or turned off, in the meantime.
       if (session.current !== current) return
+      // Only now, so that the text changes as the loading state ends.
+      if (text) onChangeRef.current(joinDictation(current.before, text))
       release(current)
       setStatus('idle')
       current.onFinished?.()
     },
-    [release]
+    [disconnect, release, showFinishing]
   )
 
   const fail = useCallback(
@@ -213,13 +291,14 @@ export function useDictation({
     // The service writes out the last of what was said, then says it is done.
     current.socket?.send(JSON.stringify({ type: 'stop' }))
     current.timers.push(setTimeout(() => finish(current), FINISH_TIMEOUT_MS))
-    setStatus('finishing')
-  }, [finish, stopRecording])
+    showFinishing(current)
+  }, [finish, showFinishing, stopRecording])
 
   const send = useCallback((current: Session, pcm: Int16Array) => {
     if (current.isStopping || !pcm.length) return
     if (current.isReady) {
       current.socket?.send(pcm)
+      current.recording?.push(pcm)
       return
     }
     current.pending.push(pcm)
@@ -235,7 +314,10 @@ export function useDictation({
       switch (event.type) {
         case 'ready':
           current.isReady = true
-          current.pending.forEach((pcm) => current.socket?.send(pcm))
+          current.pending.forEach((pcm) => {
+            current.socket?.send(pcm)
+            current.recording?.push(pcm)
+          })
           current.pending = []
           current.pendingSamples = 0
           if (!current.isStopping) setStatus('listening')
@@ -386,6 +468,7 @@ export function useDictation({
         fail(current, 'unavailable')
         return
       }
+      if (pass.canRewrite) current.recording = []
       connect(current, pass)
       current.timers.push(setTimeout(stop, MAX_DICTATION_MS))
     },
